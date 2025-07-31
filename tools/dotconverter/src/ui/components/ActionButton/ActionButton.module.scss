@@ -1,0 +1,53 @@
+@import "../../../../styles/partials/mixins";
+
+////////////////////////////////////////////////////////////////////////////////
+
+$actionButtonSize: 2.6rem;
+
+.ActionButton
+{
+  // Removes the focus outline when clicked. It's not good for accessibility, I know...
+  // (see https://stackoverflow.com/questions/19053181/how-to-remove-focus-around-buttons-on-click)
+  &:focus
+  {
+    outline: 0 !important;
+  }
+
+  display: inline-block;
+  margin-left: 0.5rem;
+
+  font-size: $actionButtonSize * 0.67;
+  font-weight: bold;
+
+  color: #f5f5f5;
+  background: #3a3a3a;
+  //box-shadow: 0 0 3px #000000;
+
+  cursor: pointer;
+
+  width: $actionButtonSize;
+  height: $actionButtonSize;
+  line-height: $actionButtonSize;
+  border-radius: 50%;
+
+  text-align: center;
+  text-decoration: none;
+
+  border: 1px solid #000000;
+
+  &:hover
+  {
+    border: 1px solid white;
+  }
+
+  & > img
+  {
+    //display: inline;
+    //margin-right: 0.4rem;
+
+    width: 1.6rem;
+    height: 1.6rem;
+
+    @include horizontalCenter;
+  }
+}

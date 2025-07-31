@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="64"
+   height="64"
+   viewBox="0 0 16.933333 16.933334"
+   version="1.1"
+   id="svg1123"
+   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)"
+   sodipodi:docname="mouse-LMB.svg">
+  <defs
+     id="defs1117" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="7.9195959"
+     inkscape:cx="25.110877"
+     inkscape:cy="36.937146"
+     inkscape:document-units="mm"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     units="px"
+     inkscape:pagecheckerboard="true"
+     inkscape:window-width="1920"
+     inkscape:window-height="1018"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1" />
+  <metadata
+     id="metadata1120">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-280.06665)">
+    <g
+       id="g1684"
+       transform="translate(0.10675935,-0.00410694)">
+      <rect
+         ry="3.4710071"
+         y="280.71265"
+         x="1.7936906"
+         height="15.649554"
+         width="13.105571"
+         id="rect7132-4-9-0"
+         style="fill:#5e5e5e;fill-opacity:1;fill-rule:nonzero;stroke:#00d9ff;stroke-width:0.92560184;stroke-linecap:butt;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+      <path
+         sodipodi:nodetypes="cc"
+         inkscape:connector-curvature="0"
+         id="path7902-1-6-6"
+         d="M 2.0975831,288.57593 H 15.388925"
+         style="fill:none;stroke:#00d9ff;stroke-width:0.92560184;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path
+         sodipodi:nodetypes="cc"
+         inkscape:connector-curvature="0"
+         id="path1073-3"
+         d="m 8.3500485,280.71854 v 7.74513"
+         style="fill:none;stroke:#00d9ff;stroke-width:0.81725484px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+      <rect
+         ry="0.84924781"
+         y="282.12009"
+         x="6.9201779"
+         height="4.8206711"
+         width="2.9149003"
+         id="rect7960-4-8-8"
+         style="fill:#5e5e5e;fill-opacity:1;fill-rule:nonzero;stroke:#00d9ff;stroke-width:0.94172555;stroke-linecap:butt;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    </g>
+    <path
+       style="opacity:1;fill:#01455e;fill-opacity:1;stroke:none;stroke-width:0.50507629;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:normal"
+       d="m 8.9736897,22.602066 c 0,-4.816642 0.050962,-8.059679 0.1362926,-8.673184 C 9.4246265,11.666674 10.448727,9.5568579 12.061728,7.8477991 13.528234,6.2939596 15.204676,5.2480889 17.203782,4.63986 18.09479,4.36877 18.348368,4.3570145 24.22068,4.314567 L 30.313162,4.270528 V 5.0810035 5.891479 l -0.852316,0.065237 c -1.851889,0.1417456 -3.412292,1.1937043 -4.227779,2.850193 l -0.412609,0.8381299 v 7.1999921 7.199992 l 0.389737,0.820749 c 0.787212,1.657791 2.390507,2.763324 4.17344,2.877746 l 0.929527,0.05965 v 1.246086 1.246085 H 19.643426 8.9736897 Z"
+       id="path3494"
+       inkscape:connector-curvature="0"
+       transform="matrix(0.26458333,0,0,0.26458333,0,280.06665)" />
+  </g>
+</svg>

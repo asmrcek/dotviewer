@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>revit_cad_export_addin</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h1 id="revit-cad-export-add-in">Revit CAD export add-in</h1>
+<p>This chapter explains why we have created Revit Add-In for exporting CAD files and how it complements Dotconverter. It also generally describes the entire process of creation and development of Revit add-in - we explain what an add-in is, how it’s different from macro, take a look how Revit loads add-ins, and provide full instructions on how to create, develop and distribute a new Revit add-in.</p>
+<h2 id="introduction">Introduction</h2>
+<p><strong>Motivation for CAD export Revit add-in</strong><br>
+The initial implementation of CAD portion of Dotconverter (which is responsible for producing CAD models into runtime format for Dotviewer) takes two files as input: DXF file of CAD model, and FBX file of CAD model exported via Revit.</p>
+<p>The implementation worked quite alright when objects in CAD had names assigned, because corresponding meshes in FBX retained those names to some degree and we were able to match/link meshes to their definitions in DXF file, and find into which layer they belong to (and thus we were able to assign them correct color).</p>
+<p>Then some more complex models came along, and even without names. This was a problem, since we weren’t able to match objects to their definitions in DXF. Still, we have discovered that Revit saves layer color of CAD object into .ACADByObjectColor property of mesh in FBX, so at least we knew the correct layer color for each object. We didn’t want to give up, so we tried to match layer colors against colors defined for layers in Layer Definition Table in DXF (the idea was that if mesh has e.g. green color and layer A-WALL has its color defined as green, then the mesh belongs to A-WALL layer). However, this approach didn’t work every time, since sometimes objects were colored not by layer color, but by their own entity color. Moreover, we didn’t have enough CAD files to test on to be absolutely sure that .ACADByObject property is present every time names are missing. To sum it up, our mechanism of layer matching was one big guessing game.</p>
+<p><strong>Main Idea of Revit CAD export add-in</strong><br>
+So, after carefully thinking about the situation and how to make it better, I have come up with a different solution. I have found out that in Revit, it’s possible to insert CAD file (be it DXF or DWG), hide some of its layers and then when we export to FBX, only visible layers are exported to the FBX. So, the main idea of solution is simple:</p>
+<ul>
+<li>Insert CAD file into Revit</li>
+<li>Hide all layers except Layer1, export to FBX</li>
+<li>Hide all layers except Layer2, export to FBX</li>
+<li>Hide all layers Except Layer3, export to FBX</li>
+<li>… repeat for all layers</li>
+</ul>
+<p>In the end, we will have one FBX for each layer. Each FBX will contain only objects (meshes) which belong to that layer, so we won’t need to perform complex and uncertain layer matching in Dotconverter! We know that when we load FBX corresponding to Layer1, that all meshes from that FBX belong to Layer1. And the color of Layer1 can be easily read from Layer Table Record in DXF file (actually, we don’t do that in the final code, more on that later). The solution is really simple, and it works wonderfully.</p>
+<p>However, doing all this manually isn’t a viable option. Fortunately, Revit exposes a Revit API through which we can access Revit features and programatically trigger Revit actions which we normally do manually. Additionally, Revit allows to execute our custom programs (that use Revit API) through two mechanisms - Macros and Add-Ins.</p>
+<p><strong>Revit API, add-ins and macros</strong><br>
+We won’t thoroughly explain differences between Macros and Add-Ins here - in short, Macros are always distributed “openly” in source-code exposed form (i.e. the whole macro solution is uncompiled and Revit compiles it automatically each time before executing the macro) and must be executed via Macro Manager. The exposure of source code, distribution and launching macros are macor’s downside (at least in my opinion). Moreover, Revit officially supports only SharpDevelop IDE (comes with Revit) for Macro development. The upside is that it’s easy and fast to write and execute a macro. The downside is that SharpDevelop sucks compared to Visual Studio. You can use Visual Studio to develop macros, but there’s NO WAY to debug the macro (breakpoints and such).</p>
+<p>Contrary to macros, add-ins behave like you would expect for plugins: they’re compiled (so their source code isn’t exposed), their distribution and execution is more user-friendly, and you can use Visual Studio (or any other IDE) for development AND debugging. There’s a catch, of course: it’s not as easy to get add-in into Revit, to prepare it for distribution, and to set it up on YOUR machine for a nice developer experience. However, it’s worth it, so we decided to go with the add-in route rather than macro route. It’s also forethoughtful planning decision should we ever need to distribute the add-in publicly for customers (currently we distribute it only among our team, but you’ll never know).</p>
+<p>Revit API is a .NET API which means it’s possible to use any of the .NET compliant programming languages (C#, <a href="http://VB.NET">VB.NET</a>, F#, etc.) to develop a plug-in. It’s also possible to even use Ruby or Python, but I haven’t explored these options in depth (generally, it would certainly be a pain to set these up). For our purposes, the natural pick was C# - majority of resources for Revit add-in/macro stuff are in C#, and also C# is the most similar language of all these to JavaScript/TypeScript.</p>
+<h2 id="revit-add-ins-in-general">Revit add-ins in general</h2>
+<p>This guide is written for Revit 2019. It’s likely it would work for older/newer versions as well, but it’s not guaranteed.</p>
+<p>We will use Visual Studio (<a href="https://visualstudio.microsoft.com/">https://visualstudio.microsoft.com/</a>) for developing. If you don’t have access to the Visual Studio, don’t fret - you can download a free version (which is almost the same as paid <code>Professional</code> version) called <code>Community</code>.</p>
+<p>If you don’t have <code>.NET Framework 4.7</code> installed (required for Revit 2019 API programming), you will need to download it and install. Watch out: you should actually install <code>.NET Framework 4.7 Developer Pack</code> (which contains <code>.NET Framework 4.7</code>, the <code>.NET 4.7 Targeting Pack</code> and the <code>.NET 4.7 SDK</code>. The filename of the appropriate setup should be something like <code>NDP47-DevPack-KB3186612-ENU.exe</code>, and you can try the following link for download: <a href="https://www.microsoft.com/en-us/download/details.aspx?id=55168">https://www.microsoft.com/en-us/download/details.aspx?id=55168</a>.</p>
+<p>The guide tries to cover all necessary info, but in case something is missing or you want to dwell further into the stuff, here are the most useful resources:</p>
+<ul>
+<li><a href="https://thebuildingcoder.typepad.com/">https://thebuildingcoder.typepad.com/</a></li>
+<li><a href="https://forums.autodesk.com">https://forums.autodesk.com</a> (revit api forum)</li>
+</ul>
+<p>If you encounter some problem, just try to google it (e.g. “revit api add-in debugging”), it will usually lead you to related article/post one of the two sites above.</p>
+<p><strong>How Revit loads add-ins</strong></p>
+<p>Revit API applications (i.e. add-ins) are registered with Revit via a <code>.addin</code> manifest file. Manifest files are read automatically by Revit when they are placed in one of two locations on a user’s system:</p>
+<ol>
+<li>User add-ins: <code>%appdata%\Autodesk\Revit\Addins\2019</code>
+<ul>
+<li>these are add-ins available only for a particular user</li>
+<li>the exact path depends on the current user so it will be different for different people; for me, it’s <code>C:\Users\antonin\AppData\Roaming\Autodesk\Revit\Addins\2019</code></li>
+<li>you can copy and paste the <code>%appdata%\Autodesk\Revit\Addins\2019</code> into any Windows Explorer window to jump into the appropriate path for YOU</li>
+</ul>
+</li>
+<li>Machine add-ins: <code>%programdata%\Autodesk\Revit\Addins\2019</code>
+<ul>
+<li>these are add-ins available for all users on the machine</li>
+<li>on most machines, it will be <code>C:\ProgramData\Autodesk\Revit\Addins\2019</code></li>
+</ul>
+</li>
+</ol>
+<p>All files named <code>.addin</code> in these locations will be read and processed by Revit during startup.</p>
+<p><strong>How to add add-in to Revit</strong></p>
+<p>Suppose that we have already made and compiled our add-in <strong>DotviewerCadExport</strong>. How do we get into the Revit? First, we copy the DLL of our add-in (DotviewerCadExporter.dll) into the Machine add-ins folder (<code>%programdata%\Autodesk\Revit\Addins\2019</code>). We could have used User add-ins folder as well, but we want the add-in to be available for all users, so that’s why we went with Machine add-ins. Then, we need to create an <code>.addin</code> file for it and place it into the Machine add-ins folder (<code>%programdata%\Autodesk\Revit\Addins\2019</code>). So, create a new <code>DotviewerCadExporter.addin</code> file in the <code>%programdata%\Autodesk\Revit\Addins\2019</code> directory, with the following contents:</p>
+<pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+
+&lt;RevitAddIns&gt;
+  &lt;AddIn Type="Command"&gt;
+    &lt;Name&gt;DotviewerCadExporter&lt;/Name&gt;
+    &lt;FullClassName&gt;DotviewerCadExporter.Command&lt;/FullClassName&gt;
+    &lt;Text&gt;DotviewerCadExporter&lt;/Text&gt; 
+    &lt;Description&gt;Exports stuff&lt;/Description&gt;
+    &lt;VisibilityMode&gt;AlwaysVisible&lt;/VisibilityMode&gt;
+    &lt;Assembly&gt;DotviewerCadExporter.dll&lt;/Assembly&gt;
+    &lt;AddInId&gt;3cc0e304-de5c-478f-9cf0-8360d9d95635&lt;/AddInId&gt;
+    &lt;VendorId&gt;com.dotviewer&lt;/VendorId&gt;
+    &lt;VendorDescription&gt;Dotviewer, www.dotviewer.com&lt;/VendorDescription&gt;
+  &lt;/AddIn&gt;
+&lt;/RevitAddIns&gt;
+</code></pre>
+<p>I believe that a majority of properties are self-explanatory, but to pinpoint the most important ones:</p>
+<p><code>Assembly</code>: This is the path to the compiled DLL of your add-in. It can be both relative or absolute path. In our case, it’s a relative path and it simply contains the DLL name - we can do this because the manifest file and DLL are in the same directory (in the <code>%programdata%\Autodesk\Revit\Addins\2019</code>).<br>
+<code>FullClassName</code>: This is the name of your main class in the source code (including namespaces and such). Very important to set this right! In our case, the name of our main class is <code>Command</code> and since it resides in the <code>DotviewerCadExporter</code> namespace, we write <code>DotviewerCadExporter.Command</code> as the value.<br>
+<code>AddInId</code>: A 128-bit integer number used for identification (aka GUID) of the add-in. You can generate GUID e.g. at <a href="https://www.guidgenerator.com">https://www.guidgenerator.com</a>.</p>
+<blockquote>
+<p>More info about properties and generally about manifest and add-in stuff can be found at “Add-In Registration” article at Autodesk Help web (<a href="http://help.autodesk.com/view/RVT/2016/ENU/?guid=GUID-4FFDB03E-6936-417C-9772-8FC258A261F7">http://help.autodesk.com/view/RVT/2016/ENU/?guid=GUID-4FFDB03E-6936-417C-9772-8FC258A261F7</a>, <a href="https://knowledge.autodesk.com/search-result/caas/CloudHelp/cloudhelp/2016/ENU/Revit-API/files/GUID-4FFDB03E-6936-417C-9772-8FC258A261F7-htm.html">https://knowledge.autodesk.com/search-result/caas/CloudHelp/cloudhelp/2016/ENU/Revit-API/files/GUID-4FFDB03E-6936-417C-9772-8FC258A261F7-htm.html</a>).</p>
+</blockquote>
+<p>That’s it. If you launch Revit, your add-in should be available under the <code>Add-Ins -&gt; External Tools -&gt; DotviewerCadExporter</code>.</p>
+<blockquote>
+<p>Note that if you did have Revit already opened while you were adding the manifest file to the Machine add-in directory, you’ll have to close and open the Revit again for the add-in to be available. Generally, each time you add/edit manifest file/s (or DLLs), you have to re-launch Revit.</p>
+</blockquote>
+<h2 id="developing-revit-add-in">Developing Revit add-in</h2>
+<p>We already know how to get our add-in (well, generally any add-in) into Revit. Let us present a simple way of developing an add-in. Suppose that we have performed <strong>DotviewerCadExport</strong> add-in registration (<strong>How to add add-in to Revit</strong> section), and we have <code>DotviewerCadExport.dll</code> and <code>DotviewerCadExporter.addin</code> in the <code>%programdata%\Autodesk\Revit\Addins\2019\</code> directory. Also, suppose that we develop our add-in in the <code>C:\DotviewerCadExporter</code> directory (i.e. this is where the Visual Studio project/solution is located), and the project is in the <code>Debug</code> configuration. Do the following:</p>
+<ol>
+<li>Delete the <code>%programdata%\Autodesk\Revit\Addins\2019\DotviewerCadExport.dll</code>
+<ul>
+<li>actually, this isn’t necessary, but it’s better to do it to prevent confusion</li>
+</ul>
+</li>
+<li>Modify the <code>%programdata%\Autodesk\Revit\Addins\2019\DotviewerCadExporter.addin</code> manifest so that it points to the DLL located in build output path of Visual Studio
+<ul>
+<li>replace the <code>&lt;Assembly&gt;DotviewerCadExporter.dll&lt;/Assembly&gt;</code> property with <code>&lt;Assembly&gt;C:\DotviewerCadExporter\DotviewerCadExporter\bin\x64\Debug\DotviewerCadExporter.dll&lt;/Assembly&gt;</code>.</li>
+<li>if the layout of the Visual Studio project is different, you need to modify the path accordingly</li>
+<li>when you want to switch project over to the Release configuration, just replace the <code>Debug</code> in the path with <code>Release</code></li>
+</ul>
+</li>
+</ol>
+<p>Alternatively, you don’t need to bother with creating/editing <code>.addin</code> file at all and you can just use a Revit Add-In Template for Visual Studio:</p>
+<ol>
+<li>Download the template from <a href="https://github.com/jeremytammik/VisualStudioRevitAddinWizard">https://github.com/jeremytammik/VisualStudioRevitAddinWizard</a>
+<ul>
+<li>on GitHub, click <code>Clone or Download</code> then <code>Download ZIP</code></li>
+</ul>
+</li>
+<li>Open the downloaded ZIP with the template, and zip the contents(!) of <code>cs/</code> folder into a file named <code>Revit2019AddinWizardCs0.zip</code></li>
+<li>Move the <code>Revit2019AddinWizardCs0.zip</code> to the <code>C:\Users\%USERNAME%\Documents\Visual Studio 2015\Templates\ProjectTemplates\Visual C#</code>
+<ul>
+<li>the actual path will depend on your username, but it’s easy to get into the folder it points to: just copy the path above and paste it into any Windows Explorer window and you will jump to the appropriate location (then insert the zip here)</li>
+</ul>
+</li>
+</ol>
+<p>If you open the Visual Studio and create a new project, you should have <strong>Revit 2019 Addin</strong> template available among C# templates.</p>
+<blockquote>
+<p>If the template isn’t showing up, make sure you inserted the zip file into appropriate location and that it contains CONTENTS of the cs/ folder, not the cs/ folder itself. If you’re sure you did this alright, try googling for “Visual Studio Template” not showing, you would probably need to delete template cache. Try instructions e.g. at the <a href="https://developercommunity.visualstudio.com/content/problem/10872/item-template-does-not-show-when-added-as-zip-file.html">https://developercommunity.visualstudio.com/content/problem/10872/item-template-does-not-show-when-added-as-zip-file.html</a>.</p>
+</blockquote>
+<p>If you create a new project in Visual Studio using the template (name it e.g. <code>RevitAddin1</code>), it will prepare the skeleton of the app and default manifest file. Open <code>Command.cs</code>, and replace the <code>Execute</code> method with the following:</p>
+<pre><code>public Result Execute(
+          ExternalCommandData commandData,
+          ref string message,
+          ElementSet elements)
+        {
+            TaskDialog.Show("My Title", "My message.");
+            
+            return Result.Succeeded;
+        }
+</code></pre>
+<p><code>.addin</code> manifest was generated automatically by the template, you don’t even need to edit it. Now, each time you build the project, the Visual Studio will automatically copy the DLL and manifest file (from where your solution is located) to the appropriate Revit directory (by the way, template is set up so that it copies to User add-in Revit folder; in our manual approach, we copied to Machine add-in folder, but it really doesn’t matter during development since add-in will be loaded in both cases).</p>
+<blockquote>
+<p>More info about the template can be found at <a href="https://thebuildingcoder.typepad.com/blog/2018/09/revit-2019-visual-studio-net-add-in-wizards.html">https://thebuildingcoder.typepad.com/blog/2018/09/revit-2019-visual-studio-net-add-in-wizards.html</a>. More info about manifest file can be found e.g. at <a href="https://thebuildingcoder.typepad.com/blog/2010/04/addin-manifest-and-guidize.html">https://thebuildingcoder.typepad.com/blog/2010/04/addin-manifest-and-guidize.html</a>.</p>
+</blockquote>
+<p><strong>Developing your add-in</strong><br>
+Now, irrespective of whether you used template or set up everything manually, your development workflow looks like this:</p>
+<ol>
+<li>Open Visual Studio, edit add-in code, build.</li>
+<li>To run your add-in: If Revit is opened, close it. Open Revit again and run the add-in from <code>Add-Ins -&gt; External Tools -&gt; DotviewerCadExporter</code>.</li>
+<li>Suppose now that you want to change something in your add-in. Switch to Visual Studio, edit add-in code, build. Go to step 2.</li>
+</ol>
+<p>The good thing is that this workflow actually works. The bad thing is, obviously, that each time you make a change to the code and recompile, you have close and open the Revit again to be able to launch your (updated) add-in. This is extremely inconvenient, but luckily, we will show how to address this issue in the next section.</p>
+<h2 id="developing-revit-add-in-without-restarting-revit">Developing Revit add-in (without restarting Revit)</h2>
+<p>Normally, each time you update your add-in (i.e. build/compile it), you have to close the Revit and open it again to be able to run the updated version of your add-in. What a waste of time, right? Fortunately!!! There is a better solution. You can use <strong>Add-In Manager</strong> by Autodesk (which is actually also an add-in) to circumvent this issue.</p>
+<p><strong>Obtaining Add-In Manager</strong></p>
+<ol>
+<li>Download Revit SDK 2019.
+<ul>
+<li>you should be able to find it on Autodesk web somewhere (<a href="https://www.autodesk.com/developer-network/platform-technologies/revit">https://www.autodesk.com/developer-network/platform-technologies/revit</a>)</li>
+<li>the direct link to the SDK as of 12/2019 is <a href="http://download.autodesk.com/us/revit-sdk/REVIT_2019_SDK.msi">http://download.autodesk.com/us/revit-sdk/REVIT_2019_SDK.msi</a>, but that may change over time, so don’t count on this link to work forever</li>
+<li>there’s also Revit SDK 2019.1 available, but I haven’t tested it, so it’s better if you stick to Revit SDK 2019</li>
+</ul>
+</li>
+<li>Install Revit SDK 2019.
+<ul>
+<li>you can install it anywhere, doesn’t matter</li>
+<li>for the purpose of this guide, suppose we have installed to <code>E:\Revit 2019 SDK</code></li>
+</ul>
+</li>
+<li>Copy <code>Add-In Manager</code> folder from SDK (<code>E:\Revit 2019 SDK\Add-in Manager</code>) to <code>%programdata%\Autodesk\Revit\Addins\2019</code>, and go to that location.</li>
+<li>Move <code>Autodesk.AddInManager.addin</code> from the <code>%programdata%\Autodesk\Revit\Addins\2019\Add-in Manager</code> to one folder up, i.e. to the <code>%programdata%\Autodesk\Revit\Addins\2019</code>.</li>
+<li>Edit the <code>Autodesk.AddInManager.addin</code> such that you replace <code>[TARGETDIR]AddInManager.dll</code> with <code>Add-In Manager\AddInManager.dll</code>.</li>
+</ol>
+<p>With this procedure completed, you’ll have Add-In Manager available in Revit under the <code>Add-Ins -&gt; External Tools -&gt; Add-In Manager</code>. More on that later.</p>
+<blockquote>
+<p>Note: As was already mentioned in the general explanation about add-ins - if you did have Revit opened during the procedure, the Add-In Manager won’t be available yet. You have to close the Revit and open it again.</p>
+</blockquote>
+<p><strong>Developing your add-in with Add-In Manager</strong></p>
+<p>Now that we have Add-In Manager available in Revit, we can use it to execute our add-in without the need to restart Revit each time we re-compile our add-in. The development workflow looks like this:</p>
+<ol>
+<li>Launch Revit.</li>
+<li>Open Visual Studio, edit add-in code, build.
+<ul>
+<li>if you already built your add-in in the past, you can skip the build step</li>
+</ul>
+</li>
+<li>To open Add-In Manager: in Revit, click <code>Add-Ins -&gt; External Tools -&gt; Add-In Manager -&gt; Add-In Manager (Manual Mode)</code> to launch Add-In Manager.</li>
+<li>To register your add-in into the Add-in Manager: In the opened Add-In Manager, click <strong>Load</strong>, and select the built DLL file of your add-in (it will be in the directory where you’re developing the add-in, e.g. <code>C:\DotviewerCadExporter\DotviewerCadExporter\bin\x64\Release</code> /be aware that sometimes the <code>x64</code> folder isn’t here and it’s straight in the <code>bin</code>/ or <code>C:\DotviewerCadExporter\DotviewerCadExporter\bin\x64\Debug</code>). Now the Add-In Manager has the DLL of you add-in added. You don’t need to do this step again.</li>
+<li>To run your add-in: In the opened Add-In Manager, unroll the <code>DotviewerCadExporter.dll</code> if not unrolled already, click on <code>DotviewerCadExporter.Command</code>, and click the <strong>Run</strong> button.</li>
+<li>Suppose now that you want to change something in your add-in. Switch to Visual Studio, edit add-in code, build.</li>
+<li>Switch to Revit and perform step 5 to run your updated add-in.</li>
+</ol>
+<p>To further improve the developer experience, we can set the following keyboard shortcuts in Revit:</p>
+<ol>
+<li>In Revit, click <code>File -&gt; Options -&gt; User Interface</code>, and <code>Customize</code> next to <code>Keyboard Shortcuts</code></li>
+<li>Search for “add-in” to quickly locate shortcuts associated with <strong>Add-In Manager</strong></li>
+<li>Add shortcut for <code>External Tools: Add-In Manager (Manual Mode)</code>, for example “AA” (i.e. hitting “a” letter twice)
+<ul>
+<li>It may happen that the “AA” (or whatever shortcut you choose) is already assigned; in that case, Revit will warn you about it. You have then 3 options: either choose a different shortcut (one that isn’t yet assigned to any command), remove that shortcut from the command that has it assigned (type that command’s name to the search field to quickly locate it), or ignore the warning. I recommend the first two options.</li>
+</ul>
+</li>
+<li>Add shortcut for <code>External Tools: Add-In Manager (Manual Mode, Faceless)</code>, for example “SS”</li>
+</ol>
+<p>Now with shortcuts set up, you can open Add-In Manager just by hitting A key twice (i.e. type “aa”, you don’t have to hold Shift) and you no longer have to navigate to <code>Add-Ins -&gt; External Tools -&gt; Add-In Manager -&gt; Add-In Manager (Manual Mode)</code>. This speeds up Step 3. However, the second shortcut we have set up is more important: whenever you hit “ss”, Add-In Manager will be opened in so-called faceless mode (which means without UI dialog) and it will execute the last command it has run. This speeds up Step 5. So from now on, every time you want to run your add-in again, just type “ss” and it will run.</p>
+<blockquote>
+<p>For more information about Add-In Manager, open <code>Add-In Manager\AddInManagerHelpENU.chm</code> in the folder where you have installed Revit SDK, e.g. for our example, it would be located in <code>E:\Revit 2019 SDK\Add-In Manager\AddInManagerHelpENU.chm</code>.</p>
+</blockquote>
+<h2 id="revit-add-in-code-skeleton">Revit Add-in Code Skeleton</h2>
+<p><strong>Revit 2019 Addin Template</strong> provides a nice skeleton for your Revit add-in. When you want to create a new add-in, you can create a new project in Visual Studio using that template and you’re all set. Just don’t forget to go into <code>Properties</code> of the project, then to <code>Build Events</code>, and delete the entire content of <code>Post-build events command line</code> (the commands there copy DLL and manifest to Revit User add-in folder, but since we use Add-In Manager, we don’t need that anymore). Don’t forget to update generated <code>.addin</code> manifest file, namely the <code>VendorDescription</code>, <code>Description</code>. <code>VendorId</code> and <code>ClientId</code> already contain new, unique GUID, so you don’t have to change them. According to <a href="https://thebuildingcoder.typepad.com/blog/2010/06/clientid-versus-addinid.html">https://thebuildingcoder.typepad.com/blog/2010/06/clientid-versus-addinid.html</a>, <code>ClientId</code> is an older version of <code>AppId</code> property. So, better to rename the <code>ClientId</code> to <code>AppId</code> then.</p>
+<p>You can also create the project from scratch without the template whatsoever, here’s how to do that:</p>
+<ol>
+<li>Open Visual Studio, click <code>File -&gt; New -&gt; Templates -&gt; Visual C#</code>, choose <code>Class Library</code>, choose <code>DotviewerCadExporter</code> as <code>Name</code>. Choose path where the whole project will be saved, e.g. <code>C:\DotviewerCadExporter</code>. Ensure that <code>.NET Framework 4.7</code> is selected at the top. Click <code>OK</code> to create the new project.</li>
+<li>Delete <code>Class1.cs</code> from the project.</li>
+<li>In Solution Explorer, right click on <code>References</code>, choose <code>Add Reference</code>, click <code>Browse</code>, add <code>C:\Program Files\Autodesk\Revit 2019\RevitAPI.dll</code> and <code>C:\Program Files\Autodesk\Revit 2019\RevitAPIUI.dll</code></li>
+<li>In Solution Explorer, under <code>References</code>, right click on <code>RevitAPI</code> and choose <code>Properties</code>, and there set <code>Copy Local</code> to false. Do the same for <code>RevitAPIUI</code>.</li>
+<li>Add <strong>App.cs</strong>, <strong>Command.cs</strong> (right click on project in Solution Explorer, <code>Add -&gt; New Item -&gt; Class</code>) and <strong>DotviewerCadExporter.addin</strong> (<code>Add -&gt; New Item -&gt; Text File</code>, and don’t forget to rename the extension from .txt to .addin)files with the following contents:</li>
+</ol>
+<p><strong>App.cs</strong></p>
+<pre><code>#region Namespaces
+using System;
+using System.Collections.Generic;
+using Autodesk.Revit.ApplicationServices;
+using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+#endregion
+
+namespace DotviewerCadExporter
+{
+    class App : IExternalApplication
+    {
+        public Result OnStartup(UIControlledApplication a)
+        {
+            return Result.Succeeded;
+        }
+
+        public Result OnShutdown(UIControlledApplication a)
+        {
+            return Result.Succeeded;
+        }
+    }
+}
+</code></pre>
+<p><strong>Command.cs</strong></p>
+<pre><code>#region Namespaces
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using Autodesk.Revit.ApplicationServices;
+using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Selection;
+#endregion
+
+namespace DotviewerCadExporter
+{
+    [Transaction(TransactionMode.Manual)]
+    [Regeneration(RegenerationOption.Manual)]
+    public class Command : IExternalCommand
+    {
+        public Result Execute(
+          ExternalCommandData commandData,
+          ref string message,
+          ElementSet elements)
+        {
+            TaskDialog.Show("Greeting Dialog", "Hello world!");
+
+            // (you can gain access to stuff via following variables, should you need it):
+            //UIApplication uiapp = commandData.Application;
+            //UIDocument uidoc = uiapp.ActiveUIDocument;
+            //Application app = uiapp.Application;
+            //Document doc = uidoc.Document;
+            
+            return Result.Succeeded;
+        }
+    }
+}
+</code></pre>
+<p><strong>DotviewerCadExporter.addin</strong></p>
+<pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;RevitAddIns&gt;
+  &lt;AddIn Type="Command"&gt;
+    &lt;Text&gt;Command DotviewerCadExporter&lt;/Text&gt;
+    &lt;Description&gt;Converts stuff&lt;/Description&gt;
+    &lt;Assembly&gt;DotviewerCadExporter\DotviewerCadExporter.dll&lt;/Assembly&gt;
+    &lt;FullClassName&gt;DotviewerCadExporter.Command&lt;/FullClassName&gt;
+    &lt;ClientId&gt;5f960e80-3198-4f5f-9872-4d1604d72e21&lt;/ClientId&gt;
+    &lt;VendorId&gt;com.dotviewer&lt;/VendorId&gt;
+    &lt;VendorDescription&gt;Dotviewer, www.dotviewer.com&lt;/VendorDescription&gt;
+  &lt;/AddIn&gt;
+  &lt;AddIn Type="Application"&gt;
+    &lt;Name&gt;Application DotviewerCadExporter&lt;/Name&gt;
+    &lt;Assembly&gt;DotviewerCadExporter\DotviewerCadExporter.dll&lt;/Assembly&gt;
+    &lt;FullClassName&gt;DotviewerCadExporter.App&lt;/FullClassName&gt;
+    &lt;ClientId&gt;cbad07e9-0bf2-4d7a-83b4-e7ae5d761266&lt;/ClientId&gt;
+    &lt;VendorId&gt;com.dotviewer&lt;/VendorId&gt;
+    &lt;VendorDescription&gt;Dotviewer, www.dotviewer.com&lt;/VendorDescription&gt;
+  &lt;/AddIn&gt;
+&lt;/RevitAddIns&gt;
+
+</code></pre>
+<p>Note that the <code>DotviewerCadExporter.addin</code> file won’t be used during development (remember, we use Add-In Manager to run add-ins), it will be however used when the application is distributed to the users and they install it. The process of distribution and setup (installer) creation will be described later, but for now, you should know that our installer will:</p>
+<ul>
+<li>put <code>DotviewerCadExporter.addin</code> straight to the Machine add-ins Revit folder (<code>%programdata%\Autodesk\Revit\Addins\2019</code>, aka <code>C:\ProgramData\Autodesk\Revit\Addins\2019</code>)</li>
+<li>create <code>DotviewerCadExporter</code> folder in the Machine add-ins Revit folder, and put <code>DotviewerCadExporter.dll</code> into it</li>
+</ul>
+<p>For that reason, the value of the <code>Assembly</code> is <code>DotviewerCadExporter\DotviewerCadExporter.dll</code>.</p>
+<blockquote>
+<p>As discussed earlier, you should manually generate unique GUIDs for <code>ClientId</code> properties. So please, don’t use <code>5f960e80-3198-4f5f-9872-4d1604d72e21</code> and <code>cbad07e9-0bf2-4d7a-83b4-e7ae5d761266</code> - generate new GUIDs and insert them to <code>ClientId</code> properties.</p>
+<p>Also, please choose a better <code>Description</code> :-)</p>
+</blockquote>
+<p>Now the project can be built. Be aware that you’ll probably get a warning like <code>There was a mismatch between the processor architecture of the project being built "MSIL" and the processor architecture of the reference "RevitAPI, Version=2014.0.0.0, Culture=neutral, processorArchitecture=x86", "AMD64". This mismatch may cause runtime failures. Please consider changing the targeted processor architecture of your project through the Configuration Manager so as to align the processor architectures between your project and references, or take a dependency on references with a processor architecture that matches the targeted processor architecture of your project</code>. Don’t bother with it, you can safely ignore it (see <a href="https://thebuildingcoder.typepad.com/blog/2013/06/processor-architecture-mismatch-warning.html">https://thebuildingcoder.typepad.com/blog/2013/06/processor-architecture-mismatch-warning.html</a> for more info, e.g. how to make the warning disappear if it bothers you).</p>
+<p>To run the add-in, launch Revit and use Revit Add-In Manager (as described in <strong>Developing your add-in with Add-In Manager</strong> section).</p>
+<h2 id="distribution-of-revit-add-in">Distribution of Revit add-in</h2>
+<p>We know how to create and develop Revit add-in, and how to run it on OUR machine. But how to get the add-in to other machines? Actually, it’s not much different from what we already know (as described in <strong>How to add add-in to Revit</strong> section): all we have to do is to distribute (compiled) add-in DLL, <code>.addin</code> manifest file, and make sure they get into appropriate Revit directories on the other machine.</p>
+<p>The first, and the easiest option, is to zip the DLL and manifest file along with a README file that explains where to put the DLL and manifest file. The user would need to place files into Revit folders manually, which is cumbersome for him, so we won’t do that.</p>
+<p>The second option is to also zip the DLL and manifest file, but instead of requiring the user to place the files into appropriate Revit folders manually, we would include a BAT file (i.e. cmd script) which does this automatically. That’s better, the user would just need to unzip the zip and execute the BAT file, but we could improve the idea.</p>
+<p>The third option is to create an EXE setup installer (actually a MSI installer, but that’s a detail) which would place the DLL and manifest file to the Revit folders automatically. We won’t need to distribute zip anymore - just the EXE - and the user would just need to click the EXE.</p>
+<p>We’ll use <strong>Visual Studio 2015 Installer</strong> template to produce the setup/installer. It’s not the best solution out there, but it’s easy and sufficient. So, download the <strong>Microsoft Visual Studio 2015 Installer Projects</strong> extension for Visual Studio 2015 (<a href="https://marketplace.visualstudio.com/items?itemName=VisualStudioClient.MicrosoftVisualStudio2015InstallerProjects">https://marketplace.visualstudio.com/items?itemName=VisualStudioClient.MicrosoftVisualStudio2015InstallerProjects</a>) and install it.</p>
+<p>Now that we have the installer extension installed, we can continue further. Switch Configuration of the whole solution in Visual Studio to Release: right click to the solution in Solution Explorer, choose <code>Properties</code>, then click <code>Configuration Manager</code>, then in <code>Active Solution Configuration</code> field choose <code>Release</code>.</p>
+<ol>
+<li>In Visual Studio, add a new project to the solution, choose <code>Other Project Types -&gt; Visual Studio Installer -&gt; Setup Project</code>, name it <code>DotviewerCadExporterAddinSetup</code>.</li>
+<li>Left click on the newly appeared setup project in Solution Explorer, <code>Properties</code> tab should open on the right side of the screen:
+<ul>
+<li>Change <code>Author</code> and <code>Manufacturer</code> to <code>Dotviewer</code></li>
+<li>Change <code>TargetPlatform</code> to <code>x64</code></li>
+<li>Change <code>Description</code> to <code>Dotviewer CAD Exporter add-in for Revit 2019</code></li>
+</ul>
+</li>
+<li>File System tab should be already opened in the center of the Visual Studio. Click on <code>Application Folder</code> there, <code>Properties</code> tab should open on the right side of the screen:
+<ul>
+<li>change <code>DefaultLocation</code> to <code>[CommonAppDataFolder]\Autodesk\Revit\Addins\2019</code></li>
+</ul>
+</li>
+<li>Right click on <code>Application Folder</code>, select <code>Add -&gt; Folder</code>, name it <code>DotviewerCadExporter</code>.</li>
+<li>Right click on the <code>DotviewerCadExporter</code> folder, select <code>Add -&gt; Project Output</code>, choose <code>Primary Output</code>.</li>
+<li>At the File System tab, in its right pane, there should be many DLLs now and <code>Primary Output from DotviewerCadExporter</code> record. Select everything except the primary output and exclude it (<code>Properties</code> on the right side of the screen, set <code>Exclude</code> property to true).</li>
+<li>Right click on <code>Application Folder</code>, select <code>Add -&gt; File</code>, and add the <code>DotviewerCadExporter.addin</code> from the solution (you have to navigate through the open file dialog all the way into your project’s solution).</li>
+<li>In Solution Explorer, there’s a toolbar with multiple icons, some of them may be hidden behind the <code>''</code> button (<code>Explorer Toolbar Options</code>). , With <code>DotviewerCadExporterAddinSetup</code> project selected, click the <code>Launch Conditions Editor</code> icon at the toolbar. In the opened <code>Launch Conditions</code> tab, click <code>Launch Conditions</code> folder and <code>.NET Framework</code>, and in the <code>Properties</code> at the right side of the screen, set <code>Version</code> to <code>.NET Framework 4.7</code>.</li>
+</ol>
+<p><strong>Making installer for a new version of add-in</strong><br>
+It’s very probable that at some point, you will update you add-in somehow (fix bugs, maybe add some new functionality etc.), in other words, you will make a new version of the add-in. It’s not sufficient to build the add-in project again and, build the installer (setup) project again and distribute the new installer to the users - such installer would refuse to install and print an error <em>“Another version of this product is already installed. Installation of this version cannot continue. To configure or remove the existing version of this product, use Add/Remove Programs on the Control Panel.”</em>. That’s of course very inconvenient, to force user to go into Control Panel to remove the app, uninstall and then launch the installer again. In order to avoid this, we need to do the following:</p>
+<ol>
+<li>In Solution Explorer, click on the setup project, and in <code>Properties</code>, increment the <code>Version</code> property (it’s in major-minor-patch format, visit e.g. <a href="https://semver.org/">https://semver.org/</a> for more info). Let’s say that currently the value is <code>1.0.0</code> and we made only a small change in our add-in, thus we’ll increment the “patch” portion of the version; change the value to <code>1.0.1</code>.
+<ul>
+<li>Visual Studio will probably prompt/warn you about changing the <code>ProductCode</code>. Click <code>Yes</code>, and it will update <code>ProductCode</code> automatically.</li>
+</ul>
+</li>
+<li>Make sure that <code>DetectNewerInstalledVersion</code> is set to true.
+<ul>
+<li>this will prevent users from installing older version of add-in if they already have a newer one installed (they can still install the older version of course, but they will need to remove the newer version manually from Control Panel)</li>
+</ul>
+</li>
+<li>Make sure that <code>RemovePreviousVersions</code> is set to true.
+<ul>
+<li>to be honest, I’m not really sure what this actually does, but the name suggests that it will probably remove files from previous versions, which is good</li>
+</ul>
+</li>
+<li>I recommend putting the value of <code>Version</code> also to the <code>ProductName</code>. This isn’t needed, but it’s good thing to do since version of your add-in will be displayed in installer title, in Control Panel (should you want to remove it) etc. Change it to <code>DotviewerCadExporter Add-In for Revit 2019 (1.0.1)</code>.</li>
+<li>Open <code>AssemblyInfo.cs</code> of <code>DotviewerCadExporter</code> project and change <code>AssemblyFileVersion</code> to <code>1.0.1.0</code>.
+<ul>
+<li>(we ignore the fourth number in the version and treat it like major-minor-patch for consistency reasons)</li>
+</ul>
+</li>
+</ol>
+<p>Now, if you build the project, build the installer (setup) project and execute the newly produced installer, the installer will install the new version of add-in even if older version is already installed (everything from old version will be removed of course). Which is exactly what we want.</p>
+<blockquote>
+<p>Actually, if you haven’t made any changes into the add-in code (e.g. maybe you just modified the manifest file), you don’t need to change <code>AssemblyFileVersion</code>. However, I recommend you change it nevertheless to avoid screwing up. Because if you update add-in code and don’t increment the version, then the DLL will not be updated even when you run the new installer.</p>
+</blockquote>
+<p>When you start to distribute your add-in installers, you should always increment the versions, obviously. However, during the development - when you’re just experimenting with all this setup/installer stuff - you can always return back to <code>1.0.0</code> version easily - just uninstall the add-in (which is e.g. <code>1.0.3</code>) via Control Panel (<code>Apps&amp;Features</code> tab in Win10, and <code>Add/Remove Programs</code> or something like that in Win7) and you’re good (i.e. you can safely build an <code>1.0.0</code> installer).</p>
+<blockquote>
+<p>One final note: you shouldn’t bundle any dependencies in you installer, so if some dependency magically appeared in the installer project, exclude it.</p>
+</blockquote>
+<h2 id="distribution-of-revit-addin-customization-of--the-installer">Distribution of Revit-addin: Customization of  the installer</h2>
+<p><strong>Customizing installer text</strong><br>
+You can change the text that installer displays by right clicking in Solution Explorer on the installer project and selecting <code>View -&gt; User Interface</code>. A tab will open with several fields, explore them - it’s quite self-explanatory.</p>
+<p><strong>Customizing icon in Control Panel</strong><br>
+To change icon that will be displayed in Control Panel (e.g. in Add/Remove programs section), first you actually need to have some icon (ICO file with *.ico extension). How to generate an ICO file from an image is out of scope of this guide and it’s not as simple as one would think (an ICO file may contain different image in different resolutions - 32x32, 64x64 etc.), please search the internet for more info.</p>
+<blockquote>
+<p>Since the whole Dotviewer project is JavaScript/TypeScript project, we use an <code>icongen</code> NPM package in our build step to generate ICO files from images. It can generate ICO files with images in multiple resolutions in it, and it can even generate ICO from SVG image. If you’re familiar with JavaScript and NPM, you can use that to generate your icon.</p>
+</blockquote>
+<p>Assuming you have an ICO file, add it to your <code>Resources</code> folder in Visual Studio. Left click it and in <code>Properties</code>, change <code>Build Action</code> to <code>None</code>. Then in the <code>File System</code> tab of the installer project, go into <code>Application Folder -&gt; DotviewerCadExporter</code>, and add the ICO file from you <code>Resources</code> folder there. Then, left click it and in <code>Properties</code>, set <code>Exclude</code> to true (this will make sure that the ICO file won’t actually be “installed” into Revit folder). Finally, left click the installer project in Solution Explorer and in <code>Properties</code>, click on the <code>AddRemoveProgramsIcon</code>, select <code>Browse</code> and select the ICO file.</p>
+<p><strong>Customizing title background in installer</strong><br>
+The installer has a several steps (“screens”), each step has its title (e.g. the first screen has title like <em>“Welcome to the DotviewerCadExporter Add-in for Revit 2019 (1.0.0) Setup Wizard”</em>). The background of the title (called <em>“banner icon”</em>) is a 500x70 image. The default banner icon is a 500x70 image where’s a small picture of the computer with a CD in front of it near the right border of the image. This banner icon can be changed. Create your own banner icon image (remember, it must be 500x70px) in BMP, JPG or PNG format, add it to your <code>Resources</code> in the DotviewerCadExporter project and to <code>Application Folder</code> in the installer project in the same way you added the ICO in the <strong>Customizing icon in Control Panel</strong> section.</p>
+<p>To change the banner icon in the installer, open <code>View -&gt; User Interface</code> as described in the <strong>Customizing installer text</strong> section, and click on some screen (e.g. on the <code>Welcome</code>). In <code>Properties</code>, there’s a <code>BannerBitmap</code> property which you can change. <code>Files of type</code> field says that you can use only <code>.bmp</code> and <code>.jpg</code> files, but that’s actually not true - PNG will work as well (haven’t tested other file formats, but maybe they will work as well), you just need to change <code>Files of type</code> to <code>All Files</code>. Select the appropriate image from your <code>ApplicationFolder</code> and it’s done. You have to do this for all screens (<code>Installation Folder</code>, <code>Confirm Installation</code> etc.).</p>
+<ul>
+<li></li>
+</ul>
+<p>TODO the stuff with unsigned addins, try “Always Load” and see what it does<br>
+Security - Unsigned Add-In, The publisher of this add-in could not be verified</p>
+<ul>
+<li></li>
+</ul>
+<h2 id="revit-add-in-code-advanced-stuff">Revit Add-in code: Advanced stuff</h2>
+<p>Let’s look at some “advanced stuff” related to Revit add-in development.</p>
+<p><strong>Adding UI controls for our add-in into Revit</strong><br>
+Currently, we are able to run our add-in in Revit by clicking on the <code>Add-Ins -&gt; External Tools -&gt; DotviewerCadExporter</code>. It would be nicer if our add-in would have its own tab/panel/button with a representative icon.</p>
+<ol>
+<li>Add a new folder named <code>Resources</code> to the <code>DotviewerCadExporter</code> project (right click the project, <code>Add -&gt; New Folder</code>).</li>
+<li>In an image editor of your choice, create a 32x32 PNG named <code>icon-dotviewer-revit-addin-32x32.png</code>.</li>
+<li>Add the PNG to the <code>Resources</code> folder (you can drag and drop the PNG from explorer to the folder in Visual Studio).</li>
+<li>Click on the PNG in Solution Explorer, and in the <code>Properties</code>, change <code>Build Action</code> to <code>Embedded Resource</code>.</li>
+<li>In Solution Explorer, right click on <code>References</code> and add a reference to the <code>PresentationCore</code> DLL. We need this to be able to access <code>System.Windows.Media.Imaging</code> (see the <code>App.cs</code> code below).</li>
+<li>Replace the contents of <code>App.cs</code> with the content below:</li>
+</ol>
+<p><strong>App.cs</strong></p>
+<pre><code>#region Namespaces
+using System;
+using System.Collections.Generic;
+using Autodesk.Revit.ApplicationServices;
+using Autodesk.Revit.Attributes;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using System.Windows.Media.Imaging;
+using System.IO;
+#endregion
+
+namespace DotviewerCadExporter
+{
+    class App : IExternalApplication
+    {
+        public Result OnStartup(UIControlledApplication a)
+        {
+            String addinTabNameInRevitMenu = "Dotviewer";
+            a.CreateRibbonTab(addinTabNameInRevitMenu);
+
+            Autodesk.Revit.UI.RibbonPanel ribbonPanel = a.CreateRibbonPanel(addinTabNameInRevitMenu, "CAD");
+            string thisPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+
+            PushButtonData exportCadButtonData = new PushButtonData("export_cad_file", "Export CAD file", thisPath, "DotviewerCadExporter.Command");
+            exportCadButtonData.AvailabilityClassName = "DotviewerCadExporter.Availability";
+
+            PushButton exportCadButton = ribbonPanel.AddItem(exportCadButtonData) as PushButton;
+            exportCadButton.ToolTip = "Exports CAD file (DWG/DXF) into file which may be imported into Dotconverter (Dotconverter can then convert this file into the runtime format that can be visualized in Dotviewer)";
+            exportCadButton.LargeImage = PngImageSource("DotviewerCadExporter.Resources.icon-dotviewer-revit-addin-32x32.png");
+
+            return Result.Succeeded;
+        }
+
+        public Result OnShutdown(UIControlledApplication a)
+        {
+            return Result.Succeeded;
+        }
+
+        /// &lt;summary&gt;
+        /// Retrieves PNG from resources as ImageSource object which can then be used for UI button image.
+        /// &lt;/summary&gt;
+        /// &lt;param name="embeddedPath"&gt;Path to PNG in assembly resource&lt;/param&gt;
+        /// &lt;returns&gt;&lt;/returns&gt;
+        private System.Windows.Media.ImageSource PngImageSource(string embeddedPath)
+        {
+            Stream stream = this.GetType().Assembly.GetManifestResourceStream(embeddedPath);
+            var decoder = new System.Windows.Media.Imaging.PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.Default);
+
+            return decoder.Frames[0];
+        }
+    }
+
+    /// &lt;summary&gt;
+    /// Having this class and returning true from it allows our add-in button 
+    /// to be active in zero-document state (i.e. no document opened in Revit).
+    /// &lt;/summary&gt;
+    public class Availability : IExternalCommandAvailability
+    {
+        public bool IsCommandAvailable(
+          UIApplication a,
+          CategorySet b)
+        {
+            return true;
+        }
+    }
+}
+</code></pre>
+<p>I think that the code is quite self-explanatory. It’s best if you launch Revit to see what it does to get a better picture. One interesting thing is the <code>Availability</code>  class. We need to have it here, otherwise our button wouldn’t be clickable in so-called “zero document state” (= no document opened in Revit, i.e. right after you launch it), and that would be bad for our case. Notice that in <code>OnStartup</code> we set value of <code>exportCadButtonData.AvailabilityClassName</code> to the appropriate value.</p>
+<p>Since we now have a button in UI for our add-in, we can also modify our add-in manifest file. We modify it such that we remove everything between the <code>&lt;AddIn Type="Command"&gt;</code> and <code>&lt;/AddIn&gt;</code> including the tags itself. By removing it, command of our add-in will no longer be accessible in <code>Add-Ins -&gt; External Tools</code>, but that’s okay - the command can now be executed via UI button. So, replace the contents of manifest file with the following:</p>
+<p><strong>DotviewerCadExporter.addin</strong></p>
+<pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;RevitAddIns&gt;
+  &lt;AddIn Type="Application"&gt;
+    &lt;Name&gt;Dotviewer CAD Exporter&lt;/Name&gt;
+    &lt;Assembly&gt;DotviewerCadExporter\DotviewerCadExporter.dll&lt;/Assembly&gt;
+    &lt;FullClassName&gt;DotviewerCadExporter.App&lt;/FullClassName&gt;
+    &lt;ClientId&gt;cbad07e9-0bf2-4d7a-83b4-e7ae5d761266&lt;/ClientId&gt;
+    &lt;VendorId&gt;com.dotviewer&lt;/VendorId&gt;
+    &lt;VendorDescription&gt;Dotviewer, www.dotviewer.com&lt;/VendorDescription&gt;
+  &lt;/AddIn&gt;
+&lt;/RevitAddIns&gt;
+</code></pre>
+<p>For more info about all this, visit the following links:</p>
+<ul>
+<li><a href="https://forums.autodesk.com/t5/revit-api-forum/ribbon-panel-button-image-from-embedded-resource/td-p/6439563">https://forums.autodesk.com/t5/revit-api-forum/ribbon-panel-button-image-from-embedded-resource/td-p/6439563</a></li>
+<li><a href="https://forums.autodesk.com/t5/revit-api-forum/adding-custom-add-ins-to-a-new-tab-or-ribbon/td-p/6986027">https://forums.autodesk.com/t5/revit-api-forum/adding-custom-add-ins-to-a-new-tab-or-ribbon/td-p/6986027</a></li>
+<li><a href="https://thebuildingcoder.typepad.com/blog/2011/02/enable-ribbon-items-in-zero-document-state.html">https://thebuildingcoder.typepad.com/blog/2011/02/enable-ribbon-items-in-zero-document-state.html</a></li>
+<li><a href="http://help.autodesk.com/view/RVT/2019/ENU/?guid=Revit_API_Revit_API_Developers_Guide_Introduction_Add_In_Integration_Add_in_Registration_html">http://help.autodesk.com/view/RVT/2019/ENU/?guid=Revit_API_Revit_API_Developers_Guide_Introduction_Add_In_Integration_Add_in_Registration_html</a></li>
+</ul>
+</div>
+</body>
+
+</html>

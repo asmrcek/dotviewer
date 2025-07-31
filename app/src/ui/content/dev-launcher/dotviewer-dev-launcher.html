@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dotviewer dev launcher</title>
+    <style>
+        body
+        {
+            background: black;
+
+            font-family: Verdana, sans-serif;
+            color: white;
+        }
+
+        a, a:visited, a:active
+        {
+            color: gold;
+        }
+
+        a:hover
+        {
+            background-color: #515130;
+        }
+
+        a::after
+        {
+            text-decoration: none;
+
+            /*content: "(" attr(data-format) ")(@" attr(data-modelsource) ")";*/
+            content: "(" attr(data-format) ")";
+            padding-left: 0.5rem;
+            display: inline-block;
+        }
+
+        li
+        {
+            color: #64b8ff;
+            padding: 0.4rem;
+        }
+
+        .parent
+        {
+            display: flex;
+        }
+
+        .parent > div
+        {
+            flex: 1;
+            max-width: 50%;
+        }
+
+        .left
+        {
+            padding-right: 1rem;
+        }
+
+        textarea
+        {
+            width: 95%;
+            height: 100vh;
+
+            background: inherit;
+            color: inherit;
+            border: none;
+
+            font-family: inherit;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Dotviewer - dev launcher</h1>
+
+<div class="parent">
+    <div class="left">
+        <h2>Dostupná mračna pro testování:</h2>
+        <ul id="pointcloud-list"></ul>
+    </div>
+    <div class="right" style="visibility: hidden">
+        <h2>Stav aplikace:</h2>
+        <textarea spellcheck="false" readonly="true">
+        </textarea>
+    </div>
+</div>
+
+<script>
+    const Formats =
+      {
+        BIN:
+          {
+            id: "bin",
+          },
+
+        LAS:
+          {
+            id: "las",
+          },
+
+        LAZ:
+          {
+            id: "laz",
+          },
+      };
+
+    const DisplayTypes =
+      {
+        OFFLINE: 0,
+        ONLINE: 1,
+        BOTH: 2,
+      };
+
+    // g4d.masterinter.net/demo/dotviewer/dotviewer-dev-launcher.html
+
+    const onlineMode = true;
+
+    const locationBaseForBothDisplayType = onlineMode ? "pointclouds/" : "../../pointclouds/";
+
+    const locationBaseForOnlineDisplayType = "../";
+
+    const pointCloudList =
+      [
+        {
+          name: "lion",
+          format: Formats.BIN,
+          location: `${locationBaseForBothDisplayType}lion_takanawa/`,
+          modelSource: "web",
+
+          displayType: DisplayTypes.BOTH,
+        },
+
+        {
+          name: "piskovna",
+          format: Formats.BIN,
+          location: `${locationBaseForBothDisplayType}piskovna/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.BOTH,
+        },
+
+        {
+          name: "autzen",
+          format: Formats.LAS,
+          location: `${locationBaseForBothDisplayType}autzen_las/`,
+          modelSource: "web",
+
+          displayType: DisplayTypes.BOTH,
+        },
+
+
+        {
+          name: "orlik",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}orlik/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "ceskyKrumlov",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}ceskyKrumlov/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "smrzovka",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}smrzovka/pointcloud/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "chlumcany",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}chlumcany/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "brumovBylnice",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}brumovBylnice/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "narodniDum",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}narodniDum/pointcloud/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "bojiste",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}bojiste/pointcloud/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "muzeum_hk",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}muzeum_hk/pointcloud/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "mauricius2",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}mauricius2/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "skorkov",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}skorkov/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "lom",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}lom/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "makro_ex1_3",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}makro/ex1_3/resources/pointclouds/ex1/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "makro_ex1_4",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}makro/ex1_4/resources/pointclouds/ex1/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "makroExterier",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}makro/exterier/resources/pointclouds/makroExterier/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "makroExterier9",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}makro/makroExterier9/resources/pointclouds/makroExterier9/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "eliskaNormals",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}eliskaNormals/resources/pointclouds/vse_krom_venku1.ply/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "unipetrolTree",
+          format: Formats.LAZ,
+          location: `${locationBaseForOnlineDisplayType}unipetrolTree/resources/pointclouds/unipetrol_bez_normal.ply/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "neratov",
+          format: Formats.BIN,
+          location: `${locationBaseForOnlineDisplayType}neratov/resources/pointclouds/development/pointcloud_data/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.ONLINE,
+        },
+
+        {
+          name: "autzen",
+          format: Formats.BIN,
+          location: `${locationBaseForBothDisplayType}autzen_bin/`,
+          modelSource: "web",
+
+          // this point cloud isn't uploaded on online server
+          displayType: DisplayTypes.OFFLINE,
+        },
+
+        {
+          name: "piskovna",
+          format: Formats.LAS,
+          location: `${locationBaseForBothDisplayType}piskovna_las/`,
+          modelSource: "g4d",
+
+          displayType: DisplayTypes.BOTH,
+        },
+
+        {
+          name: "autzen",
+          format: Formats.LAZ,
+          location: `${locationBaseForBothDisplayType}autzen_laz/`,
+          modelSource: "web",
+
+          displayType: DisplayTypes.BOTH,
+        },
+      ];
+
+    window.addEventListener("load", () =>
+    {
+      const listElement = document.querySelector("#pointcloud-list");
+
+      pointCloudList.forEach (pointCloud =>
+      {
+        if (onlineMode && (pointCloud.displayType === DisplayTypes.OFFLINE))
+        {
+          return;
+        }
+
+        if (!onlineMode && (pointCloud.displayType === DisplayTypes.ONLINE))
+        {
+          return;
+        }
+
+        const pointCloudListItem = document.createElement("li");
+        listElement.appendChild (pointCloudListItem);
+
+        const pointCloudItemLink = document.createElement("a");
+        pointCloudListItem.appendChild (pointCloudItemLink);
+
+        pointCloudItemLink.href = `dotviewer.html?pointcloud=${pointCloud.location}`;
+        pointCloudItemLink.target = "_blank";
+        pointCloudItemLink.dataset.format = pointCloud.format.id;
+        pointCloudItemLink.dataset.modelsource = pointCloud.modelSource;
+
+        pointCloudItemLink.innerHTML = `${pointCloud.name}`;
+      });
+    });
+</script>
+
+</body>
+</html>

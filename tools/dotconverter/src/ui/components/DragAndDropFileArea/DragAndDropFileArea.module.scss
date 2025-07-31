@@ -1,0 +1,71 @@
+@import "../../../../styles/partials/mixins";
+
+////////////////////////////////////////////////////////////////////////////////
+
+$dragAndDropIcon: url("../../../../assets/images/drag-and-drop-icon.svg");
+
+////////////////////////////////////////////////////////////////////////////////
+
+.DragAndDropFileArea
+{
+  width: 40rem;
+  height: 20rem;
+
+  margin-top: 1rem;
+
+  @include formElementsStyle;
+
+  background-image: $dragAndDropIcon;
+  background-size: 65% 65%;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  &.draggingOver
+  {
+    //border: 1px solid yellow;
+    border-color: #6cff54;
+  }
+
+  border: 2px dashed white;
+}
+
+.supportedFileFormats
+{
+  position: absolute;
+  left: 0.3rem;
+  top: 0.3rem;
+}
+
+.supportedFileFormatsTitle
+{
+  //font-variant: small-caps;
+  font-size: 1.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.fileFormatName
+{
+  font-family: monospace;
+
+  color: black;
+}
+
+.dragAndDropText
+{
+  position: absolute;
+  bottom: 2%;
+
+  width: 100%;
+  text-align: center;
+}
+
+.tooltipHelpButton
+{
+  vertical-align: bottom;
+  margin-left: 0.2rem;
+}
+
+.tooltipHelpContent
+{
+  text-align: left;
+}

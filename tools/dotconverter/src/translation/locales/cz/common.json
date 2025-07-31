@@ -1,0 +1,64 @@
+{
+  "dialogs":
+  {
+    "ok": "OK",
+    "cancel": "Storno"
+  },
+
+  "buttons":
+  {
+    "browseForFile": "Procházet...",
+    "convert": "Konvertovat",
+    "launchWebApp": "Spustit webovou aplikaci"
+  },
+
+  "menus":
+  {
+    "previewActions":
+    {
+      "previewActionsTitle": "Akce",
+      "saveState": "Uložit stav"
+    }
+  },
+
+  "headerCaptions":
+  {
+    "conversionControl": "Ovládání konverze",
+    "conversionLog": "Konverzní log",
+
+    "webAppPreviewInput": "Vstupní parametry náhledu webové aplikace",
+    "webAppPreviewControl": "Ovládání náhledu webové aplikace"
+  },
+
+  "validationErrors":
+  {
+    "conversionValidationError": "Pro spuštění procesu konverze je nutné opravit chyby ve vstupních parametrech.",
+    "webAppPreviewValidationError": "Pro spuštění náhledu webové aplikace je nutné opravit chyby ve vstupních parametrech."
+  },
+
+  "misc":
+  {
+    "webAppPreviewTitle": "Náhled webové aplikace - "
+  },
+
+  "tooltips":
+  {
+    "webAppPreview": "Prohlížíte si náhled webové aplikace. Pro normální spuštění aplikace (mimo tento program) je nutné aplikaci nahrát na webový server, nebo vygenerovat standalone verzi aplikace.",
+    "delete": "Smazat z disku",
+    "removeFromListOfConvertedModels": "Odstranit z historie",
+    "dragAndDropPointCloud": "<b>TXT</b> - obyčejný textový soubor, 1 bod na každém řádku<br/> <b>LAS</b> - Laser File Format<br/> <b>LAZ</b> - Compressed Laser File Format<br/> <b>PLY</b> - Polygon File Format, binární nebo ASCII",
+    "dragAndDropCad": "<b>ZIP</b> - soubor vyexportovaný pomocí Dotconverter Revit-addinu",
+    "dragAndDropWebApp": "<b>HTML</b> - soubor kterým se spouští webová aplikace",
+    "pointCloud": "Mračno",
+    "cad": "CAD",
+    "geoorthophoto": "Geo-ortofoto",
+    "runApp": "Spustit aplikaci",
+    "openRunnableModelDirectory": "Otevřít adresář s aplikací",
+    "openModelDirectory": "Otevřít adresář s modelem",
+    "useConversionOptions": "Použít stejné parametry pro aktuální konverzi",
+    "modelName": "Jsou povoleny znaky bez diakritiky a číslice. Místo mezery použijte _ nebo -. Název nesmí začínat číslicí. <br /> Příklady: <span class='mono'>tovarna</span>, <span class='mono'>velky_dum2</span>, <span class='mono'>sidlo-firmy</span>",
+    "modelTitle": "Jsou povoleny znaky včetně diakritiky a číslic. <br /> Příklady: <span class='mono'>Továrna</span>, <span class='mono'>Velký dům 2</span>, <span class='mono'>Sídlo firmy</span>",
+    "saveState": "Uloží aktuální stav webové aplikace. Když posléze nahrajete webovou aplikaci na server, spustí se v tomto stavu. Užitečné když si přejete aby aplikace měla nějaká konkrétní počáteční nastavení.",
+    "pixelSizeGeoOrthoPhoto": "Velikost pixelu udává, kolik metrů (v reálném světě) odpovídá jednomu pixelu (v obrázku). Díky této informaci je možné provádět v obrázku měření vzdáleností. Obvykle je x i y velikost stejná (čtvercové pixely), ale nemusí tomu tak nutně být (obdélníkové pixely) - v takovém případě vyjadřuje x velikost šířku pixelu v metrech, a y velikost vyjadřuje výšku pixelu. Mimochodem, y velikost má často záporné znaménko, což je naprosto v pořádku - nenechte se tím zmást.<br /><br /> Po vybrání vstupního souboru se aplikace pokusí velikost pixelu přečíst automaticky z tohoto vstupního souboru. Pokud vstupní soubor údaj o velikosti pixelu neobsahuje, aplikace se pokusí načíst TIFF World Soubor ze stejného adresáře a zkusí přečíst velikost pixelu z něho. Pokud nebude žádný TIFF World Soubor nalezen, je potřeba zadat velikost pixelu manuálně nebo zvolit jiný TIFF World Soubor."
+  }
+}

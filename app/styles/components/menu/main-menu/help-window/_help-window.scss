@@ -1,0 +1,222 @@
+
+
+.help
+{
+
+  font-size: 1.7rem;
+
+  $help-h1-font-size: 3rem;
+  $help-h3-font-size: 2.2rem;
+
+
+  color: $main-menu-button-font-color;
+  font-family: $main-menu-button-font;
+
+  // the continuous text found in help reads better with increased line height
+  line-height: 1.2;
+
+  h1
+  {
+
+    font-size: $help-h1-font-size;
+
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h3
+  {
+    font-size: $help-h3-font-size;
+
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p
+  {
+    margin-bottom: 0.5rem;
+
+    &:last-of-type
+    {
+      //margin-bottom: 1.5rem;
+    }
+
+
+    //font-size: 1.3rem;
+  }
+
+  @at-root & .main-menu-content-window__inside-section-content
+  {
+    padding-left: 0.5rem;
+  }
+
+  @at-root &.main-menu-content-window
+  {
+    min-width: 60rem;
+  }
+
+  // TODO maybe move this rule to the general content window?
+  &:last-child
+  {
+    // we don't want content to end "abruptly", add some space beneath
+    padding-bottom: 1rem;
+  }
+
+}
+
+ul
+{
+  //padding-bottom: 1rem;
+
+  &:last-child
+  {
+    //padding-bottom: 1rem;
+  }
+
+  // we need to increase it because some glyphs, when "stacked" visually
+  // above each other, would clash and it doesn't look good (e.g. glyphs
+  // for keyboard keys)
+  line-height: 1.7;
+
+  > li
+  {
+    padding-left: 1.5rem;
+    margin-bottom: 0.3rem;
+
+    &::before
+    {
+      content: "■";
+
+      position: absolute;
+      left: 0;
+      // achieves kind-of vertical centering
+      top: -0.2rem;
+
+      color: rgb(153,153,153);
+    }
+  }
+}
+
+.dotted
+{
+  text-decoration-style: dashed !important;
+
+  text-decoration-line: underline;
+
+  text-decoration-color: #7986e9;
+}
+
+.orange-text
+{
+  color: orange;
+}
+
+.red-text
+{
+  color: red;
+}
+
+.green-text
+{
+  color: green;
+}
+
+.light-blue-text
+{
+  color: #7171ff;
+}
+
+.gray-text
+{
+  color: gray;
+}
+
+// used to highlight words that represent navigation actions ("pan", "rotate", etc.)
+.navigation-action
+{
+  color: #91c6ff;
+}
+
+// icons representing navigation definition, used throughout the text to help
+// visualize user which navigation type is which
+.glyph-icon
+{
+  $icon-size: 2rem;
+  $icon-offset: 0.5rem;
+
+  @mixin navigation-icon ($name)
+  {
+    &--before
+    {
+      @include prependIcon(getImageUrlFromSpec("tool-menu/", "icon-", "navigation-" + $name, "svg"), $icon-size, $icon-offset);
+    }
+
+    &--after
+    {
+      @include appendIcon(getImageUrlFromSpec("tool-menu/", "icon-", "navigation-" + $name, "svg"), $icon-size, $icon-offset);
+    }
+  }
+
+  &-orbit
+  {
+    @include navigation-icon("orbit");
+  }
+
+  &-fly
+  {
+    @include navigation-icon("fly");
+  }
+
+  &-drag
+  {
+    @include navigation-icon("drag");
+  }
+
+  &-target
+  {
+    &--before
+    {
+      @include prependIcon(getImageUrlFromSpec("tool-menu/", "icon-", "target", "svg"), $icon-size, $icon-offset);
+    }
+
+    &--after
+    {
+      @include appendIcon(getImageUrlFromSpec("tool-menu/", "icon-", "target", "svg"), $icon-size, $icon-offset);
+    }
+  }
+}
+
+.fly-navigation-icon
+{
+  @include prependIcon(getImageUrlFromSpec("tool-menu/", "icon-", "navigation-fly", "svg"), 2rem, 0.2rem);
+}
+
+.drag-navigation-icon
+{
+  @include prependIcon(getImageUrlFromSpec("tool-menu/", "icon-", "navigation-drag", "svg"), 2rem, 0.2rem);
+}
+
+.menu-path
+{
+  @mixin menu-path($iconUrl)
+  {
+    font-variant: all-small-caps;
+
+    @include prependIcon($iconUrl, 2rem, 0.2rem);
+
+    &::before
+    {
+      display: inline;
+    }
+  }
+
+  &--tool-menu
+  {
+    @include menu-path (getImageUrlFromSpec("onscreen-menu/", "icon-", "tools", "svg"));
+  }
+
+  &--main-menu
+  {
+    @include menu-path (getImageUrlFromSpec("onscreen-menu/", "icon-", "menu", "svg"));
+  }
+}

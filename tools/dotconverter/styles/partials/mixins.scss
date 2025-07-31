@@ -1,0 +1,149 @@
+@import "./variables";
+
+////////////////////////////////////////////////////////////////////////////////
+// FORMS
+////////////////////////////////////////////////////////////////////////////////
+
+@mixin formBordersStyle
+{
+  border: 1px solid #c5c5c5;
+}
+
+@mixin formElementsStyle
+{
+  font-size: inherit;
+
+  background: #777777;
+  //color: white;
+
+  @include formBordersStyle;
+}
+
+@mixin formButtonsStyle
+{
+  color: inherit;
+  background: #5d5d5d;
+
+  @include formBordersStyle;
+
+  &:hover
+  {
+    cursor: pointer;
+
+    background: #5477b9;
+    border: 1px solid #9ec2ff;
+  }
+
+  &:disabled
+  {
+    color: gray;
+
+    cursor: not-allowed;
+
+    background: #383838;
+    border: 1px solid #676767;
+
+    &:hover
+    {
+      // (no need to do hover style)
+    }
+  }
+}
+
+@mixin formSmallButtonsPadding
+{
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@mixin formTitleStyle
+{
+  //font-size: 1.8rem;
+  font-size: $fontSizeFormTitle;
+  margin-bottom: 0.5rem;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// MISC
+////////////////////////////////////////////////////////////////////////////////
+
+@mixin errorMessage
+{
+  //font-size: 1.3rem;
+  font-size: $fontSizeErrorMessage;
+
+  color: red;
+
+  margin-bottom: 0.5rem;
+}
+
+
+// https://coderwall.com/p/ozvlgq/clearfix-sass-mixin
+// http://nicolasgallagher.com/micro-clearfix-hack/
+@mixin clearfix
+{
+  &:before, &:after
+  {
+    content:" ";
+    display:table;
+  }
+
+  &:after
+  {
+    clear:both;
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// ARROWS
+////////////////////////////////////////////////////////////////////////////////
+
+@mixin expandVerticalArrow
+{
+  float: left;
+  padding-right: 1.3rem;
+
+  & > img
+  {
+    height: 1.5rem;
+
+    &.expanded
+    {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// POSITIONING
+////////////////////////////////////////////////////////////////////////////////
+
+@mixin horizontalCenter
+{
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@mixin horizontalCenterAbsolute
+{
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@mixin verticalCenterAbsolute
+{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@mixin centerHorizontallyVerticallyTranslate
+{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  transform: translateX(-50%) translateY(-50%);
+}

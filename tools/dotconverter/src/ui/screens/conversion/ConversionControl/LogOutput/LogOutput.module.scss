@@ -1,0 +1,59 @@
+@import "../../../../../../styles/partials/mixins";
+
+////////////////////////////////////////////////////////////////////////////////
+
+.LogOutput
+{
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.logControl
+{
+
+}
+
+.logTitle
+{
+  display: inline-block;
+
+  @include formTitleStyle;
+}
+
+.logSaveButtonWrapper
+{
+  text-align: right;
+
+  .logSaveButton
+  {
+    display: inline-block;
+
+    @include formButtonsStyle;
+    @include formSmallButtonsPadding;
+
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+
+    &.disabled
+    {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.logText
+{
+  overflow-y: scroll;
+
+  padding: 0.1rem;
+
+  @include formBordersStyle;
+
+  height: 25rem;
+
+  margin-bottom: 1rem;
+
+  // important so newlines and such are preserved
+  white-space: pre;
+}

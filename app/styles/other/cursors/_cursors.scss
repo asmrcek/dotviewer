@@ -1,0 +1,31 @@
+// Classes which are used to set different cursors in 3D viewer, e.g. when
+// hovering on some glyph etc.
+
+////////////////////////////////////////////////////////////////////////////////
+
+.cursor-default
+{
+  cursor: default;
+}
+
+.cursor-handle-hover
+{
+  cursor: grab;
+  cursor: -webkit-grab;
+}
+
+.cursor-handle-drag-resize
+{
+  cursor: grabbing;
+  cursor: -webkit-grabbing;
+}
+
+.cursor-handle-drag-move
+{
+  cursor: move !important;
+}
+
+.cursor-camera-navigation-force
+{
+  cursor: move !important;
+}

@@ -1,0 +1,28 @@
+
+$fontColor: white;
+
+$fontSizeStandard: 1.6rem;
+$fontSizeTextInput: $fontSizeStandard;
+
+// (also used by subsections)
+$fontSizeFormTitle: $fontSizeStandard * 1.125;
+
+$fontSizeErrorMessage: $fontSizeStandard * 0.8125;
+
+$fontSizeSection: $fontSizeStandard * 1.25;
+
+$fontSizeSmaller: 1.4rem;
+
+$fontSizeMenuButtonTitle: $fontSizeStandard * 1.25;
+
+$zIndexMenu: 10;
+
+// z-index for iframe where viewer preview (Dotviewer app) is loaded
+//$zIndexForViewerPreview: 99;
+
+// z-index used for screen overlay elements that should cover the whole screen
+$zIndexForOverlays: 100;
+
+$zIndexForStuffAboveOverlays: 101;
+
+

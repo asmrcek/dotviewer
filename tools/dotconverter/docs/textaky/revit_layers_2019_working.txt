@@ -1,0 +1,546 @@
+/*
+ * Created by SharpDevelop.
+ * User: antonin
+ * Date: 15.12.2018
+ * Time: 0:32
+ * 
+ * To change this template use Tools | Options | Coding | Edit Standard Headers.
+ */
+using System;
+using System.IO;
+using System.Windows.Forms;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI.Selection;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace dotconverter
+{
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    [Autodesk.Revit.DB.Macros.AddInId("D51BA087-F917-40CD-9FDD-90A47C03DB84")]
+	public partial class ThisApplication
+	{
+		dotconverter.ExportForm exportForm;
+		
+		private void Module_Startup(object sender, EventArgs e)
+		{
+
+		}
+
+		private void Module_Shutdown(object sender, EventArgs e)
+		{
+
+		}
+		
+		public List<Category> getLayerObjects (Document document, Document dbDocument)
+		{
+			FilteredElementCollector eCollector = new FilteredElementCollector (document);
+			eCollector.OfClass(typeof(ImportInstance));
+			
+			List<Category> layerObjects = new List<Category>();
+			
+			foreach ( ImportInstance e in eCollector)
+			{
+				foreach ( Category c in e.Category.SubCategories)
+				{
+					layerObjects.Add (c);
+					
+				}
+			}
+
+			
+			return layerObjects;
+		}
+		
+		public bool exportLayerToFbxFile (string layerName, string directory, ViewSet views, Document document, Document dbDocument, FBXExportOptions fbxExportOptions)
+		{
+			// http://www.revitapidocs.com/2015/02b2efba-9d7c-88bc-b43e-a541e169d832.htm
+			
+			bool exported;
+			
+			using (Transaction trans = new Transaction(dbDocument, "FBX Export of layer " + layerName))
+			{
+				trans.Start();
+				
+				exported = document.Export(directory, "layer_" + layerName, views, fbxExportOptions);
+				
+				trans.RollBack();
+			}
+			
+			return exported;
+		}
+		
+// TODO this will go into ExportForm, to be more precise, in window which will be displayed after clicking on a "Help" button		
+// Dotviewer doesn't support visualization of CAD files in their native format (DWG/DXF).
+// For CAD files to work in Dotviewer, they must be converted into a "runtime format".
+// The conversion of a CAD file into the runtime format can be done via Dotconverter program.
+// However, due to the complexity of CAD formats, Dotconverter cannot simply convert a CAD file into the runtime format - it needs additional information.
+// The necessity of additional information is the reason why it's required that you perform an export from Revit as the first step.
+
+// The export from Revit (which is what this addin/macro does) is a simple procedure.
+// First, you select a CAD file (either in DWG or DXF format) you want to get into Dotviewer (Step 1).
+// Then, you select an "output path" for the export. Navigate to the location you want to have Revit to export and create a new empty directory there (click Right Mouse Button -> New Folder), name it e.g. "cad_revit_export".
+//   Click onto the created directory (you're still in the Revit save dialog) to go into it.
+//   Then, write a name for the Export Manifest File into the "File name:" field, name it e.g. "export_manifest.json", and click "Save".
+// Now, with both input CAD file and output path set, you can click on the "Export" button.
+
+// Revit will save Export Manifest File to the specified output path, and will create a directory "revit_dotconverter_export_data" in the output path which will contain several FBX files.
+// After the Revit finishes the export, you should launch Dotconverter, select the Export Manifest File, and then you can convert the CAD file to Dotviewer runtime format.
+
+// Summary:
+// 1) Perform an export from Revit (using this addin/macro) - select input CAD file from disk, select output path on disk, create a new empty directory there, go into it, choose name of the Export Manifest File (e.g. "export_manifest.json").
+// 2) Launch Dotconverter.
+// 3) In Dotconverter, load the Export Manifest File (i.e. "export_manifest.json") and follow the displayed instructions to start the conversion.
+		
+		
+		
+		// wont use
+		public void AssignElementNameAsGarbage(Document doc)
+		{
+			FilteredElementCollector collector = new FilteredElementCollector(doc);
+			collector.WhereElementIsElementType();
+			FilteredElementCollector collector1 = new FilteredElementCollector(doc);
+			collector1.UnionWith(collector1.WhereElementIsNotElementType());
+
+			string info = "What names cannot be set:\r\n";
+			ICollection<ElementId> ids = collector.ToElementIds();
+			using (Transaction trans = new Transaction(doc, "AssignElementNameToGarbage"))
+			{
+				trans.Start();
+				foreach (ElementId id in ids)
+				{
+					Element e = doc.GetElement(id);
+					try
+					{
+						e.Name = Guid.NewGuid().ToString();
+					}
+					catch
+					{
+						info += string.Format(" ID:{0} Type:{1} Category:{2}\r\n", e.Id, e.GetType().Name, e.Category==null?"null":e.Category.Name);
+					}
+				}
+				//trans.Commit();
+				trans.RollBack();
+			}
+
+			this.Application.WriteJournalComment(info, false);
+		}
+		
+	
+		// wont use
+		public void PrintOutElementNames(Document doc)
+		{
+			FilteredElementCollector collector = new FilteredElementCollector(doc);
+			collector.WhereElementIsElementType();
+			FilteredElementCollector collector1 = new FilteredElementCollector(doc);
+			collector1.UnionWith(collector1.WhereElementIsNotElementType());
+
+			ICollection<ElementId> ids = collector.ToElementIds();
+			
+			string info = "Element ID\tType\tName\tCategory\r\n";
+			using (Transaction trans = new Transaction(doc, "renaming "))
+			{
+				trans.Start();
+				
+				
+				foreach (ElementId id in ids)
+				{
+					Element e = doc.GetElement(id);
+					
+					info += string.Format("{0}\t{1}\t<{2}>\t{3}\r\n", e.Id, e.GetType().Name, e.Name, e.Category==null?"null":e.Category.Name);
+				}
+				
+				//trans.Commit();
+				trans.RollBack(); // dont wanna actually change names for now..
+			}
+			
+			
+			
+			this.Application.WriteJournalComment("CURAK", false);
+			this.Application.WriteJournalComment(info, false);
+		}
+
+		#region Revit Macros generated code
+		private void InternalStartup()
+		{
+			this.Startup += new System.EventHandler(Module_Startup);
+			this.Shutdown += new System.EventHandler(Module_Shutdown);
+		}
+		#endregion
+		
+		public void CadFileToLayerMatchedFbx()
+		{
+			// TODO zip outputted FBX files? https://github.com/icsharpcode/SharpZipLib
+			// TODO how to reference package via Nuget? Maybe we need to get somehow nuget addin into sharpdevelop???
+			
+			// TODO convert macro to add-in for easier distribution/execution?
+			// try: https://boostyourbim.wordpress.com/2012/12/24/converting-a-macro-into-an-add-in/
+			
+			// May be useful:
+			// http://www.revitapidocs.com/2015/05c3dbe2-fe7e-c293-761d-b11f356a011b.htm
+			// http://www.revitapidocs.com/2015/593779f4-d044-ba36-1888-969743ce782a.htm
+			// base import opts:
+			// http://www.revitapidocs.com/2015/8daca846-130b-325e-3b1b-69655d42cd59.htm
+			
+			// https://thebuildingcoder.typepad.com/blog/2018/05/retrieve-visible-dwg-geometry-and-foreground-image-import.html
+			
+			// https://forums.autodesk.com/t5/revit-api-forum/delete-dwg-layer/td-p/8016815
+			
+			// https://stackoverflow.com/questions/44851206/windows-form-in-a-revit-addin
+			
+			///////////////////////////////////////////
+			// INIT 
+			///////////////////////////////////////////
+			
+			this.exportForm = new ExportForm (this);
+			
+			// TODO tmpoff
+			//this.exportForm.ShowDialog();
+			
+			this.exportCadFromRevit (@"C:\projects\web\job\dotviewer\application\cad_models\sample_tonda_regions_and_surfaces.dwg", @"C:\projects\web\job\dotviewer\application\cad_models\empty");
+		}
+		
+		public void createAndActivate3dView(UIDocument CurDocument, Document dbDocument)
+		{
+			// create a new default 3D view (necessary so we can export)
+            /*RevitCommandId commandId = RevitCommandId.LookupPostableCommandId(PostableCommand.Default3DView);
+            
+            Autodesk.Revit.UI.UIApplication uiApp = new Autodesk.Revit.UI.UIApplication (dbDocument.Application);
+            
+            if (uiApp.CanPostCommand(commandId))
+            {
+            	uiApp.PostCommand(commandId);
+            }
+            // for some reason, it didn't work, so try a different approach
+            else
+            {
+            	MessageBox.Show ("Error while setting up a default 3D view. Will try to set the view using a different approach.", "Couldn't set 3D view", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            	
+            	// (alternative solution)
+            	
+            }*/
+            
+            View3D view3D;
+            	
+            	var direction = new XYZ(-1, 1, -1);
+            	var collector = new FilteredElementCollector(dbDocument);
+            	var viewFamilyType = collector.OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>()
+            		.FirstOrDefault(x => x.ViewFamily == ViewFamily.ThreeDimensional);
+
+            	using (Transaction ttNew = new Transaction(dbDocument, "abc"))
+            	{
+            		ttNew.Start();
+            		view3D = View3D.CreateIsometric(
+            			dbDocument, viewFamilyType.Id);
+
+            		view3D.SetOrientation(new ViewOrientation3D(
+            			direction, new XYZ(0, 1, 1), new XYZ(0, 1, -1)));
+            		ttNew.Commit();
+
+            	}
+            	
+            	CurDocument.ActiveView = view3D;
+		}
+		
+		ElementId importCadFile (string inputFilePath, Document dbDocument, Autodesk.Revit.DB.View view)
+		{
+			// note: it's called DWG import options, but it applies to DXF as well
+			DWGImportOptions dwgImportOptions = new DWGImportOptions();
+			
+			ElementId elementId = null;
+			
+			using (Transaction trans = new Transaction(dbDocument, "Import"))
+            {
+            	trans.Start();
+            	
+            	bool imported = dbDocument.Import (inputFilePath, dwgImportOptions, view, out elementId);
+            	
+            	if (imported)
+            	{
+            	  trans.Commit();	
+            	}
+            	else
+            	{
+            		MessageBox.Show (string.Format("Error while importing CAD file '{0}'.", inputFilePath), "Cannot import CAD file", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            		
+            		trans.RollBack();
+            	}            	
+            }
+			
+			return elementId;
+		}
+		
+		bool exportEachLayerToSeparateFbx (string outputPathForFbxFiles, UIDocument CurDocument, Document MyDoc, Document dbDocument)
+		{
+			// ensure that directory for FBX files exists
+			Directory.CreateDirectory (outputPathForFbxFiles);
+			
+			// create a new default 3D view (necessary so we can export), it will be set as the current view
+            this.createAndActivate3dView (CurDocument, dbDocument);
+			
+			// init view set with the current view (Revit's Export method needs ViewSet as an argument)
+			ViewSet views = new ViewSet();
+			views.Insert(CurDocument.ActiveView);
+			
+			// init options for FBX export (the default ones are be sufficient)
+			FBXExportOptions optionsFbx = new FBXExportOptions();
+			
+			// collect layers from the CAD file
+			List<Category> layerObjects = getLayerObjects (MyDoc, dbDocument);
+			
+			List<string> layerNamesThatFailedToExport = new List<string>();
+			
+			// go layer by layer, make only the current one visible and export to FBX
+			foreach (Category layer in layerObjects)
+			{
+				using (Transaction trans = new Transaction (dbDocument,"hiding"))
+				{
+					trans.Start();
+					
+					// hide all layers
+					foreach (Category otherLayer in layerObjects)
+					{
+						CurDocument.ActiveView.SetCategoryHidden (otherLayer.Id, true);
+					}
+					
+					// make the current layer visible
+					CurDocument.ActiveView.SetCategoryHidden (layer.Id, false);
+					
+					trans.Commit();
+				}
+				
+				// export currently visible layer to its own FBX file
+				bool exported = exportLayerToFbxFile (layer.Name, outputPathForFbxFiles, views, MyDoc, dbDocument, optionsFbx);
+				
+				if (!exported)
+				{
+					layerNamesThatFailedToExport.Add (layer.Name);
+				}
+			}
+			
+			// all layers exported okay
+			if (layerNamesThatFailedToExport.Count() == 0)
+			{
+				return true;
+			}
+			// some layer failed to export
+			else
+			{
+				// TODO test
+				MessageBox.Show (string.Format("The following layers failed to export into FBX file: '{0}'.", layerNamesThatFailedToExport.ToArray().ToString()), "Some layers didn't export", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				
+				return false;
+			}
+		}
+		
+		public void exportCadFromRevit (string inputFilePath, string outputDirectory)
+		{
+			///////////////////////////////////////////
+			// INIT 
+			///////////////////////////////////////////
+			
+			UIDocument CurDocument = this.ActiveUIDocument;
+			Document dbDocument = this.ActiveUIDocument.Document;
+			
+			Document MyDoc = CurDocument.Document;
+		
+			//////////////////////////////////////////////////
+			// IMPORT DXF/DWG
+			//////////////////////////////////////////////////
+		
+            // TODO terminate if null is returned (import not successfull)?
+            ElementId elementId = this.importCadFile (inputFilePath, dbDocument, CurDocument.ActiveView);
+            
+            ////////////////////////////////////////////////////
+            // EXPORT EACH LAYER TO ITS OWN FBX
+            ////////////////////////////////////////////////////
+			
+			string outputPathForFbxFiles = outputDirectory + @"\cad_export_data";
+			string outputPathForExportManifestFile = outputDirectory + @"\" + dotconverter.ExportForm.cadExportManifestBaseName;
+			
+			// TODO terminate if fbxsExported is false? (some layer didn't export?)
+			bool fbxsExported = this.exportEachLayerToSeparateFbx (outputPathForFbxFiles, CurDocument, MyDoc, dbDocument);
+			
+			///////////////////////////////////////////
+			// EXPORT MANIFEST FILE
+			///////////////////////////////////////////
+			
+			// TODO
+			
+			///////////////////////////////////////////
+			
+			// (not used)
+			//var result = String.Join(", ", layerNames.ToArray());
+			//TaskDialog.Show("My First Macro", result);
+			
+			// (not used)
+            //PrintOutElementNames (MyDoc);
+            //AssignElementNameAsGarbage (MyDoc);
+            
+			//TaskDialog.Show ("Result", "It's done!");
+			
+			MessageBox.Show (string.Format("The export of CAD file '{0}' has finished successfully! The exported data can be found at '{1}.'", inputFilePath, outputDirectory), "Export finished", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+		
+		/// <summary>
+    /// Checks a directory path and returns a normalized form with trailing \
+    /// </summary>
+    /// <param name="folderPath"></param>
+    /// <returns></returns>
+    public static string NormalizeDirectoryPath(string folderPath)
+    {
+      if (folderPath.EndsWith(System.IO.Path.DirectorySeparatorChar.ToString(), 
+                StringComparison.OrdinalIgnoreCase))
+      {
+        return folderPath;
+      }
+      else
+      {
+        return folderPath + System.IO.Path.DirectorySeparatorChar;
+      }
+    }
+		public void OldCadFileMatcher()
+		{
+			// May be useful:
+			// http://www.revitapidocs.com/2015/05c3dbe2-fe7e-c293-761d-b11f356a011b.htm
+			// http://www.revitapidocs.com/2015/593779f4-d044-ba36-1888-969743ce782a.htm
+			// base import opts:
+			// http://www.revitapidocs.com/2015/8daca846-130b-325e-3b1b-69655d42cd59.htm
+			
+			// https://thebuildingcoder.typepad.com/blog/2018/05/retrieve-visible-dwg-geometry-and-foreground-image-import.html
+			
+			// https://forums.autodesk.com/t5/revit-api-forum/delete-dwg-layer/td-p/8016815
+			
+			// TODO open file dialog -> then import the selected DWG/DXF into view
+			
+			///////////////////////////////////////////
+			// INIT 
+			///////////////////////////////////////////
+			
+			UIDocument CurDocument = this.ActiveUIDocument;
+			Document dbDocument = this.ActiveUIDocument.Document;
+			
+			ViewSet views = new ViewSet();
+			views.Insert(CurDocument.ActiveView);
+
+			Document MyDoc = CurDocument.Document;
+			
+			//////////////////////////////////////////////////
+			// IMPORT DXF/DWG
+			//////////////////////////////////////////////////
+			/// 
+			
+			// TODO Maybe create form? More user friendly than now when first a popup dialog for import CAD file occurrs, and then for FBX export ... dunno...
+			
+			// TODO: get import path from file open dialog
+		
+			// https://github.com/AMEE/revit/blob/master/samples/Revit%202012%20SDK/Samples/ImportExport/CS/Import/ImportDWGData.cs
+			
+			DWGImportOptions dwgImportOption = new DWGImportOptions();
+			
+			// View view = null;
+			ElementId elementId = null;
+			
+			/*Transaction t = new Transaction(dbDocument);
+            t.SetName("Import");
+            t.Start();
+            dbDocument.Import(@"C:\projects\web\job\dotviewer\application\cad_models\sample_tonda_regions_and_surfaces.dxf", dwgImportOption, CurDocument.ActiveView, out elementId);
+            t.Commit();*/
+			
+			/*RevitCommandId commandId = RevitCommandId.LookupPostableCommandId(PostableCommand.Default3DView);
+            
+            Autodesk.Revit.UI.UIApplication uiApp = new Autodesk.Revit.UI.UIApplication (dbDocument.Application);
+            
+            if (uiApp.CanPostCommand(commandId))
+            {
+            	uiApp.PostCommand(commandId);
+            }
+            else
+            {
+            	// TODO display error
+            }*/
+			
+			View3D view3D;
+            
+            var direction = new XYZ(-1, 1, -1);
+                        var collector = new FilteredElementCollector(dbDocument);
+                        var viewFamilyType = collector.OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>()
+                          .FirstOrDefault(x => x.ViewFamily == ViewFamily.ThreeDimensional);
+
+                        using (Transaction ttNew = new Transaction(dbDocument, "abc"))
+                        {
+                            ttNew.Start();
+                            view3D = View3D.CreateIsometric(
+                                              dbDocument, viewFamilyType.Id);
+
+                            view3D.SetOrientation(new ViewOrientation3D(
+                              direction, new XYZ(0, 1, 1), new XYZ(0, 1, -1)));
+                            ttNew.Commit();
+
+                        }
+            
+                        CurDocument.ActiveView = view3D;
+            
+            ////////////////////////////////////////////////////
+
+			FBXExportOptions optionsFbx = new FBXExportOptions();
+			
+			// TODO uncomment
+			//string fbxSavePath = getOutputPathForFbxFile();
+			
+			///////////////////////////////////////////
+			// EXPORT 
+			///////////////////////////////////////////
+			
+			List<Category> layerObjects = getLayerObjects (MyDoc, dbDocument);
+			
+			int count = 0;
+			foreach (Category layer in layerObjects)
+			{
+				// TODO problem: bad fbx exports, contain stuff from another layers... must solve!!!!
+				
+				// TODO debugging - output only specific layer..
+				// -> looks like, fortunately, hiding layers still work... but why not their exporting? I suspect it has something to do
+				// with transations and/or file saving, i.e. the transaction/file is not finished saving and we're in the next iteration...
+				//if (layer.Name == "CV")
+				{
+					using (Transaction trans = new Transaction(dbDocument,"hiding"))
+					{
+						trans.Start();
+						
+						// hide all layers
+						foreach (Category otherLayer in layerObjects)
+						{
+							CurDocument.ActiveView.SetCategoryHidden (otherLayer.Id, true);
+						}
+						
+						// make the current layer visible
+						CurDocument.ActiveView.SetCategoryHidden (layer.Id, false);
+						
+						trans.Commit();
+					}
+					
+					//TaskDialog.Show("Layer visibility", layer.Name);
+					
+					// export currently visible layer to its own FBX file
+					exportLayerToFbxFile (layer.Name, @"C:\curak", views, MyDoc, dbDocument, optionsFbx);
+				}
+				
+				count++;
+			}
+			
+			// (not used)
+			//var result = String.Join(", ", layerNames.ToArray());
+			//TaskDialog.Show("My First Macro", result);
+			
+			// (not used)
+            //PrintOutElementNames (MyDoc);
+            //AssignElementNameAsGarbage (MyDoc);
+            
+			
+			TaskDialog.Show("My First Macro", "hey: ");
+		}
+	}
+	
+}

@@ -1,0 +1,32 @@
+@import "../../../../styles/partials/mixins";
+//@import "../../../../styles/partials/variables";
+
+////////////////////////////////////////////////////////////////////////////////
+
+.LaunchButton
+{
+  @include formButtonsStyle;
+
+  font-size: 6rem;
+
+  width: 100%;
+
+  @include horizontalCenter;
+
+  margin-bottom: 1rem;
+
+  //&:disabled
+  //{
+  //  color: gray;
+  //
+  //  cursor: not-allowed;
+  //
+  //  background: #383838;
+  //  border: 1px solid #676767;
+  //
+  //  &:hover
+  //  {
+  //    // (no need to do hover style)
+  //  }
+  //}
+}

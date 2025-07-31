@@ -1,0 +1,414 @@
+// This stylesheet is used for styling of the splash-screen that is displayed
+// when the viewer application is being loaded. It will be actually inlined into
+// the HTML file and won't be present as CSS file when compiled.
+
+////////////////////////////////////////////////////////////////////////////////
+// BODY, MAIN CLASS, MIXINS
+////////////////////////////////////////////////////////////////////////////////
+
+.splash-screen
+{
+  // prevents accidental scrollbar display
+  overflow: hidden;
+
+  background: black;
+
+  line-height: 1;
+}
+
+.splash-screen
+{
+  //display: none;
+
+  display: block;
+
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  // take up the entire screen
+  width: 100%;
+  height: 100%;
+
+  // we need the splash-screen to be above the (application) root element so
+  // the fade-out is visible
+  z-index: 1;
+
+  // prepare fade-out animation
+  // note: the whole splash screen element is hidden via JS after something
+  // like 1s, so make sure the animation won't exceed 1s or edit the JS
+  // accordingly
+  animation: splash-screen-fade-out 0.5s linear paused forwards;
+
+  @keyframes splash-screen-fade-out
+  {
+    0%
+    {
+      opacity: 1;
+    }
+
+    100%
+    {
+      opacity: 0;
+    }
+  }
+}
+
+@mixin position-splash-content
+{
+  //position: absolute;
+  //left: 50%;
+  // we don't want loader in the true center because there is info bar on the
+  // bottom part of the screen
+  //top: 45%;
+
+  position: relative;
+  left: 50%;
+  top: 50%;
+  transform: translateY(-50%) translateX(-50%);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// LOADER
+////////////////////////////////////////////////////////////////////////////////
+
+/**
+Loader displayed in the splash screen. Be aware that due to the how the loader
+is implemented, the inner part of circle cannot be transparent; it must have
+a background set.
+ */
+.splash-screen__loader
+{
+  @include position-splash-content;
+
+  // Width and padding-top being set to the same value allows the loader to
+  // maintain 1:1 aspect ratio. We chose to use vmin so the loader won't ever
+  // go partly off-screen, and we also subtract a little bit from the full 100
+  // size because otherwise the loader would be too big
+  width: 100vmin - 52vmin;
+  height: 100vmin - 52vmin;
+  //padding-top: 100vmin - 52vmin;
+
+  // prevents accidental scrollbar display
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  // this makes it so that the end of the colored part is not being cut off
+  // abruptly, but gradually
+  background: linear-gradient(to right, #f2c640 10%, rgba(242, 198, 64, 0) 42%);
+
+  animation: splash-loader-spin 1.4s linear infinite;
+
+  @keyframes splash-loader-spin
+  {
+    // it's important to include the translation of the .splash-screen__text into
+    // the animation, otherwise the loader would wander off when animating
+
+    0%
+    {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    100%
+    {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  &::before
+  {
+    width: 50%;
+    height: 50%;
+
+    background: #f2c640;
+    border-radius: 100% 0 0 0;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    content: "";
+  }
+
+  &::after
+  {
+    // how thick the colored (outer) part of the loader is
+    width: 88%;
+    height: 88%;
+
+    background: #000000;
+    border-radius: 50%;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    margin: auto;
+
+    content: "";
+  }
+}
+
+////////////////////////////////////////////////////
+// LOADING TEXT INSIDE LOADER
+////////////////////////////////////////////////////
+
+.splash-screen__text
+{
+  //@include position-splash-content;
+
+  // along with the mixin above, this will make the element centered both
+  // horizontally and vertically
+  //transform: translate(-50%, -50%);
+  width: 100vw;
+
+  font-family: Verdana, sans-serif;
+  color: #f2c640;
+  font-size: 6vmin;
+  font-variant: all-petite-caps;
+  text-align: center;
+
+  text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.533333px 0.833333px 0px, rgb(0, 0, 0) -0.416667px 0.916667px 0px, rgb(0, 0, 0) -0.983333px 0.133333px 0px, rgb(0, 0, 0) -0.65px -0.75px 0px, rgb(0, 0, 0) 0.283333px -0.966667px 0px, rgb(0, 0, 0) 0.966667px -0.283333px 0px;
+
+  ////////////////////////////////
+  // PULSING DOTS ...
+  ////////////////////////////////
+
+  // we want dots to be next to each other
+  &-dot1, &-dot2, &-dot3
+  {
+    display: inline-block;
+  }
+
+  // the dots pulsing is implemented as animation of pseudo elements
+  &-dot1::before, &-dot2::before, &-dot3::before
+  {
+    content: ".";
+
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-duration: 1.3s;
+  }
+
+  // The animation timeline looks like this ->
+  // time : visible content
+
+  // 0s:
+  // 1s: .
+  // 2s: ..
+  // 3s: ...
+  // 4s: ...
+
+  // The three dots are displayed a little bit longer.
+
+  // Unfortunately, we cannot animate content property (changing it to ., .. ,
+  // ...) because it would fuck positioning of the element. So instead, we have
+  // all the dots element in place, but we will change their visibility.
+  // The visibility control is being done by animating the opacity property,
+  // since animating visibility is fucked up.
+
+  // The explanation why the animation keyframes are being done like this is
+  // a little bit involved, I'm too lazy to explain and it's not that important
+  // anyway, so sorry. The main thing is that CSS doesn't have something
+  // like animation-delay-before-next-iteration, so we need to hack it;
+  // Thus we make separate animation for each dot. Each dot animation must
+  // have same duration and start at the same time. The visibility is controlled
+  // in the keyframes animatinon definitions.
+
+  &-dot1
+  {
+    @keyframes splash-loader-dot1
+    {
+      // 0s
+      0%
+      {
+        opacity: 0;
+      }
+
+      // since we're animating opacity (not visibility) and since we use
+      // linear timing function (since step function also seems to have weird
+      // behavior), we need to place a breakpoint right before we want to change
+      // the visibility so the change would be abrupt (which is what we want)
+      // and not linear
+      24.99%
+      {
+        opacity: 0;
+      }
+
+      // 1s
+      25%
+      {
+        opacity: 1;
+      }
+
+      // 2s
+      50%
+      {
+        opacity: 1;
+      }
+
+      // 3s
+      75%
+      {
+        opacity: 1;
+      }
+
+      // 4s
+      100%
+      {
+        opacity: 1;
+      }
+    }
+
+    &::before
+    {
+      animation-name: splash-loader-dot1;
+    }
+  }
+
+  &-dot2
+  {
+    @keyframes splash-loader-dot2
+    {
+      // 0s
+      0%
+      {
+        opacity: 0;
+      }
+
+      // 1s
+      25%
+      {
+        opacity: 0;
+      }
+
+      49.99%
+      {
+        opacity: 0;
+      }
+
+      // 2s
+      50%
+      {
+        opacity: 1;
+      }
+
+      // 3s
+      75%
+      {
+        opacity: 1;
+      }
+
+      // 4s
+      100%
+      {
+        opacity: 1;
+      }
+    }
+
+    &::before
+    {
+      animation-name: splash-loader-dot2;
+    }
+  }
+
+  &-dot3
+  {
+    @keyframes splash-loader-dot3
+    {
+      // 0s
+      0%
+      {
+        opacity: 0;
+      }
+
+      // 1s
+      25%
+      {
+        opacity: 0;
+      }
+
+      // 2s
+      50%
+      {
+        opacity: 0;
+      }
+
+      74.99%
+      {
+        opacity: 0;
+      }
+
+      // 3s
+      75%
+      {
+        opacity: 1;
+      }
+
+      // 4s
+      100%
+      {
+        opacity: 1;
+      }
+    }
+
+    &::before
+    {
+      animation-name: splash-loader-dot3;
+    }
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// INFO BAR WITH APP NAME AND LOGO
+////////////////////////////////////////////////////////////////////////////////
+
+.splash-screen__info
+{
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+
+  margin-bottom: 5px;
+
+  font-family: "Verdana", sans-serif;
+  color: white;
+  font-size: 22px;
+  text-align: center;
+
+  &-logo
+  {
+    background: url("../assets/ui/images/brand/logo.svg");
+
+    display: inline-block;
+
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    margin-left: 1.5vmin;
+
+    // same as original image dimensions
+    width: 130px;
+    height: 74px;
+
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% auto;
+
+    // good for smaller screens
+    max-width: 20%;
+  }
+
+  &-product-name
+  {
+    font-size: 7vmin;
+  }
+
+  &-product-web-link
+  {
+    font-size: 4vmin;
+  }
+}

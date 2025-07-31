@@ -1,0 +1,22 @@
+.RouteContent
+{
+  // Beware - we assign it position: absolute and top property
+  // in our React component.
+  // UPDATE: We no longer assign absolute position and top, instead we do that
+  // via padding-top in React, so the 1rem padding must be applied in React too.
+
+  //padding-top: 1rem;
+
+  width: 100%;
+  height: 100%;
+}
+
+// If the first element of content (i.e. of some screen) has special
+// data attribute data-no-offset-from-menu set to non-empty value, it means we
+// should not insert padding between menu and the content.
+.RouteContent:first-child:not([data-no-offset-from-menu=''])
+{
+  // necessary to append important directive since we assign padding-top dynamically
+  // via React to .RouteContent, but in this case we need to override
+  padding-top: 0 !important;
+}

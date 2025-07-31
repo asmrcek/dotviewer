@@ -1,0 +1,15 @@
+@import "../../../../../styles/partials/mixins";
+
+////////////////////////////////////////////////////////////////////////////////
+
+.loaderWrapper
+{
+  @include centerHorizontallyVerticallyTranslate;
+}
+
+.infoText
+{
+  text-align: center;
+  font-size: 3rem;
+  margin-top: 2rem;
+}

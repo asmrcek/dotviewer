@@ -1,0 +1,88 @@
+﻿// Main stylesheet of the dotviewer 3D viewer (browser) application.
+
+////////////////////////////////////////////////////////////////////////////////
+// VARIABLES
+////////////////////////////////////////////////////////////////////////////////
+
+// (current root is where this SCSS file resides)
+$pathToRoot: "../";
+
+////////////////////////////////////////////////////////////////////////////////
+// IMPORTS
+////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////
+// PARTIALS
+//////////////////////////////////////////////////////////
+
+@import "partials/variables";
+@import "partials/mixins";
+@import "partials/functions";
+@import "partials/layout-breakpoints";
+
+// TODO temporarily off, webpack gives problems
+//@import "fonts/fonts";
+
+@import "partials/reset";
+
+@import "partials/layout";
+@import "partials/typography";
+
+@import "partials/animations";
+@import "partials/spinners";
+
+// TODO include media.css for responsive?
+// TODO generally, apply some rules for responsivity
+
+
+//////////////////////////////////////////////////////////
+// COMPONENTS
+//////////////////////////////////////////////////////////
+
+// [DEV] testing UI
+//body
+//{
+//  background: url("../assets/dev/dummy_pointcloud.jpg");
+//  background-position-y: 65%;
+//}
+
+@import "components/ui/ui";
+@import "other/cursors/cursors";
+
+@import "components/menu/menu";
+@import "components/help-bar/help-bar";
+@import "components/progress-loader-nodes/progress-loader-nodes";
+
+@import "components/notification/notification";
+
+@import "components/menu/main-menu/main-menu-content-window";
+@import "components/menu/main-menu/help-window/help-window";
+@import "components/point-info/point-info";
+
+@import "components/annotation/annotation";
+@import "components/status-indicator/status-indicator";
+
+//////////////////////////////////////////////////////////
+// WIDGETS
+//////////////////////////////////////////////////////////
+
+@import "widgets/react-custom-scrollbars/react-custom-scrollbars";
+
+// (we usually import distribution CSS of external components, but since SCSS of
+// react-toggle is small and concise, we grabbed it from github and included)
+@import "widgets/react-toggle/react-toggle";
+@import "widgets/react-confirm-alert/react-confirm-alert";
+
+// import CSS of external React components that we use
+// (but omit the *.css extension, otherwise it would produce regular CSS
+// import which we DON'T want to)
+@import "../../node_modules/react-select/dist/react-select";
+@import "../../node_modules/rc-slider/assets/index";
+@import "../../node_modules/rc-color-picker/assets/index";
+
+// our custom styles that overwrite widgets' styles
+@import "widgets/rc-slider/rc-slider";
+
+
+
+

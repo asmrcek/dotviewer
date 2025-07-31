@@ -1,0 +1,76 @@
+// Styles for point info onscreen window.
+
+////////////////////////////////////////////////////////////////////////////////
+// POINT INFO
+////////////////////////////////////////////////////////////////////////////////
+
+.point-info
+{
+  $rootName: &;
+
+  display: inline-block;
+
+  position: absolute;
+
+  &__content
+  {
+    //display: flex;
+    //align-items: flex-start;
+
+    //width: 13rem;
+
+    min-width: 13rem;
+
+    //width: 30%;
+    border-radius: 0.5rem;
+
+    font-family: $main-menu-button-font;
+    color: white;
+    line-height: 120%;
+    //text-align: center;
+
+    background-color: #2d2d2d;
+    //opacity: 1;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    &-item
+    {
+      //display: block;
+
+      padding: 0.6rem;
+
+      &-name
+      {
+        display: inline-block;
+
+        color: yellow;
+        text-align: left;
+
+        padding-right: 1rem;
+      }
+
+      &-value
+      {
+        display: inline-block;
+        //color: white;
+      }
+    }
+
+    &-control
+    {
+      cursor: pointer;
+      font-size: 2rem;
+      color: #f38f8f;
+      padding: 0.6rem;
+
+      &:hover
+      {
+        color: #f33830;
+      }
+    }
+  }
+}
+
+

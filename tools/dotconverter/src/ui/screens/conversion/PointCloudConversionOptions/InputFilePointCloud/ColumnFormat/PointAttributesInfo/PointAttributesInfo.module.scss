@@ -1,0 +1,46 @@
+
+@import "../../../../../../../../styles/partials/tableLayout.module";
+
+@include tableLayout;
+
+// e.g. "position"
+.attributeName
+{
+  font-variant: small-caps;
+}
+
+// e.g. "x, y, z"
+.attributeFields
+{
+
+}
+
+// e.g. ✓
+.attributeStatusIcon
+{
+
+}
+
+// e.g. something like "Attribute will be present"
+.attributeStatusMessage
+{
+
+}
+
+// .attributeStatusMessage and .attributeStatusIcon are being colored by
+// the following style classes
+
+.attributePresentStyle
+{
+  color: #29c329;
+}
+
+.attributeInvalidStyle
+{
+  color: red;
+}
+
+.attributeNotPresentStyle
+{
+  color: gray;
+}

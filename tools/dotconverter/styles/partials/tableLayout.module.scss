@@ -1,0 +1,36 @@
+
+@mixin tableLayout
+{
+  .table
+  {
+    display: table;
+
+    margin-top: 1rem;
+
+    .previewActionsHeaderWrapper
+    {
+      display: table-header-group;
+
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    .body
+    {
+      display: table-row-group;
+    }
+
+    .row
+    {
+      display: table-row;
+
+      .cell
+      {
+        display: table-cell;
+
+        padding-right: 1.5rem;
+        padding-bottom: 0.2rem;
+      }
+    }
+  }
+}

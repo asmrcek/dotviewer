@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Help</title>
+    <style>
+        /*body {*/
+            /*background-color: #000000;*/
+        /*}*/
+
+        body
+        {
+            overflow: auto !important;
+        }
+
+        .explain
+        {
+            margin-bottom: 10px;
+        }
+    </style>
+    <link href="css_appold/gui.css" rel="stylesheet" type="text/css" />
+    <link href="css_appold/info.css" rel="stylesheet" type="text/css" />
+    <link href="css_appold/dotviewer.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+
+<h1 style="color: white; margin-top: 1rem; margin-bottom: 0.6rem;">Help</h1>
+
+You're reading the help section. Please note that you're using a development
+version of the application with a provisional user interface and controls.<br /><br />
+
+In the top right corner, there's a button "Open Controls" for opening a window which lets you
+to change some settings - camera's field of view, maximum number of displayed points, etc.<br /><br />
+
+There's a toolbar on the left edge of the screen which lets you perform actions
+related to viewing of the point cloud. The description of tool buttons and their actions follows:<br />
+
+<div class="toolSection">
+    <div class="unselectable toolButton onscreenGuiElement" id="cameraTarget">
+        <div style=""
+             class="buttonOnscreen_camera_target gui-round-button tooltip tooltipstered"
+             title="Change camera target (center of the rotation)"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_camera_target"
+                    src="assets/gui/toolbar/button_onscreen_camera_target.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Changes position of the camera target, i.e. center of the rotation for the camera.
+        Click on the button and then pick a point from the point cloud.
+        It has effect only for <img style="width: 1.5rem; height: 1.5rem; background-color: rgb(49,49,49);" src="assets/gui/toolbar/button_onscreen_orbit_camera.svg"> orbit navigation.
+    </div>
+
+    <div class="unselectable toolButton onscreenGuiElement" id="orbitCamera">
+        <div style=""
+             class="buttonOnscreen_orbit_camera gui-round-button tooltip tooltipstered"
+             title="Activate orbit navigation"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_orbit_camera"
+                    src="assets/gui/toolbar/button_onscreen_orbit_camera.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Activates orbit view navigation. Allows orbiting (rotation), panning (moving position) and
+        dollying (zooming in/out). Be aware that panning will also change location
+        of the camera target.<br />
+
+        <ul>
+            <li>Drag mouse with Left Mouse Button pressed to rotate.</li>
+            <li>Drag mouse with Right Mouse Button pressed to pan.</li>
+            <li>Scroll with mouse wheel or drag forward/backward with Middle Mouse Button pressed to dolly in/out.</li>
+            <li>Left, Right, Down, Up arrow keys to pan. Alternatively: W, S, A, D keys.</li>
+        </ul>
+    </div>
+
+
+    <div class="unselectable toolButton onscreenGuiElement" id="flyCamera">
+        <div style=""
+             class="buttonOnscreen_fly_camera gui-round-button tooltip tooltipstered"
+             title="Activate fly navigation (1st person view)"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_fly_camera"
+                    src="assets/gui/toolbar/button_onscreen_fly_camera.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Activates fly view navigation (view from the 1st person).<br />
+        The most usual way to control this type of navigation is to use keyboard arrow keys for
+        moving, and when you want to change the direction, drag mouse while
+        Left Mouse Button is pressed. Scroll with Middle Mouse Button to
+        change speed of the move.<br /><br />
+
+        The complete list of controls:<br />
+        <ul>
+            <li>Drag mouse (while Left Mouse Button is pressed) to change look direction (this is also called "mouse look").</li>
+            <li>Drag mouse (while Right Mouse Button is pressed) to pan.</li>
+            <li>Press Mouse Middle Button to move forward. While doing this, it's possible to
+                move mouse to change look direction.</li>
+            <li>Scroll Mouse Wheel to increase/decrease the speed of the move.</li>
+            <li>Press left/right arrow keys to strafe sideways.</li>
+            <li>Press up/down arrow keys to move forward/backwards.</li>
+            <li>Press PageUp/PageDown keys to move up/down (vertically).</li>
+        </ul>
+    </div>
+
+    <div class="unselectable toolButton onscreenGuiElement" id="dragCamera">
+        <div style=""
+             class="buttonOnscreen_earth_camera gui-round-button tooltip tooltipstered"
+             title="Activate drag navigation (similar to Google Earth)"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_earth_camera"
+                    src="assets/gui/toolbar/button_onscreen_earth_camera.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Performs Google Earth-like navigation where we can click on
+        the point and "drag" the view towards it. It also support rotation and
+        dollying. Unlike orbit navigation, the target needs no to be at the center
+        of the screen.
+
+        The most usual way to control this type of navigation is to use keyboard arrow keys for
+        moving, and when you want to change the direction, drag mouse while
+        Left Mouse Button is pressed.<br /><br />
+
+        The complete list of controls:<br />
+        <ul>
+            <li>Click on point from point cloud and drag with mouse (while Left Mouse Button is pressed) to "drag the point cloud" nearer/further.</li>
+            <li>Drag with mouse (while Right Mouse Button is pressed) to rotate.</li>
+            <li>Scroll with mouse wheel or drag (while Middle Mouse Button pressed) to dolly in/out.</li>
+            <li>Press Left, Right, Down, Up arrow keys to pan. Alternatively: W, S, A, D keys.</li>
+        </ul>
+    </div>
+
+</div>
+<div class="toolSection">
+    <div class="unselectable toolButton onscreenGuiElement" id="fitToScreen">
+        <div style=""
+             class="buttonOnscreen_fit_to_screen gui-round-button tooltip tooltipstered"
+             title="Reset view"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_fit_to_screen"
+                    src="assets/gui/toolbar/button_onscreen_fit_to_screen.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Resets the view on the point cloud.
+    </div>
+
+    <div class="unselectable toolButton onscreenGuiElement" id="flipYz">
+        <div style=""
+             class="buttonOnscreen_flip_yz gui-round-button tooltip tooltipstered"
+             title="Flip Y/Z coordinate"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_flip_yz"
+                    src="assets/gui/toolbar/button_onscreen_flip_yz.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        Flips the Y and Z coordinate in coordinates of points in the point cloud.
+        Try to use this if the point cloud is wrongly rotated and is lying "sideways".
+    </div>
+
+</div>
+<div class="toolSection">
+    <div class="unselectable toolButton onscreenGuiElement" id="fitToScreen">
+        <div style=""
+             class="buttonOnscreen_fit_to_screen gui-round-button tooltip tooltipstered"
+             title="Open help"
+             ondragstart="return false;">
+            <div class="gui-round-button-circle"><img
+                    class="buttonOnscreenImage_fit_to_screen"
+                    src="assets/gui/toolbar/temp_help.svg">
+            </div>
+        </div>
+    </div>
+    <div class="explain">
+        This opens the brief help section you're reading just now.
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+// Animations and their keyframes.
+
+////////////////////////////////////////////////////////////////////////////////
+
+//@mixin animation--slide-in-from-left ($duration: 0.5s)
+//{
+//  animation: slide-in-from-left $duration forwards;
+//}
+//
+//@mixin animation--slide-out-from-left ($duration: 0.5s)
+//{
+//  @include animation--slide-in-from-left ($duration);
+//  animation-direction: reverse;
+//}
+//
+//@mixin animation--slide-out-from-top-to-bottom ($duration: 0.5s)
+//{
+//  animation: slide-out-from-top-to-bottom $duration forwards;
+//}
+//
+//@mixin animation--submenu-slide-out-from-bottom-to-top ($duration: 0.5s)
+//{
+//  animation: submenu-slide-out-from-bottom-to-top $duration forwards;
+//}
+
+//@mixin animation--submenu-slide-in-from-top-to-bottom ($duration: 0.5s)
+//{
+//  animation: submenu-slide-in-from-top-to-bottom $duration forwards;
+//}
+
+.force-animation-duration-minimal
+{
+  animation-duration: 0.01s !important;
+}
+
+// left to right
+@keyframes slide-in-from-left
+{
+  // Normal definition:
+  // Element sits at the left edge, i.e. it has left: 0.
+
+  //   ---------------
+  //   |             |
+  //   |xx           |
+  //   |             |
+  //   ---------------
+
+  // Starting definition of sliding left -> right:
+  // The element is off-screen because -100% X shifted it to the left by
+  // its entire width.
+
+  //   ---------------
+  //   |             |
+  // xx|             |
+  //   |             |
+  //   ---------------
+
+  0%
+  {
+    transform: translateX(-100%);
+    pointer-events: unset;
+  }
+
+  1%
+  {
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+
+  99%
+  {
+    transform: translateX(0%);
+    pointer-events: none;
+  }
+
+  100%
+  {
+    pointer-events: unset;
+    transform: translateX(0%);
+  }
+}
+
+@keyframes slide-in-from-bottom
+{
+  // Normal definition:
+  // Element sits at the bottom edge, i.e. it has bottom: 0.
+
+  //   ---------------
+  //   |             |
+  //   |   x         |
+  //   |   x         |
+  //   ---------------
+
+  // Starting definition of sliding bottom -> top:
+  // The element is off-screen because +100% Y shifted it to the bottom by
+  // its entire height.
+
+  //   ---------------
+  //   |             |
+  //   |             |
+  //   |             |
+  //   ---------------
+  //       x
+  //       x
+
+  // to go up, we have to decrease Y
+  0%
+  {
+    // it's 100%
+    transform: translateY(100%);
+    pointer-events: unset;
+  }
+
+  1%
+  {
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+
+  99%
+  {
+    transform: translateY(0%);
+    pointer-events: none;
+  }
+
+  100%
+  {
+    pointer-events: unset;
+    transform: translateY(0%);
+  }
+}
+
+// not used?
+//@keyframes submenu-slide-out-from-bottom-to-top
+//{
+//  0%
+//  {
+//    height: auto;
+//  }
+//
+//  100%
+//  {
+//    height: 0;
+//  }
+//}
+
+//@keyframes submenu-slide-in-from-top-to-bottom
+//{
+//  0%
+//  {
+//    height: 0;
+//  }
+//
+//  100%
+//  {
+//    height: auto;
+//  }
+//}
+
+@keyframes spin-full-circle
+{
+  0%
+  {
+    transform: rotate(0deg);
+  }
+
+  100%
+  {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-out
+{
+  0%
+  {
+    opacity: 1;
+  }
+
+  100%
+  {
+    opacity: 0;
+  }
+}

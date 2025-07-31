@@ -1,0 +1,77 @@
+// Contains layout breakpoints for different screen sizes.
+
+////////////////////////////////////////////////////////////////////////////////
+// HOW TO TEST RESPONSIVE DESIGN
+////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////
+// ON PC
+////////////////////////////////////
+
+// To test during development (Firefox):
+// 1) Open http://dev.jeffersonscher.com/resolution.html in your phone, in
+//    landscape orientation, and remember "JavaScript window.innerWidth x window.innerHeight"
+//    values. For example, phone I'm testing on (HTC Evo 3D - yeah, pretty archaic)
+//    has:
+
+//JavaScript screen.width x screen.height = 640 x 360
+//window.devicePixelRatio = 1.5 device pixels per CSS pixel
+//                            True screen.width x screen.height = 960 x 540
+//
+//JavaScript window.innerWidth x window.innerHeight = 640 x 279
+//window.devicePixelRatio = 1.5 device pixels per CSS pixel
+//                            True window.innerWidth x window.innerHeight = 960 x 419
+
+// So the important value is 640 x 279.
+
+// 2) At your PC, open Responsive Design Mode (RDM), set resolution to the
+//    values obtained in step 1), in my case I set it to 640 x 279.
+// 3) Now, the RDM shows the page how it will be rendered on mobile, i.e. the
+//    the ratios of distances and such is same. However, as you may have noticed,
+//    the actual screen of your phone is likely smaller than the viewport
+//    displayed in RDM.
+// 4a) To have viewport physical size roughly equal to phone screen physical size,
+//    take a ruler (no kidding), put it to the screen and measure the width of
+//    RDM viewport (it's like 15.9cm on my 22" or so screen).
+//    Then measure width of the phone screen (my HTC has about 9.5cm).
+// 4b) Compute phone width / monitor screen width, in my case 9.5/15.9 = 0.597
+// 4c) Now set Firefox zoom level to the value obtained in step 4b, i.e. in my
+//     case, I will set it to 59.7%, i.e. to 60%.
+// 4d) It's likely you will need to add the exact zoom value to Firefox, so
+//     type "about:config" into Firefox address bar, search for "toolkit.zoomManager.zoomValues"
+//     and add the value to the list. In my case, the values before look like this:
+//     .3,.5,.8,.9,1,1.1,1.2,1.33,1.5,1.7,2,2.4,3
+//     -> and after I have added the 60% (as decimal 0.6), it will be like this:
+//     .3,.5,.6,.8,.9,1,1.1,1.2,1.33,1.5,1.7,2,2.4,3
+// 4e) With RDM opened, zoom using CTRL and - until the zoom is at the value
+//     we have just added to zoom list.
+//     Done. Now the RDM viewport is roughly the same physical size as your
+//     phone. The page won't look exactly the same as it will be rendered
+//     on the real device, but it's a good approximation. Also, beware that
+//     RDM is sometimes fucked up when changing zoom and such, sometimes it's
+//     necessary to restart RDM so it appears like it should.
+
+////////////////////////////////////
+// ON REAL DEVICE
+////////////////////////////////////
+
+// Of course, it's best to test on real device. The easiest is when you have
+// a Wi-Fi available:
+// Launch a simple http server on your PC, i.e. use node.js package
+// https://www.npmjs.com/package/simplehttpserver
+// and type into cmd something like:
+
+//Starting up http-server, serving ./
+//Available on:
+//http://192.168.1.254:8080
+//http://127.0.0.1:8080
+//Hit CTRL-C to stop the server
+
+// Connect with your phone to your local Wi-Fi, and enter e.g. the first address
+// from the cmd print, i.e. http://192.168.1.254:8080.
+// A directory structure should be visible. Just navigate to the HTML file
+// and open.
+
+////////////////////////////////////////////////////////////////////////////////
+
+$smallScreenWidthBreakpoint: 1085; // in px

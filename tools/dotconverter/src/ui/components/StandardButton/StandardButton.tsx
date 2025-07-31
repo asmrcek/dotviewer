@@ -1,0 +1,56 @@
+import React, {Component} from "react";
+
+import "./StandardButton.module.scss";
+
+import classNames from "classnames";
+
+////////////////////////////////////////////////////////////////////////////////
+
+type Props =
+  {
+    title: string,
+
+    customCssClass?: string,
+
+    enabled?: boolean,
+
+    handleClick(),
+  };
+
+/**
+ * Standard button which has similar size as text.
+ */
+export class StandardButton extends Component<Props, {}>
+{
+  static defaultProps: Partial<Props> =
+    {
+      enabled: true,
+    };
+
+////////////////////////////////////////////////////////////////////////////////
+// --- CONSTRUCTOR ---
+////////////////////////////////////////////////////////////////////////////////
+
+  constructor (props)
+  {
+    super (props);
+  }
+
+////////////////////////////////////////////////////////////////////////////////
+// --- MEMBER METHODS ---
+////////////////////////////////////////////////////////////////////////////////
+
+  //////////////////////////////////////////////////////////////////////////////
+  // RENDER
+  //////////////////////////////////////////////////////////////////////////////
+
+  render()
+  {
+    return (
+      <button styleName="StandardButton"
+              disabled={!this.props.enabled}
+              className={classNames (this.props.customCssClass)}
+              onClick={this.props.handleClick}>{this.props.title}</button>
+    );
+  }
+}

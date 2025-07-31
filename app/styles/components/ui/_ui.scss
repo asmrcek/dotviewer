@@ -1,0 +1,43 @@
+// Styling regarding the element that holds our entire user interface.
+
+////////////////////////////////////////////////////////////////////////////////
+
+$ui-base-z-index: 10;
+
+.ui
+{
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  // important so our UI is stretched to the entire window
+  width: 100%;
+  height: 100%;
+
+  &-inside
+  {
+    // It's extremely important that we set z-index on all direct child elements.
+    // Otherwise, UI wouldn't receive events.
+    // Note: We cannot set the z-index on the .ui or .ui-inside class itself
+    // because in that case, canvas wouldn't receive any events - only UI
+    // would receive, because .ui-class extends to the full screen (it must,
+    // otherwise our styling would broke) and thus canvas cannot receive events.
+    // But direct children elements do not extent to full screen, so we can
+    // increase their z.
+    // Also beware that we assume that ui element is placed before canvas in
+    // HTML markup.
+    > *
+    {
+      z-index: $ui-base-z-index;
+    }
+
+    // also important to set dimensions to full extent
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.not-yet-implemented
+{
+  cursor: not-allowed !important;
+}

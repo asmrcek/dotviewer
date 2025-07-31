@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <%
+    // template inspiration:
+    // https://github.com/jaketrent/html-webpack-template/blob/86f285d5c790a6c15263f5cc50fd666d51f974fd/index.html
+
+    // the template syntax that appears in this file is from "underscore.js" template engine
+    // important syntax (reaplce P with %, we cannot write it inline directly
+    // since then the whole template fails to compile):
+    // <P P> executes some code
+    // <P= P> prints some value in template
+    // <P- P> prints some values HTML escaped
+    %>
+    <meta http-equiv="Content-type" content="text/html; charset=utf-8"/>
+    <title><%= htmlWebpackPlugin.options.title %></title>
+    <% if (htmlWebpackPlugin.files.favicon) { %>
+    <link rel="shortcut icon" href="<%= htmlWebpackPlugin.files.favicon%>">
+    <% } %>
+    <% if (htmlWebpackPlugin.options.mobile) { %>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <% } %>
+
+    <%
+    // inline critical CSS for splash screen
+
+    htmlWebpackPlugin.files.css
+    .filter(cssFile => cssFile.includes(htmlWebpackPlugin.options.splashScreenIdentifier))
+    .forEach((cssFile) => {
+
+      // we need to rewrite URLs in splash screen CSS since they will be inlined
+      var cssSource = htmlWebpackPlugin.options.splashScreenUrlRewriteForAssets( compilation.assets[cssFile.substr(htmlWebpackPlugin.files.publicPath.length)].source() );
+    %>
+    <style>
+        <%= cssSource %>
+    </style>
+    <% }); %>
+
+    <%
+    // inject non-critical CSS
+
+    htmlWebpackPlugin.files.css
+    .filter(cssFile => !cssFile.includes(htmlWebpackPlugin.options.splashScreenIdentifier))
+    .forEach((cssFile) => {
+    %>
+    <link href="<%= cssFile %>" rel="stylesheet">
+    <% }); %>
+</head>
+<body>
+
+<%=
+// inline splashscreen HTML markup
+
+require('html-loader!../splash-screen/splash-screen.html')
+%>
+
+<%
+// inject scripts for all chunks except the JS chunk that was generated for
+// the splashscreen CSS - we don't need and we don't want that JS!
+
+var chunks = htmlWebpackPlugin.files.js;
+
+for (chunkName in chunks)
+{
+  if (chunkName.includes (htmlWebpackPlugin.options.splashScreenIdentifier)) continue;
+
+  var chunkToInject = chunks[chunkName];
+%><script type="text/javascript" src="<%= chunkToInject %>"></script>
+<%
+}
+%>
+
+</body>
+</html>

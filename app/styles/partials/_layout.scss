@@ -1,0 +1,17 @@
+
+// used
+/*** float-wrapper ***/
+.float-wrapper:before, .float-wrapper:after
+{
+  content: "";
+  display: table;
+  clear: both;
+}
+
+
+/* CONTENT */
+//#content
+//{
+//  background: #ffffff;
+//  padding-bottom: 30rem;
+//}

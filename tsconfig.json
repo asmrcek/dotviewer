@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "noImplicitAny": false,
+    "sourceMap": true,
+    "module": "commonjs",
+    "target": "es2018",
+    "lib": ["es2018", "dom", "WebWorker", "ES2017.TypedArrays"],
+    "jsx": "react",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": false
+  },
+  "exclude": [
+    "node_modules",
+    "laz-perf"
+  ]
+}

@@ -1,0 +1,26 @@
+
+// some variables MUST be already defined when we include this file
+@if not global_variable_exists(pathToRoot)
+{
+  @error "Path to root was not defined in the main SCSS file. You probably forgot.";
+}
+
+// TODO watch out, should take font size and padding into account
+$help-bar-height: 3.0rem;
+
+$heading-line-height: 1.2;
+$heading-max-width: 77rem;
+
+// in pixels
+$header-icons-width: 24;
+
+$lists-padding-left: 2.4rem;
+
+$universal-padding-bottom: 1.8rem;
+
+// TODO will can depr (css from web)
+// width:height ratio for container that displays screenshot of the point cloud
+$model-screenshot-aspect-ratio: 16 / 9;
+
+
+

@@ -1,0 +1,913 @@
+// Styling of general menu window (such window is used to display menu
+// sections for Measurements, Settings, Filtering, etc.)
+
+////////////////////////////////////////////////////////////////////////////////
+
+// make it a little bit brigther so it's visually separated from the
+// whole window header when the view is vertically scrolled and the
+// section header "slides below" the window header
+$content-window-section-header-background-color: lighten($menu-base-background-color-lighter, 5%);
+
+$content-window-font-size: $main-menu-button-font-size;
+
+// general menu window
+.main-menu-content-window
+{
+  $rootName: &;
+
+  // important when we want to have main menu opened at the same time, otherwise
+  // since the main menu takes full height, it will "push" the content window
+  // off the screen
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  // fit to content width...
+  display: inline-block;
+  // ... but always keep at least some minimum of the screen's width
+  min-width: 46rem;
+
+  background-color: $menu-base-background-color;
+
+  $header-caption-font-size: 2.5rem;
+
+  $header-padding-top: 0.3rem;
+  $header-padding-bottom: 0.5rem;
+  $header-total-height: $header-caption-font-size + $header-padding-top + $header-padding-bottom;
+
+  $header-padding-left: 0.4rem;
+
+  // we want the content window to extend to the full height, but we need to
+  // subtract the height of the header and help bar,
+  // otherwise it would extend off the bottom screen edge
+  height: calc(100% - #{$help-bar-height + $header-total-height});
+
+  // ... but when help bar is hidden, we don't subtract its height
+  @at-root .help-bar-hidden &
+  {
+    height: calc(100% - #{$header-total-height});
+  }
+
+  //padding-bottom: 2rem;
+
+  /////////////////////////////////////
+  // WINDOW HEADERS
+  /////////////////////////////////////
+
+  $windowHeaderIconsMap: (
+          "measurements-point": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-point", "svg"),
+          "measurements-distance": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-distance", "svg"),
+          "measurements-angle": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-angle", "svg"),
+          "measurements-area": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-area", "svg"),
+          "measurements-volume": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-volume", "svg"),
+
+          "annotations": getImageUrlFromSpec("main-menu/", "icon-", "annotations", "svg"),
+
+          "coloring-attributes": getImageUrlFromSpec("main-menu/", "icon-", "coloring-attributes", "svg"),
+          "coloring-filtering": getImageUrlFromSpec("main-menu/", "icon-", "coloring-filtering", "svg"),
+
+          "settings-other": getImageUrlFromSpec("main-menu/", "icon-", "settings-other", "svg"),
+          "settings-display": getImageUrlFromSpec("main-menu/", "icon-", "settings-display", "svg"),
+          //"settings-limitbox": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox", "svg"),
+          "settings-camera": getImageUrlFromSpec("tool-menu/", "icon-", "camera", "svg"),
+          //"settings-measurements": getImageUrlFromSpec("tool-menu/", "icon-", "measurements", "svg"),
+          "settings-navigation": getImageUrlFromSpec("tool-menu/", "icon-", "navigation", "svg"),
+
+          "help": getImageUrlFromSpec("main-menu/", "icon-", "help", "svg")
+  );
+
+  @each $iconId, $iconImageUrl in $windowHeaderIconsMap
+  {
+    &.#{$iconId} #{$rootName}__header
+    {
+      @include prependIcon($iconImageUrl, 2.7rem, 0.5rem);
+
+      // we want icon to be vertically centered
+      &::before
+      {
+        vertical-align: middle;
+      }
+    }
+  }
+
+  @mixin header-paddings
+  {
+    padding-top: $header-padding-top;
+    // should be bigger than top padding in order to to account for letters
+    // that extend below like "g" and such
+    padding-bottom: $header-padding-bottom;
+    padding-left: $header-padding-left;
+  }
+
+  // header with caption and hide arrow
+  &__header
+  {
+    font-family: $main-menu-button-font;
+    font-size: $header-caption-font-size;
+    color: white;
+
+    background-color: $menu-base-background-color-lighter;
+
+    @include header-paddings;
+
+    // hide arrow in content window header
+    & .hide-control
+    {
+      // at the right edge, vertically centered
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+
+      cursor: pointer;
+
+      width: 3rem;
+      // span the entire height of header
+      height: 100%;
+
+      // ... however, the height of the image itself won't be 100%
+      background-size: auto 2rem;
+
+      background-repeat: no-repeat;
+      background-position: center;
+
+      background-image: $leftArrowIconUrl;
+
+      &:hover
+      {
+        // we'll use same color as for window section
+        background-color: $content-window-section-header-background-color;
+      }
+    }
+  }
+
+
+  /////////////////////////////////////
+  // WINDOW CONTENT
+  /////////////////////////////////////
+
+  // the actual content
+  &__inside
+  {
+    // fill the entire content window height
+    height: 100%;
+
+    //background-color: $menu-base-background-color;
+
+    // ... so if some section has a caption, it will have a slight offset and
+    // won't start right below the whole window header
+    padding-top: 1rem;
+
+    // it's necessary to add padding to the bottom of the content that is
+    // at least large as is the height of the help bar; if we don't do that,
+    // then help bar would occlude the bottom of the content
+    padding-bottom: $help-bar-height + 1rem;
+
+    // sections within a content, e.g. "Export Settings"
+    &-section
+    {
+      // add a little offset so the content doesn't start at the top-left corner
+      //margin-top: 1rem;
+      //margin-left: 0.5rem;
+
+      &-header
+      {
+        font-family: $main-menu-button-font;
+        // make the header caption a little bit smaller than the caption of the
+        // entire content window
+        font-size: $header-caption-font-size * 0.8;
+        color: white;
+
+        background-color: $content-window-section-header-background-color;
+
+        // use same paddings as caption in header
+        @include header-paddings;
+
+        // ... so the section content won't start right below the section header
+        margin-bottom: 1rem;
+      }
+
+      &-content
+      {
+        // necessary to have a little right-padding because otherwise when
+        // window would have scrollbar appeared, it may happen that part of
+        // a text would be occluded by it
+        padding-right: 1.5rem;
+      }
+
+      // separate sections
+      padding-bottom: 1rem;
+
+      // no need to separate sections if it's a last section
+      &:last-of-type
+      {
+        // (commented out, it's good if there's some space and the content
+        // doesn't end "abruptly")
+        //padding-bottom: 0;
+      }
+    }
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    // TODO this is ok, but scrollbar doesnt work, why? (not related to this CSS rule)
+    height: calc(100% - #{$header-total-height});
+  }
+}
+
+
+
+.setting-option
+{
+  $rootName: &;
+
+  // using flex will allow us to easily switch to
+  // column display for small screens
+  display: flex;
+  justify-content: flex-start;
+
+  // we want items to be center-aligned (except the first columns, see later)
+  text-align: center;
+
+  font-family: $main-menu-button-font;
+  font-size: 1.8rem;
+  color: white;
+
+  //background: #222222;
+
+  padding-left: 0.5rem;
+
+  //padding-bottom: 0.5rem;
+
+  // style for the item element that is used
+  // as a header row (contains column titles, like "Attribute, "Visible")
+  @mixin headerWithColumnTitles
+  {
+    color: #ffff79;
+  }
+
+  &-header
+  {
+    #{$rootName}__item
+    {
+      @include headerWithColumnTitles;
+    }
+  }
+
+  &__item
+  {
+    display: inline-block;
+
+    color: white;
+
+    padding-right: 1.5rem;
+    padding-bottom: 1rem;
+
+    // we need to specify width so the stuff is lined up vertically
+    width: 10rem;
+
+    // we want the first column to be left-aligned (looks better that way)
+    &:first-child
+    {
+      text-align: left;
+    }
+
+    // well, it seems that left-aligned looks better overall, so do it also
+    // for others
+    text-align: left;
+
+    // this makes lines (rows) which doesn't contain stuff like select or inpu
+    // to be of same height as the lines that do, while keeping vertical
+    // centering
+    line-height: 1.5;
+
+    @include center-vertically--flexbox;
+
+    &-content
+    {
+      // Cannot vertically center using translate trick,
+      // because it fucks up rendering of <Select> from react-select.
+      // (can use this only if we increase z-index on &__item that contains
+      // a <Select>, but that's cumbersome because as far as CSS3 goes, we
+      // cannot make a CSS rule that could do that, we would need to append
+      // the class manually in markup)
+      //@include center-vertically-translate--relative;
+
+      // (we use flexbox centering on &__item instead)
+    }
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    flex-flow: column wrap;
+
+    // we need to separate individual settings vertically more, since now they
+    // visually span several lines, not just one like on large screens
+    padding-bottom: 1rem;
+
+    // force left-align on small screens
+    text-align: left;
+
+    &-header
+    {
+      display: none;
+    }
+
+    &__item
+    {
+      // each option item has its own row now
+      //display: block;
+      width: 100%;
+
+      &::before
+      {
+        // display column caption
+        content: attr(data-column-name);
+
+        display: inline-block;
+
+        // fixed width because we want to be sure that all before elements
+        // are lined up with each other vertically
+        width: 11rem;
+
+        // we cant caption to be left-aligned, looks better
+        text-align: left;
+
+        // even though we control the width directly, it's a good idea to
+        // place a little offset
+        padding-right: 1rem;
+
+        @include headerWithColumnTitles;
+      }
+
+      &-content
+      {
+        //display: inline-block;
+      }
+    }
+  }
+}
+
+$content-window-form-inputs-background-color: lighten($menu-base-background-color-lighter, 6%);
+$content-window-form-inputs-padding-top-and-bottom: 0.35rem;
+$content-window-form-inputs-height: #{$main-menu-button-font-size + 2 * $content-window-form-inputs-padding-top-and-bottom};
+
+.main-menu-content-window
+{
+  // attached to <input> generated by react-numeric-input
+  .numeric-input
+  {
+    width: 15rem;
+    //height: $content-window-font-size;
+    height: $content-window-form-inputs-height;
+
+    color: $main-menu-button-font-color;
+    background-color: $content-window-form-inputs-background-color;
+
+    border: none !important;
+    border-radius: 0 !important;
+
+    // <b> tags are used for + and - "buttons"
+    & ~ b
+    {
+      cursor: pointer !important;
+
+      // no borders
+      border: none !important;
+      border-radius: 0 !important;
+
+      // we want it to be as high as the entire input
+      top: 0 !important;
+      bottom: unset !important;
+      height: 100%;
+
+      background-color: lighten($content-window-section-header-background-color,7%) !important;
+
+      &:hover
+      {
+        background-color: lighten($content-window-section-header-background-color,9%) !important;
+      }
+
+      // <i> is used for constructing + and - signs
+      & > i
+      {
+        // color of signs
+        background-color: $main-menu-button-font-color !important;
+      }
+
+    }
+
+    // + "button"
+    & ~ b:nth-of-type(1)
+    {
+      // we want it at the right edge
+      right: 0 !important;
+
+      &:hover > i
+      {
+        background-color: #61ec61 !important;
+      }
+    }
+
+    // - "button"
+    & ~ b:nth-of-type(2)
+    {
+      // we want it at the left edge
+      left: 0 !important;
+
+      &:hover > i
+      {
+        background-color: #f97272 !important;
+      }
+    }
+  }
+
+  .select-input
+  {
+    line-height: 1 !important;
+
+    $padding-top-and-bottom: $content-window-form-inputs-padding-top-and-bottom;
+    //$option-height: #{1.8rem + 2 * $padding-top-and-bottom};
+
+    $option-height: $content-window-form-inputs-height;
+
+    height: #{$option-height} !important;
+    background-color: $content-window-form-inputs-background-color;
+
+    & .Select-multi-value-wrapper
+    {
+      // otherwise, the value isn't almost visible (like wtf???)
+      display: inline-block;
+      width: 100%;
+      height: inherit;
+    }
+
+    & .Select-control
+    {
+      // color of select when not opened
+      //background-color: yellow !important;
+      background-color: $content-window-form-inputs-background-color !important;
+
+      // inherit from the outmost container
+      height: inherit !important;
+
+      // we don't want any border
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    &.is-open
+    {
+      & > .Select-control
+      {
+        // color of select, is opened
+        //background-color: lime !important;
+        background-color: $content-window-form-inputs-background-color !important;
+      }
+
+      & > .Select-control .Select-arrow
+      {
+        border-bottom-color: lighten($content-window-section-header-background-color,50%) !important;
+      }
+
+    }
+
+    & .Select-value, & .Select-placeholder
+    {
+      // necessary, the component uses some strange line height like 36px
+      // which fucks up OUR styling
+      line-height: $option-height !important;
+    }
+
+    & .Select-value-label
+    {
+      // color of options
+      //color: $main-menu-button-font-color !important;
+
+      // font color of select (top option is colored in this color)
+      //color: plum !important;
+      color: $main-menu-button-font-color !important;
+    }
+
+    & .Select-input
+    {
+      // this is necessary to fix "white box" issue when component
+      // is non-searchable
+      // (see https://github.com/JedWatson/react-select/issues/2370)
+      width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+
+      display: inline-block !important;
+
+      height: inherit !important;
+    }
+
+    $select-menu-max-height: 24rem;
+
+    .Select-menu
+    {
+      // (like in source SCSS file)
+      max-height: ($select-menu-max-height - 0.2rem) !important;
+    }
+
+    & .Select-menu-outer
+    {
+      // (like in source SCSS file)
+      max-height: $select-menu-max-height !important;
+
+      border-radius: 0 !important;
+
+      //border-bottom-right-radius: 4px;
+      //border-bottom-left-radius: 4px;
+
+      border: none !important;
+      //border: 1px solid #ccc;
+
+      //background-color: #fff;
+
+      // not visible
+      background-color: aqua !important;
+
+      //border-top-color: #e6e6e6;
+      //box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+      box-shadow: none !important;
+
+      z-index: 100 !important;
+
+      //box-sizing: border-box;
+
+      //margin-top: -1px;
+      //max-height: 200px;
+      //position: absolute;
+      //left: 0;
+      //top: 100%;
+      //width: 100%;
+      //z-index: 1;
+      //-webkit-overflow-scrolling: touch;
+
+      //&:hover
+      //{
+      //  background-color: red !important;
+      //}
+    }
+
+    .Select-option
+    {
+      text-align: left;
+
+      &:first-child
+      {
+        border-top: 1px solid darken($content-window-form-inputs-background-color,5%) !important;
+      }
+
+      // font color of option
+      //color: red !important;
+      color: $main-menu-button-font-color !important;
+
+      //$padding-top-and-bottom: 0.2rem;
+
+      //background-color: sandybrown !important;
+      background-color: $content-window-form-inputs-background-color !important;
+
+      height: #{$option-height} !important;
+      overflow: hidden;
+      padding-top: $padding-top-and-bottom !important;
+      //padding-bottom: 0.2rem !important;
+
+      &.is-focused
+      {
+        //background-color: fuchsia !important;
+        background-color: lighten($content-window-section-header-background-color,9%) !important;
+      }
+
+      &:last-child
+      {
+        border-radius: 0 !important;
+      }
+    }
+
+    .Select-arrow-zone
+    {
+      // we want no padding, we want arrow to be near the right edge
+      padding-right: 0 !important;
+    }
+
+    .Select-arrow
+    {
+      // #c6c6c6, 198
+      border-top-color: lighten($content-window-section-header-background-color,50%) !important;
+
+      &:hover
+      {
+        border-top-color: lighten($content-window-section-header-background-color,80%) !important;
+      }
+    }
+  }
+
+
+
+  // TODO scrollbar in small resolution is rounded! kill that!
+
+  .toggle-input
+  {
+    @include center-vertically-translate;
+
+    // background color of toggle when it's "deactivated" (OFF definition, on the right)
+    &.react-toggle .react-toggle-track
+    {
+      $background-color: #814545;
+      background-color: $background-color !important;
+
+      &:hover
+      {
+        background-color: darken($background-color, 10%) !important;
+      }
+    }
+
+    // background color of toggle when it's "activated" (ON definition, on the left)
+    &.react-toggle--checked .react-toggle-track
+    {
+      $background-color: #43894a;
+      background-color: $background-color !important;
+
+      &:hover
+      {
+        background-color: darken($background-color, 10%) !important;
+      }
+    }
+
+    .react-toggle-thumb
+    {
+      // the default border renders weirdly (at least in Firefox on my PC, but
+      // if it's happening once, it can happen anywhere), so we remove
+      // the border, and adjust size and positioning of the thumb so it looks
+      // "normally" (the border is normally used to "shrink" the thumb, but
+      // since we get rid of the border, we have to do it like this)
+      border: none;
+
+      top: 2px;
+      // note: we need to adjust "left" to 2px as well, but we cannot do that
+      // here since this rule influences thumb in its both positions (ON and OFF),
+      // but we need to influence only ON position (for some reason, the OFF
+      // position doesn't need to be tweaked)
+
+      width: 20px;
+      height: 20px;
+    }
+
+    // see .react-toggle-thumb, we need to adjust left to 2px because we have
+    // killed border
+    &:not(.react-toggle--checked) .react-toggle-thumb
+    {
+      left: 2px;
+    }
+
+    svg
+    {
+      // since SVGs used by toggle (for X and OK makrs) have <title> attribute
+      // defined, when user stays with the mouse over their SVG images, a
+      // native browser tooltip appears and displays stuff like "switch-x",
+      // which we don't want; this prevents it
+      pointer-events: none;
+    }
+  }
+
+  .color-input-folded
+  {
+    width: 1.5rem;
+    height: 1.5rem;
+
+    &:hover
+    {
+      cursor: pointer;
+    }
+  }
+}
+
+.main-menu-content-window
+{
+  &.settings-display
+  {
+    & .setting-option__item
+    {
+      &:nth-child(1)
+      {
+        width: 25rem;
+      }
+
+      &:nth-child(2)
+      {
+        width: 26rem;
+      }
+    }
+
+    // element with text "millions" that is after numeric input to indicate
+    // that points are given in millions
+    & .max-visible-points-millions-text
+    {
+      padding-left: 0.5rem;
+
+      font-size: 1.3rem;
+      display: inline-block;
+    }
+  }
+
+  &.settings-navigation
+  {
+    & .setting-option__item
+    {
+      &:nth-child(1)
+      {
+        width: 25rem;
+      }
+
+      &:nth-child(2)
+      {
+        width: 25rem;
+      }
+    }
+  }
+
+  &.settings-camera
+  {
+    & .setting-option__item
+    {
+      &:nth-child(1)
+      {
+        width: 28rem;
+      }
+
+      &:nth-child(2)
+      {
+        width: 25rem;
+      }
+    }
+
+    .numeric-input
+    {
+      width: 20rem;
+    }
+  }
+
+  &.settings-other
+  {
+    & .setting-option__item
+    {
+      &:nth-child(1)
+      {
+        width: 25rem;
+      }
+
+      &:nth-child(2)
+      {
+        width: 25rem;
+      }
+    }
+  }
+
+  &.coloring-attributes
+  {
+    & .setting-option__item
+    {
+      &:nth-child(1)
+      {
+        width: 18rem;
+      }
+
+      &:nth-child(2)
+      {
+        width: 25rem;
+      }
+    }
+  }
+
+}
+
+
+
+
+
+
+.color-picker-input
+{
+  //width: 26.8rem;
+  background-color: $content-window-form-inputs-background-color !important; // 424242
+
+  border-radius: 0 !important;
+
+  //@include center-horizontally-translate--relative;
+
+
+  // we want color picker to have a border around it when opened so it visually
+  // doesn't clash with UI elements that may have similar colors
+  &.rc-color-picker-panel
+  {
+    border: 1px solid lighten($content-window-section-header-background-color,7%) !important;
+  }
+
+  // size of trigger button (well, actually size of its wrapper)
+  &.rc-color-picker-wrap
+  {
+    width: 2rem !important;
+    height: 2rem !important;
+
+    // (because we vertically center stuff in our <SettingOption> components
+    // using center-vertically--flexbox that uses flex display, we need to
+    // make sure that the display stays flex, or whatever it is)
+    display: inherit !important;
+  }
+
+  // trigger button through which we open color picker
+  .rc-color-picker-trigger
+  {
+    // we want it to extend to dimensions of .rc-color-picker-wrap
+    width: 100% !important;
+    height: 100% !important;
+
+    border-color: white !important;
+
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .rc-color-picker-panel-inner
+  {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+
+    border-color: transparent !important;
+  }
+
+  .rc-color-picker-panel-board-hsv
+  {
+    // the original markup has, for some weird reason, hardcoded value, but
+    // extending the color visualization to 100% of width is way easier..
+    //width: 100%;
+  }
+
+  // container with R, G, B <input> elements
+  .rc-color-picker-panel-wrap:nth-child(3)
+  {
+    // we hide the entire container because it uses ugly normal <input>s
+    // which visually "mess" our UI feel
+    display: none !important;
+  }
+
+  // we don't want preview rectangle in color picker
+  .rc-color-picker-panel-wrap-preview
+  {
+    //display: none;
+
+
+  }
+
+  .rc-color-picker-panel-preview
+  {
+    border-radius: 0 !important;
+
+    & span, & input[type="color"]
+    {
+      cursor: alias !important;
+      border-radius: 0 !important;
+
+      box-shadow: none !important;
+    }
+  }
+
+  // since we hidden preview rectangle, we want to stretch the color ribbon
+  // to "full width"
+  .rc-color-picker-panel-wrap-ribbon
+  {
+    // the first 8px accounts for the ribbon left offset (it has left: 8px),
+    // the second 8px accounts for .rc-color-picker-panel-board right margin
+    //width: calc(100% - 8px - 8px);
+  }
+
+  .rc-color-picker-panel-ribbon, .rc-color-picker-panel-board-value,
+  .rc-color-picker-panel-board-saturation, .rc-color-picker-panel-board-hsv,
+  .rc-color-picker-panel-board-handler
+  {
+    border-radius: 0 !important;
+  }
+
+  .rc-color-picker-panel-board-handler
+  {
+    box-shadow: none !important;
+  }
+
+  .rc-color-picker-panel-ribbon-handler
+  {
+    // the original has 104%, but it's better to do it like this
+    // (allows user to click a little bit beyond the end of ribbon,
+    // hard to explain; it would be hard to click to the end of the
+    // ribbon without this)
+    //width: calc(100% + 6px);
+
+    // note: there's probably a bug in the library that when the user
+    // pulls the value all the way to the right, it won't ever get 100%,
+    // it will jump to the start
+  }
+
+}

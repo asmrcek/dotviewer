@@ -1,0 +1,12 @@
+node_modules/
+
+# IDE folders (WebStorm, VSCode)
+.idea/
+.vscode/
+
+# OS folders and stuff
+Thumbs.db
+
+# build folder
+dist/
+build/

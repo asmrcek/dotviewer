@@ -1,0 +1,52 @@
+@import "../../../../styles/partials/variables";
+@import "../../../../styles/partials/mixins";
+
+////////////////////////////////////////////////////////////////////////////////
+
+a
+{
+  color: $fontColor;
+}
+
+.menuButton
+{
+  display: inline-block;
+
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+
+  //border-right: 1px solid white;
+
+  .menuButtonIcon
+  {
+    //height: 6rem;
+    height: $fontSizeMenuButtonTitle * 3;
+
+    @include horizontalCenter;
+  }
+
+  .menuButtonTitle
+  {
+    //font-size: 2.0rem;
+    font-size: $fontSizeMenuButtonTitle;
+
+    text-align: center;
+
+    padding-top: 0.5rem;
+  }
+
+  &.active
+  {
+    color: #6cff6c;
+    background: #496343;
+  }
+
+  &:hover
+  {
+    color: inherit;
+    background: #656565;
+    cursor: pointer;
+  }
+}

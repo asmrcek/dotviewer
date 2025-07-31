@@ -1,0 +1,256 @@
+/*
+ * Created by SharpDevelop.
+ * User: antonin
+ * Date: 15.12.2018
+ * Time: 0:32
+ * 
+ * To change this template use Tools | Options | Coding | Edit Standard Headers.
+ */
+using System;
+using System.IO;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI.Selection;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace dotconverter
+{
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    [Autodesk.Revit.DB.Macros.AddInId("D51BA087-F917-40CD-9FDD-90A47C03DB84")]
+	public partial class ThisApplication
+	{
+		private void Module_Startup(object sender, EventArgs e)
+		{
+
+		}
+
+		private void Module_Shutdown(object sender, EventArgs e)
+		{
+
+		}
+		
+		public List<Category> getLayerObjects (Document document, Document dbDocument)
+		{
+			FilteredElementCollector eCollector = new FilteredElementCollector (document);
+			eCollector.OfClass(typeof(ImportInstance));
+			
+			List<Category> layerObjects = new List<Category>();
+			
+			foreach ( ImportInstance e in eCollector)
+			{
+				foreach ( Category c in e.Category.SubCategories)
+				{
+					layerObjects.Add (c);
+					
+				}
+			}
+
+			
+			return layerObjects;
+		}
+		
+		public void exportLayerToFbxFile (string layerName, string directory, ViewSet views, Document document, Document dbDocument, FBXExportOptions fbxExportOptions)
+		{
+			// http://www.revitapidocs.com/2015/02b2efba-9d7c-88bc-b43e-a541e169d832.htm
+			
+			using (Transaction trans = new Transaction(dbDocument, "FBX Export of layer " + layerName))
+			{
+				trans.Start();
+				
+				bool exported = document.Export(directory, "layer_" + layerName, views, fbxExportOptions);
+				
+				trans.RollBack();
+			}
+			
+			//return exported;
+		}
+		
+		string getOutputPathForFbxFile()
+		{
+			//FileSaveDialog saveDialog = new FileSaveDialog("CAD files|*.dxf;*.dwg");
+			
+			FileSaveDialog saveDialog = new FileSaveDialog("FBX file|*.fbx");
+			
+			saveDialog.Show();
+			
+			ModelPath selectedSavePath =  saveDialog.GetSelectedModelPath();
+			
+			string savePath = ModelPathUtils.ConvertModelPathToUserVisiblePath (selectedSavePath);
+			
+			return savePath;
+		}
+		
+		// wont use
+		public void AssignElementNameAsGarbage(Document doc)
+		{
+			FilteredElementCollector collector = new FilteredElementCollector(doc);
+			collector.WhereElementIsElementType();
+			FilteredElementCollector collector1 = new FilteredElementCollector(doc);
+			collector1.UnionWith(collector1.WhereElementIsNotElementType());
+
+			string info = "What names cannot be set:\r\n";
+			ICollection<ElementId> ids = collector.ToElementIds();
+			using (Transaction trans = new Transaction(doc, "AssignElementNameToGarbage"))
+			{
+				trans.Start();
+				foreach (ElementId id in ids)
+				{
+					Element e = doc.GetElement(id);
+					try
+					{
+						e.Name = Guid.NewGuid().ToString();
+					}
+					catch
+					{
+						info += string.Format(" ID:{0} Type:{1} Category:{2}\r\n", e.Id, e.GetType().Name, e.Category==null?"null":e.Category.Name);
+					}
+				}
+				//trans.Commit();
+				trans.RollBack();
+			}
+
+			this.Application.WriteJournalComment(info, false);
+		}
+		
+	
+		// wont use
+		public void PrintOutElementNames(Document doc)
+		{
+			FilteredElementCollector collector = new FilteredElementCollector(doc);
+			collector.WhereElementIsElementType();
+			FilteredElementCollector collector1 = new FilteredElementCollector(doc);
+			collector1.UnionWith(collector1.WhereElementIsNotElementType());
+
+			ICollection<ElementId> ids = collector.ToElementIds();
+			
+			string info = "Element ID\tType\tName\tCategory\r\n";
+			using (Transaction trans = new Transaction(doc, "renaming "))
+			{
+				trans.Start();
+				
+				
+				foreach (ElementId id in ids)
+				{
+					Element e = doc.GetElement(id);
+					
+					info += string.Format("{0}\t{1}\t<{2}>\t{3}\r\n", e.Id, e.GetType().Name, e.Name, e.Category==null?"null":e.Category.Name);
+				}
+				
+				//trans.Commit();
+				trans.RollBack(); // dont wanna actually change names for now..
+			}
+			
+			
+			
+			this.Application.WriteJournalComment("CURAK", false);
+			this.Application.WriteJournalComment(info, false);
+		}
+
+		#region Revit Macros generated code
+		private void InternalStartup()
+		{
+			this.Startup += new System.EventHandler(Module_Startup);
+			this.Shutdown += new System.EventHandler(Module_Shutdown);
+		}
+		#endregion
+		public void CadFileToLayerMatchedFbx()
+		{
+			// May be useful:
+			// http://www.revitapidocs.com/2015/05c3dbe2-fe7e-c293-761d-b11f356a011b.htm
+			// http://www.revitapidocs.com/2015/593779f4-d044-ba36-1888-969743ce782a.htm
+			// base import opts:
+			// http://www.revitapidocs.com/2015/8daca846-130b-325e-3b1b-69655d42cd59.htm
+			
+			// https://thebuildingcoder.typepad.com/blog/2018/05/retrieve-visible-dwg-geometry-and-foreground-image-import.html
+			
+			// https://forums.autodesk.com/t5/revit-api-forum/delete-dwg-layer/td-p/8016815
+			
+			// TODO open file dialog -> then import the selected DWG/DXF into view
+			
+			///////////////////////////////////////////
+			// INIT 
+			///////////////////////////////////////////
+			
+			UIDocument CurDocument = this.ActiveUIDocument;
+			Document dbDocument = this.ActiveUIDocument.Document;
+			
+			ViewSet views = new ViewSet();
+			views.Insert(CurDocument.ActiveView);
+
+			Document MyDoc = CurDocument.Document;
+			
+			//////////////////////////////////////////////////
+			// IMPORT DXF/DWG
+			//////////////////////////////////////////////////
+			/// 
+			
+			// TODO Maybe create form? More user friendly than now when first a popup dialog for import CAD file occurrs, and then for FBX export ... dunno...
+			
+			// TODO: get import path from file open dialog
+		
+			// https://github.com/AMEE/revit/blob/master/samples/Revit%202012%20SDK/Samples/ImportExport/CS/Import/ImportDWGData.cs
+			
+			DWGImportOptions dwgImportOption = new DWGImportOptions();
+			
+			// View view = null;
+			ElementId elementId = null;
+			
+			Transaction t = new Transaction(dbDocument);
+            t.SetName("Import");
+            t.Start();
+            dbDocument.Import(@"C:\projects\web\job\dotviewer\application\cad_models\sample_tonda_regions_and_surfaces.dxf", dwgImportOption, CurDocument.ActiveView, out elementId);
+            t.Commit();
+            
+            ////////////////////////////////////////////////////
+
+			FBXExportOptions optionsFbx = new FBXExportOptions();
+			
+			// TODO uncomment
+			//string fbxSavePath = getOutputPathForFbxFile();
+			
+			///////////////////////////////////////////
+			// EXPORT 
+			///////////////////////////////////////////
+			/// 
+			
+			// TODO (uncomment, plug in fbx save path)
+			
+			/*List<Category> layerObjects = getLayerObjects (MyDoc, dbDocument);
+			
+			foreach (Category layer in layerObjects)
+			{
+				using (Transaction trans = new Transaction(dbDocument,"hiding"))
+				{
+					trans.Start();
+					
+					// hide all layers
+					foreach (Category otherLayer in layerObjects)
+					{
+						CurDocument.ActiveView.SetCategoryHidden (otherLayer.Id, true);
+					}
+					
+					// make the current layer visible
+					CurDocument.ActiveView.SetCategoryHidden (layer.Id, false);
+					
+					trans.Commit();
+				}
+				
+				// export currently visible layer to its own FBX file
+				exportLayerToFbxFile (layer.Name, @"C:\curak", views, MyDoc, dbDocument, optionsFbx);
+			}
+			
+			// (not used)
+			//var result = String.Join(", ", layerNames.ToArray());
+			//TaskDialog.Show("My First Macro", result);*/
+			
+			// (not used)
+            //PrintOutElementNames (MyDoc);
+            //AssignElementNameAsGarbage (MyDoc);
+            
+			
+			TaskDialog.Show("My First Macro", "hey: ");
+		}
+	}
+	
+}

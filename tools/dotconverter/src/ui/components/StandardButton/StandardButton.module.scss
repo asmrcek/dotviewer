@@ -1,0 +1,16 @@
+@import "../../../../styles/partials/mixins";
+@import "../../../../styles/partials/variables";
+
+////////////////////////////////////////////////////////////////////////////////
+
+.StandardButton
+{
+  @include formButtonsStyle;
+
+  font-size: $fontSizeTextInput;
+
+  display: inline-block;
+  margin-left: 0.5rem;
+
+  @include formSmallButtonsPadding;
+}

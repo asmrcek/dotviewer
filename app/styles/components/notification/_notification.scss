@@ -1,0 +1,75 @@
+// Styles for popup notifications.
+
+////////////////////////////////////////////////////////////////////////////////
+// NOTIFICATION
+////////////////////////////////////////////////////////////////////////////////
+
+.notification
+{
+  $rootName: &;
+
+  display: inline-block;
+
+  // near the bottom edge of the screen
+  position: absolute;
+  left: 0;
+  bottom: 10%;
+
+  // won't have really 100% width, but we'll ten be able to center it
+  // using auto left and right margin
+  width: 100%;
+
+  &__content
+  {
+    display: flex;
+    align-items: flex-start;
+
+    width: 30%;
+    border-radius: 0.5rem;
+
+    font-family: $main-menu-button-font;
+    color: white;
+    line-height: 120%;
+    text-align: center;
+
+    background-color: #2d2d2d;
+    opacity: 1;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    &-text
+    {
+      padding: 0.6rem;
+
+      flex-grow: 1;
+    }
+
+    &-control
+    {
+      cursor: pointer;
+      font-size: 2rem;
+      color: #f38f8f;
+      padding: 0.6rem;
+
+      &:hover
+      {
+        color: #f33830;
+      }
+    }
+  }
+
+  ////////////////////////
+  // SPECIALIZATIONS
+  ////////////////////////
+
+  &.target-proximity-warning-notification
+  {
+    #{$rootName}__content
+    {
+      background-color: #954747;
+    }
+  }
+}
+
+

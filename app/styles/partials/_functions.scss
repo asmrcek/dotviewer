@@ -1,0 +1,69 @@
+////////////////////////////////////////////////////////////////////////////////
+// FUNCTIONS
+////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////
+// UNIT CONVERSIONS
+////////////////////////////////////////
+
+@function pxToRem ($px)
+{
+  // (assumes that html has font size set to something like 66.6% or
+  // whatever is the magic number for this to work)
+  @return ($px / 10) * 1rem;
+}
+
+////////////////////////////////////////
+// PATH UTILITIES
+////////////////////////////////////////
+
+////////////////////////
+// IMAGES
+////////////////////////
+
+// Preferably use only these functions whenever you need to reference
+// an image.
+
+/**
+ * Prepends the image filename with the correct directory path.
+ *
+ * Example:
+ * getImageUrl("button.png") -> "../assets/images/button.png"
+ *
+ * It's probably evident, but for this to work, a $pathToRoot must be defined,
+ * i.e. in the main SCSS file that imports this file.
+ */
+@function getImageUrl ($imageFilename)
+{
+  @if not global-variable-exists(pathToRoot)
+  {
+    @error "Cannot generate image URL because path to root was not defined in the main SCSS file. You probably forgot to define it. Look into the main SCSS file or into partial file for variables.";
+  }
+
+  @return #{"url('" + $pathToRoot + "assets/ui/images/" + $imageFilename + "')"};
+}
+
+/**
+ * Generates image URL from the provided arguments.
+ */
+@function getImageUrlFromSpec ($directory, $imagePrefix, $imageId, $imageFormat: "svg")
+{
+  @return #{"url('" + $pathToRoot + "assets/ui/images/" + $directory + $imagePrefix + $imageId + "." + $imageFormat + "')"};
+}
+
+////////////////////////////////////////
+// SASS-RELATED
+////////////////////////////////////////
+
+/**
+ * Utility function for adding a new record into the SASS map. Yeah, SASS
+ * really doesn't have this function. Found this on a net somewhere.
+ */
+@function mapSet ($map, $key, $value)
+{
+  $new: ($key: $value);
+
+  @return map-merge ($map, $new);
+}
+
+////////////////////////////////////////

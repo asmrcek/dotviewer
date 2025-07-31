@@ -1,0 +1,78 @@
+// Default styles for scrollbars appearing in our application.
+
+////////////////////////////////////////////////////////////////////////////////
+
+// When you need a specific style for a scrollbar in some component/container,
+// just create that style with more specific selectors, like:
+// .my-component
+// {
+//    & .scrollbar-track-vertical
+//    {
+//      ... different than default style ...
+//    }
+//
+//    ... possibly other overwritten scrollbar classes ...
+// }
+//
+// You can create a component-specific scrollbar style definition there in this
+// file, but it's more preferably if you create it inside the component style
+// definition itself.
+
+// Also be sure to read comments in StyledScrollbar.js (our class which
+// internally uses react-custom-scrollbars library) for some important info
+// about scrollbar styling.
+
+////////////////////////////////////////////////////////////////////////////////
+
+// wrapper around <Scrollbars> component (react-custom-scrollbars), necessary
+// so our 3D viewer app don't have events stealed by <Scrollbars),
+// for more info see StyledScrollbar.js
+.scrollbar-wrapper
+{
+  pointer-events: none;
+  //height: inherit;
+  height: 100%;
+
+  // react-custom-scrollbar wrapper element
+  & > *
+  {
+    // turn on pointer events for everything (= scrollbar tracks) except the
+    // first child, which is another wrapper element
+    & > *:not(:first-child)
+    {
+      pointer-events: all;
+    }
+
+    // turn on pointer events for everything inside the first child
+    // (this is our content wrapped in react-custom-scrollbar)
+    & > *:first-child > *
+    {
+      pointer-events: all;
+    }
+  }
+}
+
+.scrollbar-track-vertical
+{
+  //right: 2px;
+  //bottom: 2px;
+  //top: 2px;
+
+  right: 0;
+  bottom: 0;
+  top: 0;
+
+  // it's vital to include the "oh-so-bad" !important directive because of
+  // how the react-custom-scrollbars are written... otherwise, it would ignore
+  // our style
+  width: 10px !important;
+
+  background-color: rgba(darken($menu-base-background-color, 5%), 0.7);
+}
+
+.scrollbar-thumb-vertical
+{
+  background-color: #6f6f6f;
+}
+
+////////////////////////////////////////////////////////////////////////////////

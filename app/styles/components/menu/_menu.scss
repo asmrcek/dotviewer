@@ -1,0 +1,1072 @@
+// This file contains styles for general menu and its parts (menu buttons,
+// submenu, submenu buttons). These are implemented as mixins.
+
+// Specific menus use these mixins as a base and modify them to achieve
+// desired output. All menus (OnscreenMenu, ToolMenu, MainMenu) have same
+// HTML markup structure, although some elements may not be present in some
+// cases (e.g. OnscreenMenu doesn't have markup for caption).
+
+// On large screens (i.e. desktop), the menus are generally on the left edge
+// of the screen and their buttons are vertically stacked.
+
+// On small screens (i.e. phone), onscreen menu and tool menu move to the top
+// edge of the screen and buttons are horizontally "stacked".
+
+// TODO Responsive design isn't finished. Main menu isn't responsive.
+// Note: Although our design depends on height and not width, we assume
+//       screen rations around 16:19, so we can safely use width in media queries.
+
+// TODO finish css clean, continue in help bar and progress node loader.
+
+////////////////////////////////////////////////////////////////////////////////
+// MISC
+////////////////////////////////////////////////////////////////////////////////
+
+$leftArrowIconUrl: getImageUrlFromSpec("other/", "icon-", "arrow-left", "svg");
+
+////////////////////////////////////////////////////////////////////////////////
+// MENU
+////////////////////////////////////////////////////////////////////////////////
+
+// Base colors of our menus.
+$menu-base-background-color: rgb(35, 35, 35);
+$menu-base-background-color-lighter: lighten($menu-base-background-color,6%);
+
+// Wraps the entire menu contents.
+@mixin menu
+{
+  @extend .unselectable;
+
+  // top left corner
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  height: 100%;
+
+  background-color: $menu-base-background-color;
+}
+
+//-------------------------------------------------
+// TOOL MENU
+//-------------------------------------------------
+
+// Tool menu contains vertically stacked tool buttons.
+// Sketch:
+
+// .tool-menu
+// |  Limitbox >  | .tool-menu-button ...
+// |  Measure >   | .tool-menu-button ...
+// |    View >    | .tool-menu-button ...
+// |     ...      | ...
+
+.tool-menu
+{
+  @include menu;
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    width: 100%;
+    height: auto;
+  }
+}
+
+//-------------------------------------------------
+// MAIN MENU
+//-------------------------------------------------
+
+// Main menu contains vertically stacked menu buttons.
+// Sketch:
+// (i represents icon image)
+
+// .main-menu
+// |i Measurements >| .main-menu-button ...
+// |i Annotations  >| .main-menu-button ...
+// |i Settings     >| .main-menu-button ...
+// |i ...           | ...
+
+.main-menu
+{
+  @include menu;
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    // TODO will this still hold after we started to use 'react-custom-scrollbar'?
+    overflow: scroll;
+  }
+
+  // This is necessary because the help bar can occlude the bottom part of the
+  // main menu when screen height is too small.
+  // I don't know why, but applying padding botttom to the .main-menu container
+  // doesn't work, we have to do it like this.
+  // (maybe related to https://stackoverflow.com/questions/10722367/bottom-padding-not-working-on-overflow-element-in-non-chrome-browsers)
+  & > *:last-child
+  {
+    padding-bottom: $help-bar-height;
+  }
+}
+
+//-------------------------------------------------
+// ONSCREEN MENU
+//-------------------------------------------------
+
+// Onscreen menu contains vertically stacked circular buttons.
+// It's always visible, and currently contains 2 buttons:
+// one for opening Main Menu, and one for opening Tool Menu.
+// Sketch:
+
+// .onscreen-menu
+// |i| .onscreen-menu-button ...
+// |i| .onscreen-menu-button ...
+
+.onscreen-menu
+{
+  @include menu;
+
+  // almost top left corner
+  left: 0.3rem;
+  top: 0.3rem;
+
+  // we need the onscreen menu to be behind
+  // all other menus, since we actually never hide the onscreen menu, we only
+  // open other menus (which are drawn over the onscreen)
+  z-index: 9;
+
+  // unlike other menus, we don't want the area of menu to be visible, so we
+  // make it transparent
+  background-color: transparent;
+  // ... and while we're at it, we also shrink the height to the actual content
+  height: auto;
+}
+
+/**
+ * Makes the menu button circular.
+ */
+@mixin make-menu-button-circular
+{
+  @extend .unselectable;
+
+  &-wrapper
+  {
+    padding: 0.5rem;
+    border-radius: 50%;
+  }
+}
+
+/////////////////////////////////////////////////////////////////
+// MENU BUTTON
+/////////////////////////////////////////////////////////////////
+
+/**
+ * Type representing SASS map.
+ *
+ * See http://sass-lang.com/documentation/file.SASS_REFERENCE.html#maps
+ *
+ * @typedef {Object.<string,*>} SassMap
+ */
+
+/*
+ * Keys are button ID's (generated CSS classes will have these names),
+ * values are URL's for corresponding icon images.
+ *
+ * It's actually a SassMap type.
+ *
+ * @typedef {Object.<string,*>} ButtonNameImageMap
+ */
+
+/**
+ * Sets up base styles for a menu button, and generates classes with images of
+ * supplied buttons.
+ *
+ * Please note that due to the fact that I suck at CSS, the menu-button isn't
+ * actually the root element, the actual markup of a menu button is like this:
+ *
+ * menu-button-all-wrapper
+ *   menu-button-wrapper
+ *     menu-button
+ *       ...
+ *
+ * @param {ButtonNameImageMap}  $buttonsNameImageMap
+ * @param {number}              $buttonIconHeight
+ */
+@mixin menu-button ($buttonsNameImageMap, $buttonIconHeight: 100%)
+{
+  $rootName: &;
+
+  display: inline-block;
+
+  /////////////////////
+  // WRAPPERS
+  /////////////////////
+
+  // this is actually the root element that encompasses all others!
+  &-all-wrapper
+  {
+    background-color: $menu-base-background-color;
+  }
+
+  // the wrapper is necessary so we can add space between adjacent buttons
+  // note: the element with this class will receive css class that describes
+  // the button, e.g. the element will have classes
+  // like "tool-menu-button limitbox"
+  &-wrapper
+  {
+    cursor: pointer;
+
+    // normally, we would use margin, but we want buttons to take up the entire
+    // space, so we use padding
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+
+    // necessary to have border-left defined in normal definition, otherwise it
+    // would jerk when we set the border when sub menu is opened
+    border-left: 1px solid transparent;
+
+    &.sub-menu-opened
+    {
+      border-left: 1px solid white;
+    }
+
+    &:hover, &.sub-menu-opened
+    {
+      background-color: $menu-base-background-color-lighter;
+    }
+  }
+
+  /////////////////////
+  // ICON
+  /////////////////////
+
+  // note: like wrapper, element with this class will also receive css class
+  // that describes the button, e.g. the element will have classes
+  // like "tool-menu-button__image limitbox"
+  &__image
+  {
+    @each $buttonId, $buttonImageUrl in $buttonsNameImageMap
+    {
+      &.#{$buttonId}
+      {
+        @include button-image ($buttonImageUrl, $buttonIconHeight);
+      }
+    }
+  }
+
+  /////////////////////
+  // CAPTION
+  /////////////////////
+
+  &-caption
+  {
+    color: white;
+
+    // the symbol right of the button caption, usually some right pointing
+    // triangle or arrow
+    &#{$rootName}-submenu-indicator::after
+    {
+      content: "";
+      display: inline-block;
+    }
+  }
+}
+
+//-------------------------------------------------
+// TOOL MENU
+//-------------------------------------------------
+
+$tool-menu-submenu-button-width: 19rem;
+
+.tool-menu-button
+{
+  $rootName: &;
+
+  $buttonsMap: (
+          "arrow-left": $leftArrowIconUrl,
+          "limitbox": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox", "svg"),
+          "measurements": getImageUrlFromSpec("tool-menu/", "icon-", "measurements", "svg"),
+          "navigation": getImageUrlFromSpec("tool-menu/", "icon-", "navigation", "svg"),
+          "view": getImageUrlFromSpec("tool-menu/", "icon-", "view", "svg"),
+          "camera": getImageUrlFromSpec("tool-menu/", "icon-", "camera", "svg"),
+          "target": getImageUrlFromSpec("tool-menu/", "icon-", "target", "svg"),
+          "other": getImageUrlFromSpec("tool-menu/", "icon-", "other", "svg")
+  );
+
+  /////////////////////////////////////
+  // BUTTON SPECIALIZATION
+  /////////////////////////////////////
+
+  @include menu-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $buttonIconHeight: 100%
+  );
+
+  width: 9rem;
+  height: 4rem;
+
+  $menu-button-caption-font-size: 1.3rem;
+
+  &-all-wrapper
+  {
+    $tool-menu-base-z-index: 0;
+
+    z-index: $tool-menu-base-z-index;
+
+    // we'll make submenu (which is opened when this class is active) to have
+    // higher z-index to be sure it won't ever be occluded by other elements
+    // from tool menu(shouldn't happen normally, but can happen in some weird
+    // screen resolution)
+    &--show
+    {
+      z-index: $tool-menu-base-z-index + 1;
+    }
+  }
+
+  &-caption
+  {
+    font-family: Verdana, sans-serif;
+    font-size: $menu-button-caption-font-size;
+
+    text-align: center;
+
+    padding-bottom: 0.3rem;
+  }
+
+  &-submenu-indicator::after
+  {
+    width: $menu-button-caption-font-size * 0.54;
+    height: $menu-button-caption-font-size * 0.54;
+
+    background-image: getImageUrlFromSpec("other/", "icon-", "triangle-right", "svg");
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    padding-left: 0.6rem;
+  }
+
+  /////////////////////////////
+  // HIDING ARROW
+  /////////////////////////////
+
+  // We want to customize the button with the arrow (for hiding the menu).
+
+  &-wrapper
+  {
+    // TODO moved to media query
+    // better to kill paddings, it doesn't look good when the arrow button
+    // has same size as normal buttons
+    //&.arrow-left
+    //{
+    //  padding-top: 0;
+    //  padding-bottom: 0;
+    //}
+
+    // note: DON'T prepend the "." before the #, the & will already contain
+    // something like ".tool-menu-button"
+    &.arrow-left #{$rootName}-caption
+    {
+      // arrow button shouldn't have any caption, so we make it hidden
+      display: none;
+    }
+  }
+
+  &__image
+  {
+    // we want hiding arrow to be smaller, looks bad when it's in full size
+    &.arrow-left
+    {
+      background-size: auto 50%;
+    }
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    width: 7rem;
+    height: 3rem;
+
+    &-all-wrapper
+    {
+      display: inline-block;
+    }
+
+    &-wrapper
+    {
+      padding-top: 0.3rem;
+      padding-bottom: 0.3rem;
+
+      // necessary to have border-top defined in normal definition, otherwise it
+      // would jerk when we set the border when sub menu is opened
+      border-top: 1px solid transparent;
+      border-left: none;
+
+      &.sub-menu-opened
+      {
+        border-left: none;
+        border-top: 1px solid white;
+      }
+
+      // special case for view submenu (there's a lot of buttons which wouldn't
+      // fit because of screen height, so we make the submenu to have "2 columns"
+      &.view + .tool-menu-submenu
+      {
+        // so the view submenu can be in 2 columns
+        width: $tool-menu-submenu-button-width * 2;
+
+        background-color: unset;
+
+        & .tool-menu-submenu-button
+        {
+          display: inline-block;
+        }
+      }
+
+      // make the button for hiding arrow smaller, no need for it to be so
+      // wide (note: decreasing paddings won't help us with width in this case)
+      &.arrow-left #{$rootName}
+      {
+        width: 4rem;
+      }
+    }
+
+    &-caption
+    {
+      display: none;
+    }
+  }
+
+  @include forLargeScreens($smallScreenWidthBreakpoint)
+  {
+    &-wrapper
+    {
+      // better to kill paddings on large screen, it doesn't look good when
+      // the arrow button has same size as normal buttons
+      &.arrow-left
+      {
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+    }
+  }
+}
+
+//-------------------------------------------------
+// MAIN MENU
+//-------------------------------------------------
+
+$main-menu-button-font: "Open Sans", Verdana, sans-serif;
+$main-menu-button-font-size: 2.0rem;
+$main-menu-button-font-color: white;
+
+$main-menu-button-width: 24rem;
+
+.main-menu-button
+{
+  $rootName: &;
+
+  $buttonsMap: (
+          "main-menu-header": getImageUrlFromSpec("brand/", "", "logo", "svg"),
+          "measurements": getImageUrlFromSpec("tool-menu/", "icon-", "measurements", "svg"),
+          "annotations": getImageUrlFromSpec("main-menu/", "icon-", "annotations", "svg"),
+          "coloring": getImageUrlFromSpec("main-menu/", "icon-", "coloring", "svg"),
+          "settings": getImageUrlFromSpec("main-menu/", "icon-", "settings", "svg"),
+          "help": getImageUrlFromSpec("main-menu/", "icon-", "help", "svg")
+  );
+
+  /////////////////////////////////////
+  // BUTTON SPECIALIZATION
+  /////////////////////////////////////
+
+  @include menu-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $buttonIconHeight: 100%
+  );
+
+  $menu-button-height: 3rem;
+
+  width: $main-menu-button-width;
+  height: $menu-button-height;
+
+  // must be block, otherwise it fucks up our layout
+  // (empty spaces where they shouldn't be)
+  display: block;
+
+  &-wrapper
+  {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+
+    // we want the hide arrow for a submenu to point down when the submenu
+    // is opened
+    &.sub-menu-opened #{$rootName}-submenu-indicator::after
+    {
+      @include down-arrow-by-rotating-left-arrow;
+    }
+  }
+
+  &-caption
+  {
+    display: inline-block;
+
+    font-family: $main-menu-button-font;
+    font-size: $main-menu-button-font-size;
+
+    padding-bottom: 0;
+
+    @include center-vertically-translate;
+
+    &#{$rootName}-submenu-indicator::after
+    {
+      display: inline-block;
+
+      content: "";
+      // we want arrows to be as big as the text is
+      width: $main-menu-button-font-size;
+      height: $main-menu-button-font-size;
+
+      background-image: $leftArrowIconUrl;
+      background-repeat: no-repeat;
+      background-position: center;
+      // make the size depend on height
+      background-size: auto 100%;
+
+      padding-left: 0.2rem;
+
+      @include down-arrow-by-rotating-left-arrow;
+
+      // It would be nicer to use 'right' for positioning
+      // the indicator at the right menu edge, but we cannot do that, since
+      // menu buttons' 'right' depend on their caption text width, which is
+      // obviously different for each button. So we take an opposite side and
+      // actually place the indicators from left, which is same for each
+      // caption.
+      // Note: This approach has a downside though - when we increase the
+      // width of menu, we have to modify this value as well so it's close to
+      // the right edge.
+      left: 16rem;
+      position: absolute;
+    }
+  }
+
+  $main-menu-button-image-width: 5rem;
+
+  &__image
+  {
+    display: inline-block;
+
+    width: $main-menu-button-image-width;
+  }
+
+  //////////////////////////////////
+  // MAIN MENU HEADER WITH LOGO
+  //////////////////////////////////
+
+  // main menu header looks better with decreased paddings and border below it
+  // that separates header from actual content
+  &-wrapper.main-menu-header
+  {
+    border-bottom: 1px solid lighten($menu-base-background-color, 16%);
+
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  // we want the whole header button to be higher than usual so the logo can be
+  // bigger than usual button icons
+  .main-menu-header &
+  {
+    height: $menu-button-height * 1.16;
+  }
+
+  $mainMenuHeaderImageZ: 1;
+
+  &__image.main-menu-header
+  {
+    z-index: $mainMenuHeaderImageZ;
+
+    // we want the logo image to be wider as well
+    width: $main-menu-button-image-width * 1.4;
+
+    // otherwise, a tiny little space like 1px on the left of the icon isn't
+    // "owned" by the image, but by the whole button instead, which is misleading
+    margin-left: -0.1rem;
+
+    @include make-app-logo-grayscale;
+
+    // because of the hover background color of a menu button, the normal
+    // logo image doesn't look so well when we hover over it, so we increase
+    // its brightness to fix that
+    &:hover
+    {
+      filter: brightness(200%);
+    }
+  }
+
+  // Because we have made the logo (which is actually a button icon) bigger,
+  // submenu indicator won't line up with indicators of normal menu buttons,
+  // since 'left' is different; so we use different approach for positioning
+  // the indicator to the right menu edge.
+  .main-menu-header + #{&}-caption#{&}-submenu-indicator
+  {
+    // it's important that caption has z-index smaller than button icon image,
+    // otherwise it would steal events from the icon image
+    z-index: $mainMenuHeaderImageZ - 1;
+
+    // By making width 100%, we can easily center caption horizontally
+    // using left and translateX; we have to apply translateY though so the
+    // caption remains centered vertically as well.
+    // Moreover, positioning indicator to the right edge will be a breeze.
+    // (We don't do this in case of normal buttons because... I don't know,
+    // probaly because I did this after I did normal buttons)
+    width: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%);
+
+    text-align: center;
+
+    &::after
+    {
+      // clear normal positioning of main-menu sub-bmenu indicator
+      left: unset;
+
+      // position it at the right edge
+      right: 1rem;
+
+      // the submenu indicator is down arrow, but we want the default,
+      // left arrow, so we unset the transformation
+      @include unset-arrow-transformation-to-obtain-default-left-arrow;
+    }
+  }
+}
+
+//-------------------------------------------------
+// ONSCREEN MENU
+//-------------------------------------------------
+
+.onscreen-menu-button
+{
+  /////////////////////////////////////
+  // BUTTONS IMAGES
+  /////////////////////////////////////
+
+  $buttonsMap: (
+          "menu": getImageUrlFromSpec("onscreen-menu/", "icon-", "menu", "svg"),
+          "tools": getImageUrlFromSpec("onscreen-menu/", "icon-", "tools", "svg")
+  );
+
+  /////////////////////////////////////
+  // SPECIALIZATION
+  /////////////////////////////////////
+
+  @include menu-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $buttonIconHeight: 100%
+  );
+  @include make-menu-button-circular;
+
+  // make them quite small
+  width: 3rem;
+  height: 3rem;
+
+  // Normally, menu buttons are "spaced apart" using paddings since we want
+  // no "land of nobody" regions between the buttons, but since we made the
+  // button a circular one, the paddings have been changed. So to put buttons
+  // apart, we need to use margin.
+  &-all-wrapper
+  {
+    background-color: transparent;
+
+    margin-bottom: 0.5rem;
+  }
+
+  &-wrapper
+  {
+    $background-color-base: $menu-base-background-color;
+
+    // we want the button to be a little transparent
+    background-color: rgba($background-color-base,0.7);
+
+    // we don't need that left border here, quite the contrary: it will even
+    // distort a button's width a little bit!
+    border-left: none;
+
+    // we need to increase CSS specificity by adding div to the rule so the rule
+    // won't be overriden by the > * rule from .ui class that sets z-index
+    div &
+    {
+      z-index: 9;
+    }
+
+    &:hover
+    {
+      background-color: lighten($background-color-base, 5%);
+    }
+
+    // make transitions between normal and hover button style gradual
+    transition: background-color 200ms cubic-bezier(0.4, 0.0, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+  }
+
+  &__image
+  {
+    @include center-vertically-translate--relative;
+
+    // we want image for menu to be a little smaller,
+    // it normally appears too big
+    &.menu
+    {
+      height: 90%;
+    }
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    &-all-wrapper
+    {
+      display: inline-block;
+      margin-right: 1.0rem;
+      margin-bottom: 0;
+    }
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// SUBMENU
+////////////////////////////////////////////////////////////////////////////////
+
+// Submenus appear after clicking on tool buttons, e.g.
+
+// .tool button  (click) .submenu
+// |Measure|      ->     |Point|      .submenu item
+//                       |Distance|   .submenu item
+//                       |Area|       .submenu item
+
+/////////////////////////////////////////////////////////////////
+// SUBMENU WRAPPER
+/////////////////////////////////////////////////////////////////
+
+@mixin menu-submenu
+{
+  margin-bottom: 1.0rem;
+}
+
+/**
+ * Implements slide in (from "top to bottom", aka show) and slide out
+ * (from "bottom to top", aka hide) effect.
+ *
+ * IMPORTANT:
+ * The element which uses this MUST have got set its max-height property to
+ * a fixed value (like 160px or whatever). When using React, this can be
+ * achieved by reading element's .scrollHeight (e.g. through ref) and assigning
+ * inline style where max-height is set to .scrollheight. It's important to do
+ * this in .render() so the element has up-to-date max-height at all
+ * times (because its .scrollHeight may change during the lifetime of the app,
+ * e.g. because of window resizing, media queries and such). Maybe there's
+ * a better solution, but who knows...
+ *
+ * @param {number} [slideDuration]    how fast will be the submenu shown/hidden
+ */
+@mixin menu-submenu-show-hide-vertical-sliding ($slideDuration: 250ms)
+{
+  $transitionProperties: max-height, border-top-width, border-bottom-width, margin-bottom;
+
+  &--show
+  {
+    overflow: hidden;
+    // max-height: must be set dynamically by JS to the actual height of an element
+
+    transition: $slideDuration ease-out;
+    transition-property: $transitionProperties;
+  }
+
+  &--hide
+  {
+    max-height: 0 !important;
+
+    transition: $slideDuration ease-in;
+    transition-property: $transitionProperties;
+
+    // not specific to the technique, rather to our submenu styles - if we don't
+    // do this, borders and margins are still shown even when submenu is hidden
+    // and it looks weird
+    margin-bottom: 0;
+    border-top: 0;
+    border-bottom: 0;
+
+    // important, otherwise submenu could be still visible if it's long enouch
+    // so that rest of menu buttons don't cover them
+    overflow: hidden;
+  }
+}
+
+//-------------------------------------------------
+// ONSCREEN MENU
+//-------------------------------------------------
+
+// Onscreen menu doesn't have submenus.
+
+//-------------------------------------------------
+// TOOL MENU
+//-------------------------------------------------
+
+.tool-menu-submenu
+{
+  @include menu-submenu;
+
+  /////////////////////////////////////
+  // SPECIALIZATION
+  /////////////////////////////////////
+
+  background-color: $menu-base-background-color-lighter;
+
+  // tool submenu opens at the right of the tool menu
+  position: absolute;
+  left: 106%;
+  top: 0;
+
+  // important to hide using CSS so main menu sliding works without touching JS
+  &--hide
+  {
+    display: none;
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    left: 0;
+    top: 106%;
+
+    background-color: unset;
+  }
+}
+
+//-------------------------------------------------
+// MAIN MENU
+//-------------------------------------------------
+
+.main-menu-submenu
+{
+  @include menu-submenu;
+  @include menu-submenu-show-hide-vertical-sliding;
+
+  /////////////////////////////////////
+  // SPECIALIZATION
+  /////////////////////////////////////
+
+  // we want main menu submenu to have same color as the whole menu, so
+  // just to be sure, we unset the background color
+  background-color: unset;
+}
+
+/////////////////////////////////////////////////////////////////
+// SUBMENU BUTTON
+/////////////////////////////////////////////////////////////////
+
+@mixin menu-submenu-button(
+  $buttonsNameImageMap,
+  $iconSize,
+  $spaceBetweenIconAndText,
+  $captionFontSize
+)
+{
+  cursor: pointer;
+
+  padding-bottom: 0.55rem;
+  padding-top: 0.55rem;
+  padding-left: 0.50rem;
+  padding-right: 0.75rem;
+
+  &:hover
+  {
+    background-color: $menu-base-background-color-lighter;
+  }
+
+  ////////////////////////////////////
+  // HIGHLIGHTING ACTIVE STUFF
+  ////////////////////////////////////
+
+  // (used by ToolMenu submenus, highlights that
+  // e.g. Perspective Camera is active)
+  &.highlight-as-active
+  {
+    background: #4a7846;
+  }
+
+  // "on" text at the right edge of the caption
+  &.highlight-as-active #{&}-caption::after
+  {
+    content: "on";
+
+    color: white;
+    font-size: $captionFontSize * 0.68;
+    font-variant: all-petite-caps;
+
+    // at the right edge, vertically centered
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  ////////////////////////////////////
+  // CAPTION AND ICONS
+  ////////////////////////////////////
+
+  &-caption
+  {
+    &::first-letter
+    {
+      text-transform: capitalize;
+    }
+
+    color: white;
+
+    font-size: $captionFontSize;
+    font-family: $main-menu-button-font;
+
+    letter-spacing: 0.05rem;
+
+    // (the CSS 'filter' does produce artifacts, so we rather color the font)
+    // we want icon for deleting measurements to be red
+    //&.measurements-delete::before
+    //{
+    //  @include make-white-image-red;
+    //}
+
+    // we want caption for deleting measurements to be red
+    &.measurements-delete
+    {
+      color: #ffa3a3;
+    }
+  }
+
+  // note: For some reason, I don't know why, I have decided that icons in
+  // submenu buttons will be displayed using pseudo element, not an actual
+  // div element (like it's done with menu button).
+  @each $subMenuButtonId, $subMenuButtonImageUrl in $buttonsNameImageMap
+  {
+    &-caption.#{$subMenuButtonId}
+    {
+      @include prependIcon ($subMenuButtonImageUrl, $iconSize, $spaceBetweenIconAndText);
+    }
+  }
+
+}
+
+//-------------------------------------------------
+// TOOL MENU
+//-------------------------------------------------
+
+.tool-menu-submenu-button
+{
+  $buttonsMap: (
+          "limitbox-activate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-activate", "svg"),
+          "limitbox-deactivate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-deactivate", "svg"),
+          "limitbox-reset": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-reset", "svg"),
+          "limitbox-show": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-show", "svg"),
+          "limitbox-hide": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-hide", "svg"),
+
+          "measurements-point": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-point", "svg"),
+          "measurements-distance": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-distance", "svg"),
+          "measurements-angle": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-angle", "svg"),
+          "measurements-area": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-area", "svg"),
+          "measurements-volume": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-volume", "svg"),
+          "measurements-delete": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-delete", "svg"),
+
+          "view-fit": getImageUrlFromSpec("tool-menu/", "icon-", "view-fit", "svg"),
+          "view-reset": getImageUrlFromSpec("tool-menu/", "icon-", "view-reset", "svg"),
+          "view-left": getImageUrlFromSpec("tool-menu/", "icon-", "view-left", "svg"),
+          "view-right": getImageUrlFromSpec("tool-menu/", "icon-", "view-right", "svg"),
+          "view-top": getImageUrlFromSpec("tool-menu/", "icon-", "view-top", "svg"),
+          "view-bottom": getImageUrlFromSpec("tool-menu/", "icon-", "view-bottom", "svg"),
+          "view-front": getImageUrlFromSpec("tool-menu/", "icon-", "view-front", "svg"),
+          "view-back": getImageUrlFromSpec("tool-menu/", "icon-", "view-back", "svg"),
+
+          "camera-perspective": getImageUrlFromSpec("tool-menu/", "icon-", "camera-perspective", "svg"),
+          "camera-ortho": getImageUrlFromSpec("tool-menu/", "icon-", "camera-ortho", "svg"),
+
+          "navigation-orbit": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-orbit", "svg"),
+          "navigation-fly": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-fly", "svg"),
+          "navigation-drag": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-drag", "svg"),
+
+          "other-screenshot": getImageUrlFromSpec("tool-menu/", "icon-", "other-screenshot", "svg"),
+          "other-point-info": getImageUrlFromSpec("tool-menu/", "icon-", "other-point-info", "svg")
+  );
+
+  @include menu-submenu-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $iconSize: $main-menu-button-font-size * 0.95, // 1.9rem
+          $spaceBetweenIconAndText: 0.5rem,
+          $captionFontSize: $main-menu-button-font-size * 0.95 // 1.9rem
+  );
+
+  /////////////////////////////////////
+  // SPECIALIZATION
+  /////////////////////////////////////
+
+  // Since I don't know how to make the submenu's width to be equal to its
+  // largest sub button width (of course I tried...), we'll make it fixed.
+  // ! Ensure that this width is enough for each tool submenu button.
+  width: $tool-menu-submenu-button-width;
+
+  background-color: lighten($menu-base-background-color,9%);
+}
+
+//-------------------------------------------------
+// ONSCREEN MENU
+//-------------------------------------------------
+
+// Onscreen menu doesn't have submenus, so no submenu buttons as well.
+
+//-------------------------------------------------
+// MAIN MENU
+//-------------------------------------------------
+
+.main-menu-submenu-button
+{
+  // we reuse some images from tool menu
+  $buttonsMap: (
+          "measurements-all": getImageUrlFromSpec("main-menu/", "icon-", "measurements-all", "svg"),
+          "measurements-point": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-point", "svg"),
+          "measurements-distance": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-distance", "svg"),
+          "measurements-angle": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-angle", "svg"),
+          "measurements-area": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-area", "svg"),
+          "measurements-volume": getImageUrlFromSpec("tool-menu/", "icon-", "measurements-volume", "svg"),
+
+          "coloring-attributes": getImageUrlFromSpec("main-menu/", "icon-", "coloring-attributes", "svg"),
+          "coloring-filtering": getImageUrlFromSpec("main-menu/", "icon-", "coloring-filtering", "svg"),
+
+          "settings-other": getImageUrlFromSpec("main-menu/", "icon-", "settings-other", "svg"),
+          "settings-display": getImageUrlFromSpec("main-menu/", "icon-", "settings-display", "svg"),
+          //"settings-limitbox": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox", "svg"),
+          "settings-camera": getImageUrlFromSpec("tool-menu/", "icon-", "camera", "svg"),
+          //"settings-measurements": getImageUrlFromSpec("tool-menu/", "icon-", "measurements", "svg"),
+          "settings-navigation": getImageUrlFromSpec("tool-menu/", "icon-", "navigation", "svg"),
+  );
+
+  @include menu-submenu-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $iconSize: $main-menu-button-font-size * 1.45, // 2.9rem
+          $spaceBetweenIconAndText: 1.0rem,
+          $captionFontSize: $main-menu-button-font-size // 2rem
+  );
+
+  /////////////////////////////////////
+  // SPECIALIZATION
+  /////////////////////////////////////
+
+  // we want the submenu to take full available width; not necessary to write
+  // this rule, but we want to be explicit...
+  width: 100%;
+
+  &-caption
+  {
+    padding-left: 2rem;
+
+    // (we font family and size to be same as for the
+
+    &::before
+    {
+      // text-bottom is good when font size is just a little bit smaller than
+      // image in ::before, which is this case
+      vertical-align: text-bottom;
+    }
+  }
+}

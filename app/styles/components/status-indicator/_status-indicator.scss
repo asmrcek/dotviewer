@@ -1,0 +1,171 @@
+
+.status-indicator
+{
+  position: absolute;
+  top: 0.3rem;
+  right: 0.0rem;
+
+  &__group
+  {
+    display: inline-block;
+
+    &.navigation
+    {
+      //background: blue;
+    }
+
+    &.limitbox
+    {
+      //background: red;
+    }
+
+  }
+
+  //&-navigation-button
+  //{
+  //  &-orbit
+  //  {
+  //    background: red;
+  //  }
+  //
+  //  &-fly
+  //  {
+  //    background: yellow;
+  //  }
+  //
+  //  &-drag
+  //  {
+  //    background: lime;
+  //  }
+  //}
+}
+
+
+/**
+ * Sets up base styles for a menu button, and generates classes with images of
+ * supplied buttons.
+ *
+ * Please note that due to the fact that I suck at CSS, the menu-button isn't
+ * actually the root element, the actual markup of a menu button is like this:
+ *
+ * menu-button-all-wrapper
+ *   menu-button-wrapper
+ *     menu-button
+ *       ...
+ *
+ * @param {ButtonNameImageMap}  $buttonsNameImageMap
+ * @param {number}              $buttonIconHeight
+ */
+@mixin status-indicator-button ($buttonsNameImageMap, $buttonIconHeight: 100%)
+{
+  $rootName: &;
+
+  display: inline-block;
+
+  /////////////////////
+  // WRAPPERS
+  /////////////////////
+
+  // this is actually the root element that encompasses all others!
+  &-all-wrapper
+  {
+    background-color: $menu-base-background-color;
+  }
+
+  // the wrapper is necessary so we can add space between adjacent buttons
+  // note: the element with this class will receive css class that describes
+  // the button, e.g. the element will have classes
+  // like "tool-menu-button limitbox"
+  &-wrapper
+  {
+    cursor: pointer;
+
+    // normally, we would use margin, but we want buttons to take up the entire
+    // space, so we use padding
+    //padding-top: 1rem;
+    //padding-bottom: 1rem;
+
+    // necessary to have border-left defined in normal definition, otherwise it
+    // would jerk when we set the border when sub menu is opened
+    //border-left: 1px solid transparent;
+
+    //&.sub-menu-opened
+    //{
+    //  border-left: 1px solid white;
+    //}
+
+    &:hover//, &.sub-menu-opened
+    {
+      background-color: $menu-base-background-color-lighter;
+    }
+  }
+
+  /////////////////////
+  // ICON
+  /////////////////////
+
+  // note: like wrapper, element with this class will also receive css class
+  // that describes the button, e.g. the element will have classes
+  // like "tool-menu-button__image limitbox"
+  &__image
+  {
+    @each $buttonId, $buttonImageUrl in $buttonsNameImageMap
+    {
+      &.#{$buttonId}
+      {
+        @include button-image ($buttonImageUrl, $buttonIconHeight);
+      }
+    }
+  }
+
+  /////////////////////
+  // CAPTION
+  /////////////////////
+
+  //&-caption
+  //{
+  //  color: white;
+  //
+  //  // the symbol right of the button caption, usually some right pointing
+  //  // triangle or arrow
+  //  &#{$rootName}-submenu-indicator::after
+  //  {
+  //    content: "";
+  //    display: inline-block;
+  //  }
+  //}
+}
+
+.status-indicator-button
+{
+  $rootName: &;
+
+  $buttonsMap: (
+          "navigation-orbit": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-orbit", "svg"),
+          "navigation-fly": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-fly", "svg"),
+          "navigation-drag": getImageUrlFromSpec("tool-menu/", "icon-", "navigation-drag", "svg"),
+
+          "limitbox-activate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-activate", "svg"),
+          "limitbox-deactivate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-deactivate", "svg"),
+          "limitbox-hide": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-hide", "svg"),
+
+          "cad-rendering-style-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe", "svg"),
+          "cad-rendering-style-wireframe-hidden-lines": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe-hidden-lines", "svg"),
+          "cad-rendering-style-shaded": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-shaded", "svg"),
+          "cad-rendering-style-flat-shaded": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-flat-shaded", "svg"),
+          "cad-rendering-style-shaded-and-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-shaded-and-wireframe", "svg"),
+          "cad-rendering-style-flat-shaded-and-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-flat-shaded-and-wireframe", "svg")
+  );
+
+  /////////////////////////////////////
+  // BUTTON SPECIALIZATION
+  /////////////////////////////////////
+
+  @include status-indicator-button (
+          $buttonsNameImageMap: $buttonsMap,
+          $buttonIconHeight: 100%
+  );
+
+  width: 3.5rem;
+  height: 3rem;
+}

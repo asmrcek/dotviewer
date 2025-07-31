@@ -1,0 +1,93 @@
+// Displays status of completion (percentage) of the node data downloading
+// process, e.g. something like "Loading 58%".
+
+////////////////////////////////////////////////////////////////////////////////
+// PROGRESS LOADER FOR NODES
+////////////////////////////////////////////////////////////////////////////////
+
+/*
+--------------
+STRUCTURE
+--------------
+
+progress-loader
+  progress-loader__loading-info
+    progress-loader__loading-info-text
+    progress-loader__loading-info-completion
+  progress-loader__icon
+
+--------------
+VISUAL
+--------------
+
+Loading  /-
+   100%  -/
+*/
+
+////////////////////////////////////////////////////////////////////////////////
+
+// color of progress spinner and loading text
+$progress-loader-color: #f2c640;
+
+.progress-loader
+{
+  @extend .unselectable;
+
+  // we want loader at the right edge of the screen
+  text-align: right;
+  margin-right: 0.5rem;
+  margin-bottom: 0.2rem;
+
+  overflow: hidden;
+}
+
+/*
+ * Spinner indicating that loading is in progress.
+ */
+.progress-loader__icon
+{
+  display: inline-block;
+
+  @include spin-loader
+  (
+          $innerSize: 0.45rem,
+          $innerColor: $progress-loader-color,
+          $backgroundColor: transparent,
+          $spinDuration: 1.0s,
+          $width: 3rem,
+          $height: 3rem,
+          $doubleSpinner: true
+  );
+}
+
+.progress-loader__loading-info
+{
+  display: inline-block;
+
+  top: -50%;
+  margin-right: 0.5rem;
+
+  font-family: Verdana, sans-serif;
+  font-size: 1.3rem;
+  color: $progress-loader-color;
+
+  // add outline to the text so it's readable also when its in front
+  // of a point cloud that is very bright/has similar color as font color
+  text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.533333px 0.833333px 0px, rgb(0, 0, 0) -0.416667px 0.916667px 0px, rgb(0, 0, 0) -0.983333px 0.133333px 0px, rgb(0, 0, 0) -0.65px -0.75px 0px, rgb(0, 0, 0) 0.283333px -0.966667px 0px, rgb(0, 0, 0) 0.966667px -0.283333px 0px;
+}
+
+/**
+"Loading" text.
+ */
+.progress-loader__loading-info-text
+{
+  // empty so far
+}
+
+/**
+"100%", "65%" etc. text.
+ */
+.progress-loader__loading-info-completion
+{
+  text-align: right;
+}

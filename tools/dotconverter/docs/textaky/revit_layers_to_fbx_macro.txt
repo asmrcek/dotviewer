@@ -1,0 +1,135 @@
+/*
+ * Created by SharpDevelop.
+ * User: antonin
+ * Date: 14.12.2018
+ * Time: 13:12
+ * 
+ * To change this template use Tools | Options | Coding | Edit Standard Headers.
+ */
+using System;
+using Autodesk.Revit.UI;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI.Selection;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace cadviewer_export
+{
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    [Autodesk.Revit.DB.Macros.AddInId("ED39EBCB-D253-4954-9E6B-1A648B22954A")]
+	public partial class ThisDocument
+	{
+		private void Module_Startup(object sender, EventArgs e)
+		{
+
+		}
+
+		private void Module_Shutdown(object sender, EventArgs e)
+		{
+
+		}
+		
+		public List<Category> getLayerObjects (Document document, Document dbDocument)
+		{
+			FilteredElementCollector eCollector = new FilteredElementCollector (document);
+			eCollector.OfClass(typeof(ImportInstance));
+			
+			List<Category> layerObjects = new List<Category>();
+			
+			foreach ( ImportInstance e in eCollector)
+			{
+				foreach ( Category c in e.Category.SubCategories)
+				{
+					layerObjects.Add (c);
+					
+				}
+			}
+
+			
+			return layerObjects;
+		}
+	
+	public void exportLayerToFbxFile (string layerName, string directory, ViewSet views, Document document, Document dbDocument, FBXExportOptions fbxExportOptions)
+	{
+		// http://www.revitapidocs.com/2015/02b2efba-9d7c-88bc-b43e-a541e169d832.htm
+		
+		using (Transaction trans = new Transaction(dbDocument, "FBX Export of layer " + layerName))
+		{
+			trans.Start();
+			
+			bool exported = document.Export(directory, "layer_" + layerName, views, fbxExportOptions);
+			
+			trans.RollBack();
+		}
+		
+		//return exported;
+	}
+
+		#region Revit Macros generated code
+		private void InternalStartup()
+		{
+			this.Startup += new System.EventHandler(Module_Startup);
+			this.Shutdown += new System.EventHandler(Module_Shutdown);
+		}
+		#endregion
+		public void export_fbx_by_layers()
+		{
+			// May be useful:
+			// http://www.revitapidocs.com/2015/05c3dbe2-fe7e-c293-761d-b11f356a011b.htm
+			// http://www.revitapidocs.com/2015/593779f4-d044-ba36-1888-969743ce782a.htm
+			// base import opts:
+			// http://www.revitapidocs.com/2015/8daca846-130b-325e-3b1b-69655d42cd59.htm
+			
+			// https://thebuildingcoder.typepad.com/blog/2018/05/retrieve-visible-dwg-geometry-and-foreground-image-import.html
+			
+			// https://forums.autodesk.com/t5/revit-api-forum/delete-dwg-layer/td-p/8016815
+			
+			///////////////////////////////////////////
+			// INIT 
+			///////////////////////////////////////////
+			
+			UIDocument CurDocument = this.Application.ActiveUIDocument;
+			Document dbDocument = this.Application.ActiveUIDocument.Document;
+			
+			ViewSet views = new ViewSet();
+			views.Insert(CurDocument.ActiveView);
+
+			Document MyDoc = CurDocument.Document;
+
+			FBXExportOptions optionsFbx = new FBXExportOptions();
+			
+			///////////////////////////////////////////
+			// EXPORT 
+			///////////////////////////////////////////
+			
+			List<Category> layerObjects = getLayerObjects (MyDoc, dbDocument);
+			
+			foreach (Category layer in layerObjects)
+			{
+				using (Transaction trans = new Transaction(dbDocument,"hiding"))
+				{
+					trans.Start();
+					
+					// hide all layers
+					foreach (Category otherLayer in layerObjects)
+					{
+						CurDocument.ActiveView.SetVisibility (otherLayer, false);
+					}
+					
+					// make the current layer visible
+					CurDocument.ActiveView.SetVisibility (layer, true);
+					
+					trans.Commit();
+				}
+				
+				// export currently visible layer to its own FBX file
+				exportLayerToFbxFile (layer.Name, @"C:\curak", views, MyDoc, dbDocument, optionsFbx);
+			}
+			
+			var result = String.Join(", ", layerNames.ToArray());
+			TaskDialog.Show("My First Macro", result);
+			
+			TaskDialog.Show("My First Macro", "hey");
+		}
+	}
+}

@@ -1,0 +1,91 @@
+// Various definition of spinners.
+
+////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * Creates a circular spinner.
+ *
+ * Note: due to the way how the spinner is achieved via CSS (through borders),
+ * the length of the spinning part can be either 0%, 25%, 50%, 75% or 100%;
+ * e.g. if left border is on and others are hidden, it will be 25% long, if
+ * left and top are on and others hidden, it will be 50% long etc.
+ *
+ * @param {number}  $innerSize        how much of the circular spinner will actually be visible
+ * @param {number}  $innerColor       color of the spinning part of the spinner
+ * @param {number}  $backgroundColor  color of the non-spinning part
+ * @param {number}  $spinDuration     how fast the spinner will spin
+ * @param {number}  $width            width of the spinner
+ * @param {number}  $height           height of the spinner
+ * @param {boolean} $doubleSpinner    type of the spinner; false yields classic spinner, true yields spinner with two spinning parts facing each other
+ */
+@mixin spin-loader ($innerSize: 1.6rem, $innerColor: blue, $backgroundColor: white,
+                    $spinDuration: 1.5s, $width: 3rem, $height: 3rem, $doubleSpinner: false)
+{
+  width: $width;
+  height: $height;
+
+  border: $innerSize solid $backgroundColor;
+  border-radius: 50%;
+
+  border-top: $innerSize solid $innerColor;
+  @if ($doubleSpinner == true)
+  {
+    border-bottom: $innerSize solid $innerColor;
+  }
+
+  animation: spin-full-circle $spinDuration linear infinite;
+
+  // so it can be inside the parent container also with another stuff, on top of it
+  //position: inherit;
+  //left: 0;
+  //top: 0;
+  z-index: 50;
+}
+
+//.loader {
+//  // important when it's near screen border - otherwise the rotation animation
+//  // would case at some point that the element is actually off the screen (not
+//  // the visible part of it, its bounding box), and scrollbars would appear
+//  overflow: hidden;
+//
+//  //font-size: 10px;
+//  font-size: 1rem;
+//  //margin: 50px auto;
+//  //margin: 5rem auto;
+//  //text-indent: -9999rem;
+//  width: 3rem;
+//  height: 3rem;
+//  border-radius: 50%;
+//  background: #f2c640;
+//  background: linear-gradient(to right, #f2c640 10%, rgba(242,198,64, 0) 42%);
+//  //position: relative;
+//  position: relative;
+//  animation: spin 1.4s infinite linear;
+//  transform: translateZ(0);
+//}
+//.loader:before {
+//  width: 50%;
+//  height: 50%;
+//  background: #f2c640;
+//  border-radius: 100% 0 0 0;
+//  position: absolute;
+//  top: 0;
+//  left: 0;
+//  content: '';
+//}
+//.loader:after {
+//  // TODO the problem: background color masks part of the spinner, transparent fucks this up which is bad for us
+//  // TODO maybe try to combine ideas from this spinner to the old spinner? probably something with linear-gradient could make our old spinner better (equivalent)
+//  background: #000000;
+//  //background: ;
+//  width: 75%;
+//  height: 75%;
+//  border-radius: 50%;
+//  content: '';
+//  margin: auto;
+//  position: absolute;
+//  top: 0;
+//  left: 0;
+//  bottom: 0;
+//  right: 0;
+//}

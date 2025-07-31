@@ -1,0 +1,7 @@
+@import "./mixins";
+
+.errorMessage
+{
+  @include errorMessage;
+}
+

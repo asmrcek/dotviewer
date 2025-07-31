@@ -1,0 +1,10 @@
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Release\DotviewerCadExporter.dll
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Release\DotviewerCadExporter.pdb
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.csprojResolveAssemblyReference.cache
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.dll
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.pdb
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Release\ICSharpCode.SharpZipLib.dll
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Release\ICSharpCode.SharpZipLib.xml
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.src.CadExport.ui.HelpForm.resources
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.csproj.GenerateResource.Cache
+C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Release\DotviewerCadExporter.src.CadExport.ui.ExportForm.resources

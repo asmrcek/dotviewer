@@ -1,0 +1,18 @@
+
+.annotation
+{
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  background-color: blue;
+
+  // see https://developers.google.com/web/fundamentals/performance/rendering/stick-to-compositor-only-properties-and-manage-layer-count
+  will-change: transform;
+
+  // temporary
+  pointer-events: none;
+
+  // must be smaller than UI z-index so it won't be over the UI stuff
+  z-index: $ui-base-z-index - 1;
+}

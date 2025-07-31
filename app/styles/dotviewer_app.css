@@ -1,0 +1,1433 @@
+@charset "UTF-8";
+/**
+ * Prepends an image before the element. Used for icons before links.
+ *
+ * @param {string}  $imageFilename  image filename (without full path, e.g. only "image.png")
+ * @param {number}  $imageWidth     image width in pixels
+ */
+/**
+ * TODO
+ *
+ * @param {string}  [$backgroundImage]  url of the placeholder image
+ * @param {string}  [$backgroundColor]  background color
+ * @param {string}  [$border]           border around the placeholder image
+ */
+.unselectable, .tool-menu, .main-menu, .onscreen-menu, .onscreen-menu-button, .progress-loader {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none; }
+
+/* CLASSIC CSS RESET */
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video, textarea, input {
+  margin: 0;
+  padding: 0;
+  font-size: 100%;
+  border: 0;
+  font: inherit;
+  vertical-align: baseline;
+  -mox-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box; }
+
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+  display: block; }
+
+body {
+  line-height: 1; }
+
+ol, ul {
+  list-style: none; }
+
+blockquote, q {
+  quotes: none; }
+
+blockquote:before, blockquote:after,
+q:before, q:after {
+  content: '';
+  content: none; }
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0; }
+
+/*** float-wrapper ***/
+.float-wrapper:before, .float-wrapper:after {
+  content: "";
+  display: table;
+  clear: both; }
+
+/* CONTENT */
+#root {
+  width: inherit;
+  height: inherit; }
+
+html {
+  font-size: 10px; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  font-size: 1.6rem;
+  background-color: black;
+  background-position-y: top;
+  color: #808080;
+  /* otherwise elements with too much text will fuck up page's width (they will overflow) */
+  word-wrap: break-word; }
+
+html, body {
+  width: 100%;
+  height: 100%; }
+
+* {
+  position: relative; }
+
+img {
+  display: block; }
+
+h1 {
+  font-size: 3.4rem;
+  font-weight: normal;
+  line-height: 1.2;
+  color: #000000;
+  padding: 5rem 0 2rem 0;
+  max-width: 77rem; }
+
+h2 {
+  font-size: 2.4rem;
+  font-weight: normal;
+  line-height: 1.2;
+  color: #000000;
+  padding: 2.4rem 0 1.8rem 0;
+  max-width: 77rem; }
+
+h3 {
+  font-size: 2.0rem;
+  font-weight: normal;
+  line-height: 1.2;
+  color: #000000;
+  padding: 2.4rem 0 1.8rem 0;
+  max-width: 77rem; }
+
+strong {
+  font-weight: bold;
+  color: #000000; }
+
+em {
+  font-style: italic; }
+
+a {
+  color: #808080;
+  text-decoration: underline; }
+  a:hover {
+    text-decoration: none; }
+
+.blue-link {
+  color: #003966;
+  text-decoration: underline;
+  font-weight: bold; }
+  .blue-link:hover {
+    text-decoration: none; }
+
+ul, ol {
+  padding-bottom: 1.8rem;
+  padding-left: 2.4rem;
+  max-width: 77rem; }
+
+ul > li {
+  padding-bottom: 1.0rem;
+  padding-left: 2.4rem;
+  background-image: url("../_graphics/odrazka.png");
+  background-repeat: no-repeat;
+  background-size: 0.8rem;
+  background-position: 0 0.8rem; }
+
+p {
+  width: 100%;
+  padding-bottom: 1.8rem;
+  max-width: 77rem; }
+
+.text-center {
+  text-align: center; }
+
+.clr {
+  clear: both; }
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; }
+
+.center-wrapper {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  height: 100%; }
+
+.center {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center; }
+
+.force-animation-duration-minimal {
+  animation-duration: 0.01s !important; }
+
+@keyframes slide-in-from-left {
+  0% {
+    transform: translateX(-100%); }
+  100% {
+    transform: translateX(0%); } }
+@keyframes slide-out-from-left {
+  0% {
+    transform: translateX(0%); }
+  100% {
+    transform: translateX(-100%); } }
+@keyframes slide-out-from-top-to-bottom {
+  0% {
+    transform: translateY(0%); }
+  99% {
+    transform: translateY(100%); }
+  100% {
+    position: absolute;
+    bottom: -100%;
+    transform: translateY(100%); } }
+@keyframes submenu-slide-out-from-bottom-to-top {
+  0% {
+    height: auto; }
+  100% {
+    height: 0; } }
+@keyframes submenu-slide-in-from-top-to-bottom {
+  0% {
+    height: 0; }
+  100% {
+    height: auto; } }
+@keyframes spin-full-circle {
+  0% {
+    transform: rotate(0deg); }
+  100% {
+    transform: rotate(360deg); } }
+@keyframes fade-out {
+  0% {
+    opacity: 1; }
+  100% {
+    opacity: 0; } }
+/**
+ * Creates a circular spinner.
+ *
+ * Note: due to the way how the spinner is achieved via CSS (through borders),
+ * the length of the spinning part can be either 0%, 25%, 50%, 75% or 100%;
+ * e.g. if left border is on and others are hidden, it will be 25% long, if
+ * left and top are on and others hidden, it will be 50% long etc.
+ *
+ * @param {number}  $innerSize        how much of the circular spinner will actually be visible
+ * @param {number}  $innerColor       color of the spinning part of the spinner
+ * @param {number}  $backgroundColor  color of the non-spinning part
+ * @param {number}  $spinDuration     how fast the spinner will spin
+ * @param {number}  $width            width of the spinner
+ * @param {number}  $height           height of the spinner
+ * @param {boolean} $doubleSpinner    type of the spinner; false yields classic spinner, true yields spinner with two spinning parts facing each other
+ */
+.ui {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: inherit;
+  height: inherit; }
+  .ui > * {
+    z-index: 10; }
+
+.cursor-default {
+  cursor: default; }
+
+.cursor-handle-hover {
+  cursor: grab;
+  cursor: -webkit-grab; }
+
+.cursor-handle-drag-resize {
+  cursor: grabbing;
+  cursor: -webkit-grabbing; }
+
+.cursor-handle-drag-move {
+  cursor: move !important; }
+
+/*
+TODO filter for coloring white arrows:
+
+red:
+filter: brightness(50%) sepia(100%) hue-rotate(300deg) saturate(176%);
+
+ */
+.tool-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background-color: #232323; }
+  .tool-menu--slide-in-from-left {
+    animation: slide-in-from-left 0.5s forwards; }
+  .tool-menu--slide-out-from-left {
+    animation: slide-out-from-left 0.5s forwards; }
+
+.main-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background-color: #232323; }
+  .main-menu--slide-in-from-left {
+    animation: slide-in-from-left 0.5s forwards; }
+  .main-menu--slide-out-from-left {
+    animation: slide-out-from-left 0.5s forwards; }
+
+.onscreen-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background-color: #232323;
+  z-index: 9;
+  position: absolute;
+  left: 0.3rem;
+  top: 0.3rem;
+  background-color: transparent; }
+  .onscreen-menu--slide-in-from-left {
+    animation: slide-in-from-left 0.5s forwards; }
+  .onscreen-menu--slide-out-from-left {
+    animation: slide-out-from-left 0.5s forwards; }
+
+.tool-menu-button {
+  display: inline-block;
+  width: 9rem;
+  height: 4rem; }
+  .tool-menu-button-wrapper {
+    cursor: pointer;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    background-color: #232323;
+    border-left: 1px solid transparent; }
+    .tool-menu-button-wrapper.sub-menu-opened {
+      border-left: 1px solid white; }
+    .tool-menu-button-wrapper:hover, .tool-menu-button-wrapper.sub-menu-opened {
+      background-color: #323232; }
+  .tool-menu-button__image.arrow-left {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/other/icon-arrow-left.svg '); }
+  .tool-menu-button__image.limitbox {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-limitbox.svg '); }
+  .tool-menu-button__image.measurements {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-measurements.svg '); }
+  .tool-menu-button__image.navigation {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-navigation.svg '); }
+  .tool-menu-button__image.view {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-view.svg '); }
+  .tool-menu-button__image.camera {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-camera.svg '); }
+  .tool-menu-button__image.target {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-target.svg '); }
+  .tool-menu-button__image.screenshot {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-screenshot.svg '); }
+  .tool-menu-button__image.arrow-left {
+    background-size: auto 50%; }
+  .tool-menu-button-caption {
+    color: white;
+    background-color: inherit;
+    font-size: 1.3rem;
+    font-variant: all-petite-caps;
+    font-family: Verdana, sans-serif;
+    text-align: center;
+    padding-bottom: 0.3rem; }
+  .tool-menu-button-submenu-indicator::after {
+    content: "ÔľŞ";
+    display: inline-block;
+    padding-left: 0.2rem;
+    vertical-align: middle; }
+  .tool-menu-button-wrapper.arrow-left {
+    padding-top: 0;
+    padding-bottom: 0; }
+  .tool-menu-button-wrapper.arrow-left .tool-menu-button-caption {
+    display: none; }
+
+.main-menu-button {
+  display: inline-block;
+  width: 9rem;
+  height: 4rem;
+  width: 20rem; }
+  .main-menu-button-wrapper {
+    cursor: pointer;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    background-color: #232323;
+    border-left: 1px solid transparent; }
+    .main-menu-button-wrapper.sub-menu-opened {
+      border-left: 1px solid white; }
+    .main-menu-button-wrapper:hover, .main-menu-button-wrapper.sub-menu-opened {
+      background-color: #323232; }
+  .main-menu-button__image.measurements {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/tool-menu/icon-measurements.svg '); }
+  .main-menu-button__image.annotations {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/main-menu/icon-annotations.svg '); }
+  .main-menu-button__image.settings {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/main-menu/icon-settings.svg '); }
+  .main-menu-button__image.help {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/main-menu/icon-help.svg '); }
+  .main-menu-button__image.arrow-left {
+    background-size: auto 50%; }
+  .main-menu-button-caption {
+    color: white;
+    background-color: inherit;
+    font-size: 1.3rem;
+    font-variant: all-petite-caps;
+    font-family: Verdana, sans-serif;
+    text-align: center;
+    padding-bottom: 0.3rem; }
+  .main-menu-button-submenu-indicator::after {
+    content: "ÔľŞ";
+    display: inline-block;
+    padding-left: 0.2rem;
+    vertical-align: middle; }
+  .main-menu-button-wrapper.arrow-left {
+    padding-top: 0;
+    padding-bottom: 0; }
+  .main-menu-button-wrapper.arrow-left .main-menu-button-caption {
+    display: none; }
+  .main-menu-button__image {
+    display: inline-block;
+    width: 5rem; }
+  .main-menu-button-caption {
+    display: inline-block;
+    font-size: 2rem;
+    font-family: "Open Sans", sans-serif;
+    font-variant: unset;
+    transform: translateY(-50%);
+    top: 50%;
+    position: absolute;
+    padding-bottom: 0; }
+  .main-menu-button-submenu-indicator::after {
+    content: "";
+    padding-left: 0.2rem;
+    vertical-align: middle;
+    background: url("../assets/ui/tool-menu/icon-arrow-left.svg");
+    width: 2rem;
+    height: 2rem;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    transform: rotate(-90deg);
+    left: 11rem;
+    position: absolute; }
+
+.onscreen-menu-button {
+  display: inline-block;
+  width: 9rem;
+  height: 4rem;
+  width: 4rem;
+  height: 4rem; }
+  .onscreen-menu-button-wrapper {
+    cursor: pointer;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    background-color: #232323;
+    border-left: 1px solid transparent; }
+    .onscreen-menu-button-wrapper.sub-menu-opened {
+      border-left: 1px solid white; }
+    .onscreen-menu-button-wrapper:hover, .onscreen-menu-button-wrapper.sub-menu-opened {
+      background-color: #323232; }
+  .onscreen-menu-button__image.menu {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/onscreen-menu/icon-menu.svg '); }
+  .onscreen-menu-button__image.tools {
+    height: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto 100%;
+    background-image: url('../assets/ui/onscreen-menu/icon-tools.svg '); }
+  .onscreen-menu-button__image.arrow-left {
+    background-size: auto 50%; }
+  .onscreen-menu-button-caption {
+    color: white;
+    background-color: inherit;
+    font-size: 1.3rem;
+    font-variant: all-petite-caps;
+    font-family: Verdana, sans-serif;
+    text-align: center;
+    padding-bottom: 0.3rem; }
+  .onscreen-menu-button-submenu-indicator::after {
+    content: "ÔľŞ";
+    display: inline-block;
+    padding-left: 0.2rem;
+    vertical-align: middle; }
+  .onscreen-menu-button-wrapper {
+    padding: 0.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+    div .onscreen-menu-button-wrapper {
+      z-index: 9; }
+    .onscreen-menu-button-wrapper:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0px 1px 2px 0px #6e6e6e; }
+  .onscreen-menu-button-all-wrapper {
+    margin-bottom: 0.5rem; }
+
+/**
+ * Implements slide in (from "top to bottom", aka show) and slide out
+ * (from "bottom to top", aka hide) effect.
+ *
+ * IMPORTANT:
+ * The element which uses this MUST have got set its max-height property to
+ * a fixed value (like 160px or whatever). When using React, this can be
+ * achieved by reading element's .scrollHeight (e.g. through ref) and assigning
+ * inline style where max-height is set to .scrollheight. It's important to do
+ * this in .render() so the element has up-to-date max-height at all
+ * times (because its .scrollHeight may change during the lifetime of the app,
+ * e.g. because of window resizing, media queries and such). Maybe there's
+ * a better solution, but who knows...
+ *
+ * @param {number} [slideDuration]    how fast will be the submenu shown/hidden
+ */
+.tool-menu-submenu {
+  background-color: #323232;
+  position: absolute;
+  left: 106%;
+  top: 0;
+  margin-bottom: 1.0rem;
+  border: 1px solid #484848; }
+  .tool-menu-submenu--hide {
+    display: none; }
+
+.main-menu-submenu {
+  background-color: #323232;
+  position: absolute;
+  left: 106%;
+  top: 0;
+  margin-bottom: 1.0rem;
+  border: 1px solid #484848;
+  position: initial;
+  left: 0; }
+  .main-menu-submenu--show {
+    overflow: hidden;
+    transition: 250ms ease-out;
+    transition-property: max-height, border-top-width, border-bottom-width, margin-bottom; }
+  .main-menu-submenu--hide {
+    max-height: 0 !important;
+    transition: 250ms ease-in;
+    transition-property: max-height, border-top-width, border-bottom-width, margin-bottom;
+    margin-bottom: 0;
+    border-top: 0;
+    border-bottom: 0;
+    overflow: hidden; }
+
+.tool-menu-submenu-button {
+  background-color: #3b3b3b;
+  cursor: pointer;
+  padding-bottom: 0.55rem;
+  padding-top: 0.55rem;
+  padding-left: 0.5rem;
+  padding-right: 0.75rem;
+  width: 19rem; }
+  .tool-menu-submenu-button:hover {
+    background-color: #323232; }
+  .tool-menu-submenu-button.highlight-as-active {
+    background: #4a7846; }
+  .tool-menu-submenu-button.highlight-as-active .tool-menu-submenu-button-caption::after {
+    content: "on";
+    font-size: 1.3rem;
+    color: white;
+    font-variant: all-petite-caps;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%); }
+  .tool-menu-submenu-button-caption.limitbox-activate {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.limitbox-activate::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-limitbox-activate.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.limitbox-activate::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.limitbox-deactivate {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.limitbox-deactivate::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-limitbox-deactivate.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.limitbox-deactivate::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.limitbox-reset {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.limitbox-reset::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-limitbox-reset.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.limitbox-reset::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.limitbox-show {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.limitbox-show::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-limitbox-show.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.limitbox-show::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.limitbox-hide {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.limitbox-hide::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-limitbox-hide.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.limitbox-hide::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.measurements-point {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.measurements-point::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-measurements-point.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.measurements-point::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.measurements-distance {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.measurements-distance::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-measurements-distance.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.measurements-distance::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.measurements-angle {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.measurements-angle::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-measurements-angle.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.measurements-angle::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.measurements-area {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.measurements-area::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-measurements-area.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.measurements-area::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.measurements-volume {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.measurements-volume::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-measurements-volume.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.measurements-volume::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-fit {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-fit::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-fit.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-fit::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-reset {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-reset::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-reset.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-reset::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-left {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-left::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-left.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-left::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-right {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-right::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-right.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-right::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-top {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-top::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-top.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-top::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-bottom {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-bottom::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-bottom.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-bottom::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-front {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-front::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-front.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-front::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.view-back {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.view-back::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-view-back.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.view-back::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.camera-perspective {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.camera-perspective::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-camera-perspective.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.camera-perspective::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.camera-ortho {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.camera-ortho::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-camera-ortho.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.camera-ortho::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.navigation-orbit {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.navigation-orbit::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-navigation-orbit.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.navigation-orbit::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.navigation-fly {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.navigation-fly::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-navigation-fly.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.navigation-fly::first-letter {
+      text-transform: capitalize; }
+  .tool-menu-submenu-button-caption.navigation-drag {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .tool-menu-submenu-button-caption.navigation-drag::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: url('../assets/ui/tool-menu/icon-navigation-drag.svg ');
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .tool-menu-submenu-button-caption.navigation-drag::first-letter {
+      text-transform: capitalize; }
+
+.main-menu-submenu-button {
+  background-color: #3b3b3b;
+  cursor: pointer;
+  padding-bottom: 0.55rem;
+  padding-top: 0.55rem;
+  padding-left: 0.5rem;
+  padding-right: 0.75rem;
+  width: 19rem; }
+  .main-menu-submenu-button:hover {
+    background-color: #323232; }
+  .main-menu-submenu-button.highlight-as-active {
+    background: #4a7846; }
+  .main-menu-submenu-button.highlight-as-active .main-menu-submenu-button-caption::after {
+    content: "on";
+    font-size: 1.3rem;
+    color: white;
+    font-variant: all-petite-caps;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%); }
+  .main-menu-submenu-button-caption.measurements-all {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-all::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-all", "main-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-all::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.measurements-point {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-point::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-point", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-point::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.measurements-distance {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-distance::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-distance", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-distance::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.measurements-angle {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-angle::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-angle", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-angle::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.measurements-area {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-area::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-area", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-area::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.measurements-volume {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.measurements-volume::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements-volume", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.measurements-volume::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.coloring-attributes {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.coloring-attributes::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "coloring-attributes", "main-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.coloring-attributes::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.coloring-filtering {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.coloring-filtering::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "coloring-filtering", "main-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.coloring-filtering::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-general {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-general::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "settings-general", "main-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-general::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-display {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-display::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "settings-display", "main-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-display::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-limitbox {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-limitbox::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "limitbox", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-limitbox::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-camera {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-camera::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "camera", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-camera::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-measurements {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-measurements::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "measurements", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-measurements::first-letter {
+      text-transform: capitalize; }
+  .main-menu-submenu-button-caption.settings-navigation {
+    color: white;
+    font-size: 1.9rem;
+    font-family: "Open Sans", Verdana, sans-serif;
+    letter-spacing: 0.05rem; }
+    .main-menu-submenu-button-caption.settings-navigation::before {
+      display: inline-block;
+      height: 1.9rem;
+      content: "";
+      background-image: getImageUrlFromSpec "navigation", "tool-menu/", "icon-", "svg";
+      background-repeat: no-repeat;
+      background-position-y: center;
+      background-size: 1.9rem auto;
+      padding-left: 1.9rem;
+      margin-right: 0.5rem; }
+    .main-menu-submenu-button-caption.settings-navigation::first-letter {
+      text-transform: capitalize; }
+
+.help-control-glyph-mouse {
+  cursor: help;
+  font-size: 1.4rem;
+  color: #00daff; }
+  .help-control-glyph-mouse::after {
+    content: "";
+    padding-left: 2.8rem;
+    font-size: 1.75rem; }
+  .help-control-glyph-mouse[data-mouse-button="lmb"]::after {
+    color: red;
+    font-size: 20rem;
+    background: lime;
+    width: 10rem;
+    height: 10rem; }
+  .help-control-glyph-mouse[data-mouse-button="rmb"]::after {
+    color: red;
+    font-size: 20rem;
+    background: lime;
+    width: 10rem;
+    height: 10rem; }
+  .help-control-glyph-mouse[data-mouse-button="mmb"]::after {
+    color: red;
+    font-size: 20rem;
+    background: lime;
+    width: 10rem;
+    height: 10rem; }
+
+.help-control-glyph-key {
+  border: 1px solid #575757;
+  border-radius: 0.6rem;
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+  background-color: #2d2d2d; }
+
+.help-bar {
+  width: 100%;
+  height: 3rem;
+  font-family: "Open Sans", sans-serif;
+  font-size: 1.7rem;
+  background-color: #141414;
+  overflow: hidden;
+  white-space: nowrap; }
+  .help-bar--slide-out-from-top-to-bottom {
+    animation: slide-out-from-top-to-bottom 0.5s forwards; }
+  .help-bar * img {
+    height: 100%;
+    display: inline-block; }
+  .help-bar__arrow {
+    display: inline-block;
+    cursor: pointer;
+    width: 2.5rem;
+    height: 100%;
+    overflow: hidden; }
+    .help-bar__arrow:hover {
+      background-color: #303030; }
+    .help-bar__arrow-image {
+      height: 100%;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: auto 100%;
+      background-image: url('../assets/ui/tool-menu/icon-arrow-left.svg');
+      background-size: auto 50%;
+      transform: rotate(-90deg); }
+  .help-bar__content {
+    display: inline-block;
+    color: white;
+    width: calc(100% - 10rem);
+    height: 100%;
+    padding-top: 0.6rem;
+    padding-left: 0.5rem;
+    text-overflow: ellipsis;
+    overflow: hidden; }
+  .help-bar__more {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    padding-left: 0.6rem;
+    overflow: hidden; }
+    .help-bar__more a, .help-bar__more a:visited, .help-bar__more a:active {
+      transform: translateY(-50%);
+      position: absolute;
+      top: 50%;
+      color: #83ff80; }
+      .help-bar__more a::after, .help-bar__more a:visited::after, .help-bar__more a:active::after {
+        content: " ÔŁÉ"; }
+
+/*
+--------------
+STRUCTURE
+--------------
+
+progress-loader
+  progress-loader__loading-info
+    progress-loader__loading-info-text
+    progress-loader__loading-info-completion
+  progress-loader__icon
+
+--------------
+VISUAL
+--------------
+
+Loading  /-
+   100%  -/
+*/
+.progress-loader-and-help-bar-container {
+  position: absolute;
+  bottom: 0;
+  width: inherit; }
+
+.progress-loader {
+  text-align: right;
+  margin-right: 0.5rem;
+  margin-bottom: 0.2rem;
+  overflow: hidden; }
+
+/*
+Spinner indicating that loading is in progress.
+ */
+.progress-loader__icon {
+  display: inline-block;
+  width: 3rem;
+  height: 3rem;
+  border: 0.45rem solid rgba(0, 0, 0, 0);
+  border-radius: 50%;
+  border-top: 0.45rem solid #f2c640;
+  border-bottom: 0.45rem solid #f2c640;
+  animation: spin-full-circle 1s linear infinite;
+  z-index: 50; }
+
+.progress-loader__loading-info {
+  display: inline-block;
+  top: -50%;
+  margin-right: 0.5rem;
+  font-family: Verdana, sans-serif;
+  color: #f2c640;
+  text-shadow: black 1px 0px 0px, black 0.533333px 0.833333px 0px, black -0.416667px 0.916667px 0px, black -0.983333px 0.133333px 0px, black -0.65px -0.75px 0px, black 0.283333px -0.966667px 0px, black 0.966667px -0.283333px 0px;
+  font-variant: all-petite-caps; }
+
+/**
+"Loading" text.
+ */
+/**
+"100%", "65%" etc. text.
+ */
+.progress-loader__loading-info-completion {
+  font-size-adjust: 0.4;
+  text-align: right; }
+
+.notification {
+  position: absolute;
+  display: inline-block;
+  width: 100%;
+  left: 0;
+  bottom: 10%; }
+  .notification__content {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 1;
+    width: 30%;
+    border-radius: 0.5rem;
+    background: #2d2d2d;
+    color: white;
+    font-family: "Open Sans", sans-serif;
+    line-height: 120%;
+    display: flex;
+    align-items: flex-start; }
+    .notification__content-text {
+      padding: 0.6rem;
+      flex-grow: 1; }
+    .notification__content-control {
+      cursor: pointer;
+      font-size: 2rem;
+      color: #f38f8f;
+      padding: 0.6rem; }
+      .notification__content-control:hover {
+        color: #f33830; }
+
+/*# sourceMappingURL=dotviewer_app.css.map */

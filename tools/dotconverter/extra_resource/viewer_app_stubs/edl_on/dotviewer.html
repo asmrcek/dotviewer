@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-type" content="text/html; charset=utf-8">
+<title>Dotviewer</title>
+<link rel="shortcut icon" href="favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+.splash-screen {
+  overflow: hidden;
+  background: black;
+  line-height: 1; }
+
+.splash-screen {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  animation: splash-screen-fade-out 0.5s linear paused forwards; }
+
+@keyframes splash-screen-fade-out {
+  0% {
+    opacity: 1; }
+  100% {
+    opacity: 0; } }
+
+/**
+Loader displayed in the splash screen. Be aware that due to the how the loader
+is implemented, the inner part of circle cannot be transparent; it must have
+a background set.
+ */
+.splash-screen__loader {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 48vmin;
+  padding-top: 48vmin;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(to right, #f2c640 10%, rgba(242, 198, 64, 0) 42%);
+  animation: splash-loader-spin 1.4s linear infinite; }
+
+@keyframes splash-loader-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg); }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg); } }
+  .splash-screen__loader::before {
+    width: 50%;
+    height: 50%;
+    background: #f2c640;
+    border-radius: 100% 0 0 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    content: ""; }
+  .splash-screen__loader::after {
+    width: 88%;
+    height: 88%;
+    background: #000000;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    margin: auto;
+    content: ""; }
+
+.splash-screen__text {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: 100vw;
+  font-family: Verdana, sans-serif;
+  color: #f2c640;
+  font-size: 6vmin;
+  font-variant: all-petite-caps;
+  text-align: center;
+  text-shadow: black 1px 0px 0px, black 0.53333px 0.83333px 0px, black -0.41667px 0.91667px 0px, black -0.98333px 0.13333px 0px, black -0.65px -0.75px 0px, black 0.28333px -0.96667px 0px, black 0.96667px -0.28333px 0px; }
+  .splash-screen__text-dot1, .splash-screen__text-dot2, .splash-screen__text-dot3 {
+    display: inline-block; }
+  .splash-screen__text-dot1::before, .splash-screen__text-dot2::before, .splash-screen__text-dot3::before {
+    content: ".";
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-duration: 1.3s; }
+
+@keyframes splash-loader-dot1 {
+  0% {
+    opacity: 0; }
+  24.99% {
+    opacity: 0; }
+  25% {
+    opacity: 1; }
+  50% {
+    opacity: 1; }
+  75% {
+    opacity: 1; }
+  100% {
+    opacity: 1; } }
+  .splash-screen__text-dot1::before {
+    animation-name: splash-loader-dot1; }
+
+@keyframes splash-loader-dot2 {
+  0% {
+    opacity: 0; }
+  25% {
+    opacity: 0; }
+  49.99% {
+    opacity: 0; }
+  50% {
+    opacity: 1; }
+  75% {
+    opacity: 1; }
+  100% {
+    opacity: 1; } }
+  .splash-screen__text-dot2::before {
+    animation-name: splash-loader-dot2; }
+
+@keyframes splash-loader-dot3 {
+  0% {
+    opacity: 0; }
+  25% {
+    opacity: 0; }
+  50% {
+    opacity: 0; }
+  74.99% {
+    opacity: 0; }
+  75% {
+    opacity: 1; }
+  100% {
+    opacity: 1; } }
+  .splash-screen__text-dot3::before {
+    animation-name: splash-loader-dot3; }
+
+.splash-screen__info {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  margin-bottom: 5px;
+  font-family: "Verdana", sans-serif;
+  color: white;
+  font-size: 22px;
+  text-align: center; }
+  .splash-screen__info-logo {
+    background: url(../assets/ui/images/brand/logo.svg);
+    display: inline-block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    margin-left: 1.5vmin;
+    width: 130px;
+    height: 74px;
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% auto;
+    max-width: 20%; }
+  .splash-screen__info-product-name {
+    font-size: 7vmin; }
+  .splash-screen__info-product-web-link {
+    font-size: 4vmin; }
+</style>
+<link href="styles/app.ec8fe1685ca408ede7f2.css" rel="stylesheet">
+</head>
+<body>
+<div id="splash-screen" class="splash-screen">
+<div class="splash-screen__loader"></div>
+<div class="splash-screen__text">
+loading<div class="splash-screen__text-dot1"></div><div class="splash-screen__text-dot2"></div><div class="splash-screen__text-dot3"></div>
+</div>
+<div class="splash-screen__info">
+<div class="splash-screen__info-logo"></div>
+<div>
+<div class="splash-screen__info-product-name">Dotviewer</div>
+<div class="splash-screen__info-product-web-link">www.dotviewer.com</div>
+</div>
+</div>
+</div>
+<script type="text/javascript" src="js/vendor.8402996b0130eccd9d56.bundle.js"></script>
+<script type="text/javascript" src="js/app.21fb2d31ad2e337ccefd.bundle.js"></script>
+</body>
+</html>

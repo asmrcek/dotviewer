@@ -1,0 +1,44 @@
+import React, {Component} from "react";
+
+import "./Section.module.scss";
+
+////////////////////////////////////////////////////////////////////////////////
+
+type SectionProps =
+  {
+    sectionTitle: string,
+  };
+
+////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * Used for visual grouping. We may have a section for "CAC conversion",
+ * a section for "Point cloud conversion", a section for general "Model information"
+ * and so on.
+ */
+export class Section extends Component<SectionProps, {}>
+{
+
+////////////////////////////////////////////////////////////////////////////////
+// --- CONSTRUCTOR ---
+////////////////////////////////////////////////////////////////////////////////
+
+  constructor (props)
+  {
+    super (props);
+  }
+
+////////////////////////////////////////////////////////////////////////////////
+// --- MEMBER METHODS ---
+////////////////////////////////////////////////////////////////////////////////
+
+  render()
+  {
+    return (
+      <div styleName="Section">
+        <div styleName="title">{this.props.sectionTitle}</div>
+        <div styleName="content">{this.props.children}</div>
+      </div>
+    );
+  }
+}

@@ -1,0 +1,117 @@
+// Contains full styles for react-confirm-alert component (https://www.npmjs.com/package/react-confirm-alert)
+// We have copied the styles from component's github source code, and edited
+// so it matches our app UI style.
+
+////////////////////////////////////////////////////////////////////////////////
+
+$main-menu-button-font: "Open Sans", Verdana, sans-serif;
+$main-menu-button-font-color: white;
+$main-menu-button-font-size: 2.0rem;
+
+// Base colors of our menus.
+$menu-base-background-color: rgb(35, 35, 35);
+$menu-base-background-color-lighter: lighten($menu-base-background-color,6%);
+
+body.react-confirm-alert-body-element
+{
+  overflow: hidden;
+}
+
+.react-confirm-alert
+{
+  h1
+  {
+    font-size: 3rem;
+
+    margin-bottom: 2rem;
+  }
+
+  *
+  {
+    font-family: $main-menu-button-font;
+
+    color: $main-menu-button-font-color;
+  }
+
+  &-overlay
+  {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
+
+    background: rgba(0, 0, 0, 0.9);
+
+    @keyframes react-confirm-alert-fadeIn
+    {
+      from
+      {
+        opacity: 0;
+      }
+
+      to
+      {
+        opacity: 1;
+      }
+    }
+
+    animation: react-confirm-alert-fadeIn 0.2s forwards;
+  }
+
+  &-body
+  {
+    width: 52rem;
+    padding: 3rem;
+
+    font-size: 2rem;
+
+    text-align: left;
+    background: $menu-base-background-color;
+  }
+
+  &-svg
+  {
+    // we don't want the library's fucked up svg filter, so hide it
+    display: none;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  &-button-group
+  {
+    display: flex;
+    justify-content: center;
+
+    margin-top: 2rem;
+
+    & > button
+    {
+      display: inline-block;
+
+      outline: none;
+      border: none;
+
+      font-size: 2rem;
+      cursor: pointer;
+
+      background-color: $menu-base-background-color-lighter;
+
+      padding: 1rem 6rem;
+      margin-right: 1rem;
+
+      &:hover
+      {
+        background-color: lighten($menu-base-background-color-lighter,10%);
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+//.slider-input
+.rc-slider
+{
+  // vertically centered
+  //transform: translateY(50%);
+
+  &-rail
+  {
+    border-radius: 0 !important;
+    background-color: $content-window-form-inputs-background-color !important;
+  }
+
+  &-track
+  {
+    border-radius: 0 !important;
+    background-color: lighten($content-window-section-header-background-color,30%) !important;
+  }
+
+  &-handle
+  {
+    border-color: $main-menu-button-font-color !important;
+
+    &:hover
+    {
+      border-color: #57c5f7 !important;
+    }
+  }
+
+  // marks below slider - we assume only 2 marks!
+  &-mark
+  {
+    // we want it to be closer to the slider
+    top: 12px !important;
+
+    $mark-color: darken($main-menu-button-font-color, 30%);
+
+    .rc-slider-mark-text
+    {
+      width: unset !important;
+      margin-left: unset !important;
+
+      color: $mark-color !important;
+
+      &.rc-slider-mark-text-active
+      {
+        // [active mark bug]
+        // we assign the same normal color for "active" mark because it seems
+        // that the first mark is always active even when the slider is
+        // elsewhere (a bug probably)
+        color: $mark-color !important;
+      }
+    }
+
+    // left mark ("low" mark)
+    .rc-slider-mark-text:nth-child(1)
+    {
+      left: 0 !important;
+      right: auto !important;
+    }
+
+    // right mark ("high" mark)
+    .rc-slider-mark-text:nth-child(2)
+    {
+      left: auto !important;
+      right: 0 !important;
+    }
+  }
+
+  &-dot-active
+  {
+    // we display no border for active dot mark,
+    // see [active mark bug] above
+    border-color: transparent !important;
+  }
+
+  &-tooltip
+  {
+    // since tooltip is rendered totally outside our containers, we have to
+    // make sure the tooltip is actually visible and not occluded by UI which
+    // have high z-index set
+    z-index: $ui-base-z-index !important;
+
+    &-inner
+    {
+      background-color: lighten($content-window-form-inputs-background-color,20%) !important;
+      border-radius: 0 !important;
+      box-shadow: 0px 0px 1px lighten($content-window-form-inputs-background-color,60%) !important;
+
+      border: 1px solid lighten($content-window-form-inputs-background-color,32%) !important;
+
+      // tune size
+      padding: 0.4rem 0.4rem !important;
+      min-width: 2.8rem !important;
+      height: 2.4rem !important;
+      font-size: 1.4rem !important;
+
+      font-family: $main-menu-button-font !important;
+      color: $main-menu-button-font-color !important;
+    }
+  }
+
+  @include forSmallScreens ($smallScreenWidthBreakpoint)
+  {
+    // otherwise, the slider handle dot is a little bit off the screen since
+    // it's so near the screen left edge
+    margin-left: 0.5rem;
+  }
+}

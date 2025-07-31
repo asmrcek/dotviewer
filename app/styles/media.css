@@ -1,0 +1,15 @@
+/* MEDIA QUERIES */
+@media only screen and (min-width: 1921px) {
+  html {
+    font-size: 13.3333px; }
+
+  #header {
+    background-size: 2560px; } }
+@media only screen and (max-width: 1350px) {
+  html {
+    font-size: 8.3px; }
+
+  #header {
+    background-size: 1600px; } }
+
+/*# sourceMappingURL=media.css.map */

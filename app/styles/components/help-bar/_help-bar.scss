@@ -1,0 +1,251 @@
+// Styles for help bar (and its content) that displays quick help tips.
+
+////////////////////////////////////////////////////////////////////////////////
+// HELP BAR
+////////////////////////////////////////////////////////////////////////////////
+
+// we put progress loader and help bar into one container because we want to
+// have progress loader right above the help bar; and since the help bar can
+// be made hidden, we need to have both in a same container
+.progress-loader-and-help-bar-container
+{
+  position: absolute;
+  bottom: 0;
+
+  width: inherit;
+
+  // we need to set to none because otherwise the container's "invisible" part
+  // would "steal" events from a tool button if there's a some near the bottom
+  // edge of the screen
+  // We restore pointer events on the help bar, but not on other parts.
+  pointer-events: none;
+
+  & .help-bar
+  {
+    pointer-events: all;
+  }
+}
+
+.help-bar
+{
+  $rootName: &;
+
+  width: 100%;
+  height: $help-bar-height;
+
+  font-family: $main-menu-button-font;
+  font-size: 1.7rem;
+
+  background-color: darken($menu-base-background-color, 6%);
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  //// animates closing of the tool menu
+  //// (ends up in the same position as in &--no-slide-closed, and stays that way)
+  //&--slide-out-from-top-to-bottom
+  //{
+  //  @include animation--slide-out-from-top-to-bottom (0.5s);
+  //}
+
+  // so images in help bar content won't fuck up layout
+  * img
+  {
+    height: 100%;
+    display: inline-block;
+  }
+
+  $hideArrowWidth: 2.5rem;
+
+  // arrow for hiding the help bar
+  &__arrow
+  {
+    display: inline-block;
+
+    cursor: pointer;
+
+    width: 2.5rem;
+    height: 100%;
+
+    overflow: hidden;
+
+    &:hover
+    {
+      background-color: $menu-base-background-color-lighter;
+    }
+
+    &-image
+    {
+      @include button-image ($leftArrowIconUrl);
+      @include down-arrow-by-rotating-left-arrow;
+
+      // the image is normally too big, make the arrow smaller
+      background-size: auto 50%;
+    }
+  }
+
+  // we picked the 8rem arbitrarily, should be enough for More link
+  $arrowAndMoreLinkWidth: $hideArrowWidth + 8rem;
+
+  &__content
+  {
+    display: inline-block;
+
+    color: white;
+
+    // normally, when more info isn't shown, we stop a little bit before the
+    // right edge (it's necessary to have some free space for ellipsis)
+    width: calc(100% - 3rem);
+    height: 100%;
+
+    padding-top: 0.6rem;
+    padding-left: 0.5rem;
+
+    // overly long text will be cut and such cut will be signalized by '...'
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+
+  // "More" link at the right edge of the help bar; not visible if the help
+  // text doesn't have more info attached
+  &__more
+  {
+    display: none;
+  }
+
+  // active when help text has more info attached
+  &#{&}--show-more-info
+  {
+    // make the More link visible
+    #{$rootName}__more
+    {
+      display: inline-block;
+
+      width: 100%;
+      height: 100%;
+
+      padding-left: 0.6rem;
+
+      overflow: hidden;
+
+      a, a:visited, a:active
+      {
+        color: #cfe1ff;
+
+        // icon that indicates that a new window will be opened upon click
+        &::after
+        {
+          content: " ❐";
+        }
+
+        @include center-vertically-translate;
+      }
+    }
+
+    // since we know display More link, we need to adjust width of the help text
+    #{$rootName}__content
+    {
+      width: calc(100% - #{$arrowAndMoreLinkWidth});
+    }
+  }
+
+  @include forSmallScreens($smallScreenWidthBreakpoint)
+  {
+    // don't display help bar on small screens
+    display: none;
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// HELP BAR CONTENT
+////////////////////////////////////////////////////////////////////////////////
+
+// style for displaying mouse glyphs
+.help-control-glyph-mouse
+{
+  cursor: help;
+
+  font-size: 1.4rem;
+
+  color: #00daff;
+
+  //// TODO kill?
+  //&::after
+  //{
+  //  content: "";
+  //
+  //  padding-left: 2.8rem;
+  //
+  //  font-size: 1.75rem;
+  //}
+
+  &[data-mouse-button="lmb"],
+  &--lmb
+  {
+    @include prependIcon(getImageUrlFromSpec("glyphs/", "mouse-", "lmb", "svg"), 2rem, 0.1rem);
+
+    // otherwise it fucks up alignment in help bar
+    &::before
+    {
+      display: inline;
+    }
+  }
+
+  &[data-mouse-button="rmb"],
+  &--rmb
+  {
+    @include prependIcon(getImageUrlFromSpec("glyphs/", "mouse-", "rmb", "svg"), 2rem, 0.1rem);
+
+    &::before
+    {
+      display: inline;
+    }
+  }
+
+  &[data-mouse-button="lmb-and-rmb"],
+  &--lmb-and-rmb
+  {
+    @include prependIcon(getImageUrlFromSpec("glyphs/", "mouse-", "lmb-and-rmb", "svg"), 2rem, 0.1rem);
+
+    &::before
+    {
+      display: inline;
+    }
+  }
+
+  &[data-mouse-button="mmb"],
+  &--mmb
+  {
+    @include prependIcon(getImageUrlFromSpec("glyphs/", "mouse-", "mmb", "svg"), 2rem, 0.1rem);
+
+    &::before
+    {
+      display: inline;
+    }
+  }
+
+  &[data-mouse-button="wheel"],
+  &--wheel
+  {
+    @include prependIcon(getImageUrlFromSpec("glyphs/", "mouse-", "wheel", "svg"), 2rem, 0.1rem);
+
+    &::before
+    {
+      display: inline;
+    }
+  }
+}
+
+// style for displaying keyboard key glyph, it should look like a "real key"
+.help-control-glyph-key
+{
+  border: 1px solid #575757;
+
+  border-radius: 0.6rem;
+
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+
+  background-color: #2d2d2d;
+}

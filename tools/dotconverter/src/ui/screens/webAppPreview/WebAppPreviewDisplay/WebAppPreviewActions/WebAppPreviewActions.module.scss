@@ -1,0 +1,85 @@
+@import "../../../../../../styles/partials/variables";
+@import "../../../../../../styles/partials/mixins";
+
+@import "../../variables";
+
+////////////////////////////////////////////////////////////////////////////////
+
+.previewActionsWrapper
+{
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  // so it's above iframe with app preview
+  z-index: 1;
+
+  display: inline-block;
+
+  width: $previewActionsWrapperWidth;
+
+  &.expanded
+  {
+    border-right: 1px solid $previewBorderColor;
+    border-bottom: 1px solid $previewBorderColor;
+  }
+}
+
+.previewActionsHeaderWrapper
+{
+  cursor: pointer;
+
+  user-select: none;
+
+  padding-left: 0.4rem;
+}
+
+.previewActionsHeaderTitle
+{
+  display: inline-block;
+  text-align: left;
+
+  &:hover
+  {
+    text-decoration: underline;
+  }
+}
+
+.expandPreviewActionsArrow
+{
+  @include expandVerticalArrow;
+
+  padding-right: 1.0rem;
+}
+
+.actionsWrapper
+{
+  background: $previewBackgroundColor;
+}
+
+.action
+{
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  padding-left: 4.0rem;
+  padding-right: 0.75rem;
+
+  &::before
+  {
+    content: "▪";
+    padding-right: 0.5rem;
+  }
+
+  &:hover
+  {
+    background: #8c8c8c;
+
+    cursor: pointer;
+  }
+}
+
+.actionTooltip
+{
+  // we want to have tooltip at the right edge
+  float: right;
+}

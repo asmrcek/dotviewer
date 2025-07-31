@@ -1,0 +1,286 @@
+////////////////////////////////////////////////////////////////////////////////
+// MIXINS
+////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////
+// MISC
+////////////////////////////////////////
+
+@mixin clearfix
+{
+  &:after
+  {
+    content: "";
+    display: table;
+    clear: both;
+  }
+}
+
+////////////////////////////////////////
+// RESPONSIVE DESIGN
+////////////////////////////////////////
+
+//Mobile-first Media Queries Mixin
+// input in px, assumes 1rem = 10px
+@mixin forLargeScreens($width)
+{
+  // TODO not sure about this
+  //@media (min-width: ($width / 10) * 1rem)
+
+  @media (min-width: #{$width}px)
+  {
+    @content;
+  }
+}
+
+// input in px, assumes 1rem = 10px
+@mixin forSmallScreens($width)
+{
+  // TODO not sure about this
+  //@media (max-width: ($media / 10) * 1rem)
+
+  @media (max-width: #{$width}px)
+  {
+    @content;
+  }
+}
+
+////////////////////////////////////////
+//
+////////////////////////////////////////
+
+/**
+ * Prepends an image before the element. Used for icons before links.
+ *
+ * @param {string}  $imageFilename  image filename (without full path, e.g. only "image.png")
+ * @param {number}  $imageWidth     image width in pixels
+ */
+@mixin old_prependIcon ($imageFilename, $imageWidth)
+{
+  $imageWidthRem: pxToRem ($imageWidth);
+  $spaceBetweenImageAndContent: $imageWidthRem + pxToRem(6);
+
+  &::before
+  {
+    content: "";
+
+    background-image: getImageUrl($imageFilename);
+    background-repeat: no-repeat;
+
+    background-position-y: center;
+
+    background-size: $imageWidthRem auto;
+
+    // important to set correct padding, otherwise image not visible
+    // or text is over it
+    padding-left: $spaceBetweenImageAndContent;
+  }
+}
+
+@mixin prependIcon ($imageFilenameUrl, $imageWidth, $spaceBetweenImageAndContent)
+{
+  &::before
+  {
+    // otherwise, we cannot apply transformations
+    display: inline-block;
+
+    // when inline-block is applied, we have to define height... set to width
+    height: $imageWidth;
+
+    content: "";
+
+    background-image: $imageFilenameUrl;
+    background-repeat: no-repeat;
+
+    background-position-y: center;
+
+    background-size: $imageWidth auto;
+
+    // important to set correct padding, otherwise image not visible
+    // or text is over it
+    padding-left: $imageWidth;
+    margin-right: $spaceBetweenImageAndContent;
+  }
+}
+
+@mixin appendIcon ($imageFilenameUrl, $imageWidth, $spaceBetweenImageAndContent)
+{
+  &::after
+  {
+    // otherwise, we cannot apply transformations
+    display: inline-block;
+
+    // when inline-block is applied, we have to define height... set to width
+    height: $imageWidth;
+
+    content: "";
+
+    background-image: $imageFilenameUrl;
+    background-repeat: no-repeat;
+
+    background-position-y: center;
+
+    background-size: $imageWidth auto;
+
+    // important to set correct padding, otherwise image not visible
+    // or text is over it
+    padding-left: $imageWidth;
+
+    margin-left: $spaceBetweenImageAndContent;
+  }
+}
+
+////
+
+
+@mixin center-horizontally-vertically-flexbox
+{
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+}
+
+@mixin center-horizontally-translate--relative
+{
+  position: relative;
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+
+// parent should be position: relative
+@mixin center-vertically-translate
+{
+  position: absolute;
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+/**
+ * Sometimes, we don't want assign absolute position to centered element, so
+ * that's why we have a second version of this vertical centering mixin.
+ */
+@mixin center-vertically-translate--relative
+{
+  position: relative;
+
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@mixin center-vertically--flexbox
+{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@mixin center-horizontally-vertically-translate
+{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  -moz-transform: translateX(-50%) translateY(-50%);
+  -webkit-transform: translateX(-50%) translateY(-50%);
+  transform: translateX(-50%) translateY(-50%);
+}
+
+@mixin fit-to-parent-container
+{
+  // we need to stretch the element (most likely an image) to the container size
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  // now the element stretches to the container size
+  width: 100%;
+  height: 100%;
+}
+
+/**
+ * TODO
+ *
+ * @param {string}  [$backgroundImage]  url of the placeholder image
+ * @param {string}  [$backgroundColor]  background color
+ * @param {string}  [$border]           border around the placeholder image
+ */
+@mixin image-onerror-placeholder ($backgroundImage: none, $backgroundColor: #ccc, $border: none)
+{
+  background: $backgroundImage $backgroundColor no-repeat 0 0 !important;
+
+  border: $border;
+
+  background-size: 100% 100% !important;
+
+  text-indent: -9999px;
+
+  color: transparent !important;
+  -webkit-appearance: none !important;
+}
+
+@mixin make-app-logo-grayscale
+{
+  filter: saturate(0%) brightness(300%) grayscale(100%);
+}
+
+/**
+ * Makes images drawn in white to appear red.
+ *
+ * Note: It appears that in some browsers, e.g. in Chrome, SVG images with
+ * applied filters may get some kind of little "outline", so the result
+ * doesn't look very good.
+ */
+@mixin make-white-image-red
+{
+  filter: brightness(50%) sepia(100%) hue-rotate(300deg) saturate(200%);
+}
+
+@mixin unset-arrow-transformation-to-obtain-default-left-arrow
+{
+  transform: unset;
+}
+
+@mixin down-arrow-by-rotating-left-arrow
+{
+  transform: rotate(-90deg);
+}
+
+@mixin up-arrow-by-rotating-left-arrow
+{
+  transform: rotate(90deg);
+}
+
+@mixin right-arrow-by-rotating-left-arrow
+{
+  transform: rotate(180deg);
+}
+
+@mixin button-image ($backgroundImage: none, $imageHeight: 100%)
+{
+  height: $imageHeight;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  background-size: auto 100%;
+
+  background-image: $backgroundImage;
+}
+
+.unselectable
+{
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+@mixin width-height-full-extent
+{
+  width: 100%;
+  height: 100%;
+}

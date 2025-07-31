@@ -1,0 +1,98 @@
+
+body
+{
+    font-family: Verdana, sans-serif;
+}
+
+input.file-path
+{
+    width: 80%;
+}
+
+button.file-path
+{
+    cursor: pointer;
+}
+
+a, a:visited, a:active
+{
+    cursor: pointer;
+    color: green;
+    text-decoration: underline;
+}
+
+a:hover
+{
+    text-decoration: none;
+}
+
+.application-purpose
+{
+    font-size: 70%;
+}
+
+.no-points-converted
+{
+    font-size: 85%;
+}
+
+#column-format-help, #column-format-examples, #dotviewer-output-instructions, #server-upload-help, #sharelink-guide-help, #column-format-section
+{
+    /* initially hidden */
+    display: none;
+}
+
+.column-format-concrete-example
+{
+    font-family: "Courier New", monospace;
+}
+
+.column-format-concrete-example.significant
+{
+    font-weight: bold;
+}
+
+.improtant-notice
+{
+    color: red;
+}
+
+
+.convert-button-wrapper
+{
+    text-align: center;
+}
+
+.convert-button
+{
+    cursor: pointer;
+
+    width: 50%;
+    font-size: 40px;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+}
+
+.delimeter
+{
+    width: 100%;
+    height: 3px;
+
+    background-color: black;
+
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.dotviewer-output-dir--fullpath, .dotviewer-output-dir--onlydir
+{
+    font-family: "Courier New", monospace;
+    color: green;
+    font-weight: bold;
+}
+
+#conversion-status
+{
+    color: blue;
+}
