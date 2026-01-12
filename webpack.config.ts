@@ -66,6 +66,13 @@ import {
 // WEBPACK CONFIG
 ////////////////////////////////////////////////////////////////////////////////
 
+/**
+ * When set to `true`, composed GLSL shaders will be outputted to the compilation
+ * directory (when building for production, along with source maps, reserved
+ * words etc.).
+ */
+const OUTPUT_SHADER_BUILD_INFO = false;
+
 module.exports = (env: any, opts: webpack.Configuration) =>
 {
   console.log ("env:", env);
@@ -344,7 +351,7 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                             chunksPath: path.resolve ("app/src/viewer/shaders/chunks"),
                           },
 
-                        outputToFile: path.join (outputPath, "_shaders_build_info/"),
+                        outputToFile: OUTPUT_SHADER_BUILD_INFO ? path.join (outputPath, "_shaders_build_info/") : undefined,
 
                         minimize:
                           {
@@ -358,8 +365,8 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                           {
                             mangleSafely: ifProduction (true, false),
 
-                            outputSourceMaps: path.join (outputPath, "_shaders_build_info/"),
-                            outputReservedWords: path.join (outputPath, "_shaders_build_info/"),
+                            outputSourceMaps: OUTPUT_SHADER_BUILD_INFO ? path.join (outputPath, "_shaders_build_info/") : undefined,
+                            outputReservedWords: OUTPUT_SHADER_BUILD_INFO ? path.join (outputPath, "_shaders_build_info/") : undefined,
 
                             whitelist: [
                               // (it's preferred you don't use this and define rather via @extern in shader code itself)

@@ -84,8 +84,6 @@ class MainMenu extends Component
             actionCallbackIcon()
             {
               console.log("mainMenuHeader icon action!");
-
-              alert("DEV: Now a new tab with the application homepage would be opened.");
             },
 
             actionCallback()

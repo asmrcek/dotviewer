@@ -600,6 +600,8 @@ class PointInfo extends Component
     // Note that we DO NOT check definition.actuallyVisible, that would be a mistake.
     if (!this.props.allowedVisible)
     {
+      this.props.updatePointInfo (null, null, null);
+
       return false;
     }
 
@@ -707,16 +709,15 @@ class PointInfo extends Component
 
   componentDidUpdate (prevProps, prevState)
   {
-    // FIXME: For some reason, this fucks up React. So commented out.
-    // if (this.state.runElementInViewportCheck)
-    // {
-    //   // Now we check the element is inside the viewport
-    //   // (it can overflow from the screen), and potentially correct it so that
-    //   // it's inside.
-    //   this._ensureElementToBeInsideViewport();
-    // }
-    // // else: no need to do anything if the flag isn't set, element is inside
-    // // the screen and we're happy
+    if (this.state.runElementInViewportCheck)
+    {
+      // Now we check the element is inside the viewport
+      // (it can overflow from the screen), and potentially correct it so that
+      // it's inside.
+      this._ensureElementToBeInsideViewport();
+    }
+    // else: no need to do anything if the flag isn't set, element is inside
+    // the screen and we're happy
   }
 
   componentDidMount()

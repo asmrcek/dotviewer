@@ -13,6 +13,9 @@ import {__APP_INFO__} from "../globals";
 import {ModelInfo} from "./ModelInfo";
 import {Store} from "redux";
 import path from "path";
+import {
+  DisplayQualitySettingsUtils
+} from "../ui/js/other/Settings/DisplayQualitySettings";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -235,6 +238,12 @@ export function initApplication()
       //////////////////////////////////////////////////////
       // START THE APPLICATION
       //////////////////////////////////////////////////////
+
+      // for some reason, necessary so that appropriate properties corresponding
+      // to preset are initialized correctly
+      DisplayQualitySettingsUtils.setDisplayQualityFromPreset (
+        store.getState().options.displaySettings.displayQuality, store.getState());
+
 
       if (!__APP_INFO__._dev_uiOnly)
       {

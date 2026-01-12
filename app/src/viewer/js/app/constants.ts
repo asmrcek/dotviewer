@@ -5,7 +5,14 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-export const POINT_CLOUD_PATH_DEFAULT = "../../examples/piskovna/";
+import {__APP_INFO__} from "../../../globals";
+
+const POINT_CLOUD_PATH_DEFAULT_PRODUCTION = "pointcloud/";
+
+const POINT_CLOUD_PATH_DEFAULT_DEV = "../../examples/piskovna/";
+
+export const POINT_CLOUD_PATH_DEFAULT =
+  __APP_INFO__.isProductionBuild ? POINT_CLOUD_PATH_DEFAULT_PRODUCTION : POINT_CLOUD_PATH_DEFAULT_DEV;
 
 /**
  * Name of the file which holds serialized state of the model.

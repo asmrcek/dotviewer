@@ -1,0 +1,1 @@
+This folder contains BAT files executed by the converter.

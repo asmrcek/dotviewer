@@ -110,6 +110,7 @@ export const defaultAppState: AppState =
             renderWindowHeight: 768,
 
             displayQuality: DisplayQualityPresets.HIGH_QUALITY,
+
             displayResolutionCoeff: [1,1],
             displayBackgroundColor: [0.039, 0.039, 0.039, 1.0],
 
@@ -132,11 +133,8 @@ export const defaultAppState: AppState =
         // custom preset.
         materialSettings:
           {
-            //pointShape: PointShape.PARABOLOID,
-            pointShape: PointShape.SQUARE,
-
+            pointShape: PointShape.PARABOLOID,
             pointSizeType: PointSizeType.ADAPTIVE,
-            //pointSizeType: PointSizeType.FIXED,
 
             useLogarithmicDepthBuffer: false,
 
@@ -155,7 +153,7 @@ export const defaultAppState: AppState =
             // TODO move to limitbox?
             clipMode: ClipMode.OUTSIDE,
 
-            useEDL: !true,
+            useEDL: false,
 
             // 0.01-0.2 is reasonable, 0.1 looks nice
             edlStrength: 0.05,

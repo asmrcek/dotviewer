@@ -1,1 +1,0 @@
-You should copy the JS file to the stubs directories (if it's not already there), and include it in the index HTML file (dotviewer.html).

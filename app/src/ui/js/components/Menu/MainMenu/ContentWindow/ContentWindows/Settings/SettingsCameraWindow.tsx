@@ -188,7 +188,7 @@ class SettingsCameraWindow extends Component
   {
     //this._cameraSettings.cameraFovPerspective = value;
 
-    reduxActionsUiOld.changeCameraFovPerspective (value);
+    reduxActionsUiOld.changeCurrentCameraNavigationCameraFovPerspective (value);
   };
 
   /**
@@ -198,7 +198,7 @@ class SettingsCameraWindow extends Component
   {
     //this._cameraSettings.cameraNear = valueAsNumber;
 
-    reduxActionsUiOld.changeCameraNear (valueAsNumber);
+    reduxActionsUiOld.changeCurrentCameraNavigationCameraNearPerspective(valueAsNumber);
   };
 
   /**
@@ -208,7 +208,7 @@ class SettingsCameraWindow extends Component
   {
     //this._cameraSettings.cameraFar = valueAsNumber;
 
-    reduxActionsUiOld.changeCameraFar (valueAsNumber);
+    reduxActionsUiOld.changeCurrentCameraNavigationCameraFarPerspective(valueAsNumber);
   };
 
   /**
@@ -220,7 +220,7 @@ class SettingsCameraWindow extends Component
   {
     //this._cameraSettings.cameraZoomOrtho = value
 
-    reduxActionsUiOld.changeCameraZoomOrtho(value);
+    reduxActionsUiOld.changeCurrentCameraNavigationCameraZoomOrtho(value);
   };
 
   /**
@@ -232,7 +232,7 @@ class SettingsCameraWindow extends Component
 
     //this._cameraSettings.cameraWarnAboutTargetNear = value;
 
-    reduxActionsUiOld.changeCameraWarnAboutTargetNear (value);
+    reduxActionsUiOld.changeCameraWarnAboutTargetNear(value);
   };
 
   //////////////////////////////////////////////////////////////////////////////

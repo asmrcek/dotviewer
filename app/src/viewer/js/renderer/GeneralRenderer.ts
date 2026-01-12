@@ -156,9 +156,7 @@ abstract class GeneralRenderer
     // to use this method as well, otherwise picking would be fucked up
     this._renderer.setRenderTarget (renderTarget);
 
-    // FIXME as of three r97, call .clear() instead, see https://github.com/mrdoob/three.js/pull/14842
-    this._renderer.clearTarget (
-      renderTarget,
+    this._renderer.clear (
       // IMPORTANT: The three.js implementation of .clearTarget is such that
       // when undefined is passed, it considers it as true. It's a little
       // surprising to me, but that's how things are, so beware! That's
@@ -171,7 +169,7 @@ abstract class GeneralRenderer
       clearColorAndDepthAndStencil,
     );
 
-    this._renderer.render (scene, this._masterCamera.getCameraThree(), renderTarget);
+    this._renderer.render (scene, this._masterCamera.getCameraThree());
 
     if (useDebugRenderTarget)
     {
@@ -186,7 +184,9 @@ abstract class GeneralRenderer
 
       const _debugRenderTarget = new WebGLRenderTarget (renderTarget.width, renderTarget.height);
 
-      this._renderer.render (scene, this._masterCamera.getCameraThree(), _debugRenderTarget);
+      this._renderer.setRenderTarget (_debugRenderTarget);
+
+      this._renderer.render (scene, this._masterCamera.getCameraThree());
 
       return viewRenderTarget (_debugRenderTarget);
     }

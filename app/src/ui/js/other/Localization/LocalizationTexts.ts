@@ -413,7 +413,7 @@ const LocalizationTexts =
 
     mainMenu__applicationLogo:
       {
-        mouseDevice: "Open the homepage.",
+        mouseDevice: "",
       },
 
     mainMenu__hideMainMenu:

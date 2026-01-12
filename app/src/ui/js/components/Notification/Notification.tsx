@@ -380,7 +380,7 @@ class Notification extends Component
     ///////////////////////////////////
 
     const notification = <Notification {...notificationProps}
-                              notificationText={notificationText()} />;
+                              notificationText={notificationText} />;
 
     Notification._notifications.push (notification);
 

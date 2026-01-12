@@ -226,6 +226,7 @@ class MeasurementGraph extends GlyphManagerMixin(EventfulMixin()) implements Eve
             appControl: appControl,
             scene: scene,
             uiInterfaceForViewer: uiInterfaceForViewer,
+            applicationWindow: applicationWindow,
             store: store,
           }
         ),
@@ -1212,6 +1213,7 @@ class MeasurementNode extends GlyphManagerMixin(EventfulMixin()) implements Even
             placement: this,
             masterCamera: masterCamera,
             appControl: appControl,
+            applicationWindow: applicationWindow,
             store: store,
             uiInterfaceForViewer: uiInterfaceForViewer,
             options: material,
@@ -2743,7 +2745,7 @@ class MeasurementEdge extends GlyphManagerMixin(EventfulMixin())
         sceneNodeForGlyphs: this.startNode.parentGraph.getGraphScene(),
 
         // TODO _hasStaticCaption was deprecated, kill it
-        caption: this._hasStaticCaption ? staticCaption : "|edge " + this.id + "|",
+        caption: this._hasStaticCaption ? staticCaption : "",
 
         // don't display caption for edges of angle graphs, we don't want
         // distances visible in that case

@@ -282,7 +282,7 @@ class ToolMenu extends Component
                       // same value!
                       //limitboxSettings.limitboxActionReset = !limitboxSettings.limitboxActionReset;
 
-                      _this._viewer.limitbox.resetLimitbox();
+                      window.limitbox.resetLimitbox();
                     },
                   },
 
