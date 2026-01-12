@@ -146,7 +146,7 @@ class Notification extends Component
       {
         this._clearTimer (true);
       }
-      // otherwise just update the time in the definition (will trigger render which
+      // otherwise just update the time in the state (will trigger render which
       // will take care of correctly displaying things)
       else
       {

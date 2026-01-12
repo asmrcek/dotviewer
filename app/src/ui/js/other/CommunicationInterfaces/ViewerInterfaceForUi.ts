@@ -1,24 +1,8 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-import {
-  makeScreenshot,
-  RenderingUtils
-} from "../../../../viewer/js/utils/RenderingUtils";
-import {
-  CLASSIFICATION,
-  EDGE_OF_FLIGHT_LINE,
-  INTENSITY,
-  NUMBER_OF_RETURNS,
-  POINT_SOURCE_ID,
-  POSITION_CARTESIAN,
-  RETURN_NUMBER,
-  SCAN_ANGLE_RANK,
-  SCAN_DIRECTION_FLAG,
-  USER_DATA,
-  POSITION_CARTESIAN_LASZ,
-} from "../../../../viewer/js/point/PointAttributesDefinitions";
-import {StoreWatcher} from "../../../../store/StoreWatcher";
+import {RenderingUtils} from "../../../../viewer/js/utils/RenderingUtils";
+import {PointAttributesDefinitions} from "../../../../viewer/js/point/PointAttributesDefinitions";
 
 /**
  * Interface for accessing 3D viewer instance. Used by the user interface.
@@ -27,11 +11,11 @@ class ViewerInterfaceForUi
 {
   /**
    *
-   * @param {Store}   store
-   * @param {PointCloudInfo}  [pointCloudInfo]
+   * @param {SettingsStore}   settingsStore
+   * @param {PointCloudInfo}  pointCloudInfo
    * @param {boolean}         isProduction      TRUE if the app runs in production mode
    */
-  constructor ({store, pointCloudInfo, isProduction})
+  constructor ({settingsStore, pointCloudInfo, isProduction})
   {
     // will be initialized later by setter injection
     /**
@@ -58,12 +42,10 @@ class ViewerInterfaceForUi
     /**
      * Main store of the application.
      *
-     * @type {Store}
+     * @type {SettingsStore}
      * @private
      */
-    this._store = store;
-
-    this._storeWatcher = new StoreWatcher (store);
+    this._settingsStore = settingsStore;
 
     /**
      * Point cloud info object.
@@ -109,15 +91,12 @@ class ViewerInterfaceForUi
     return this._testSettings;
   }
 
-
+  /**
+   * @returns {SettingsStore}
+   */
   getStore ()
   {
-    return this._store;
-  }
-
-  getStoreWatcher()
-  {
-    return this._storeWatcher;
+    return this._settingsStore;
   }
 
   /**
@@ -186,22 +165,16 @@ class ViewerInterfaceForUi
    */
   getAttributesInfo()
   {
-    if (this._pointCloudInfo)
-    {
-      return this._pointCloudInfo.getPointCloudAttributesInfo();
-    }
-    else
-    {
-      return null;
-    }
-
+    return this._pointCloudInfo.pointCloudAttributesInfo;
     // look into .attributes
 
     // can compare against PointAttributesDefinitions
   }
 
-  // FIXME rename, it's a dict now
-  getAttributesDict()
+  /**
+   * @returns {PointAttributesDefinition[]}
+   */
+  getAttributesList()
   {
     return this.getAttributesInfo().attributes;
   }
@@ -215,9 +188,7 @@ class ViewerInterfaceForUi
    */
   isPositionAttributePresent()
   {
-    return this.getAttributesInfo().isAttributePresent (POSITION_CARTESIAN) || this.getAttributesInfo().isAttributePresent (POSITION_CARTESIAN_LASZ);
-    //return this.getAttributesMap().get (POSITION_CARTESIAN).isPresent;
-    //return POSITION_CARTESIAN.isPresent;
+    return PointAttributesDefinitions.POSITION_CARTESIAN.isPresent;
   }
 
   /**
@@ -241,9 +212,7 @@ class ViewerInterfaceForUi
    */
   isIntensityAttributePresent()
   {
-    //return INTENSITY.isPresent;
-    //return this.getAttributesMap().get (INTENSITY).isPresent;
-    return this.getAttributesInfo().isAttributePresent (INTENSITY);
+    return PointAttributesDefinitions.INTENSITY.isPresent;
   }
 
   /**
@@ -251,9 +220,7 @@ class ViewerInterfaceForUi
    */
   isReturnNumberAttributePresent()
   {
-    //return RETURN_NUMBER.isPresent;
-    //return this.getAttributesMap().get (RETURN_NUMBER).isPresent;
-    return this.getAttributesInfo().isAttributePresent (RETURN_NUMBER);
+    return PointAttributesDefinitions.RETURN_NUMBER.isPresent;
   }
 
   /**
@@ -261,9 +228,7 @@ class ViewerInterfaceForUi
    */
   isNumberOfReturnsAttributePresent()
   {
-    //return NUMBER_OF_RETURNS.isPresent;
-    //return this.getAttributesMap().get (NUMBER_OF_RETURNS).isPresent;
-    return this.getAttributesInfo().isAttributePresent (NUMBER_OF_RETURNS);
+    return PointAttributesDefinitions.NUMBER_OF_RETURNS.isPresent;
   }
 
   /**
@@ -271,9 +236,7 @@ class ViewerInterfaceForUi
    */
   isPointSourceIdAttributePresent()
   {
-    //return POINT_SOURCE_ID.isPresent;
-    //return this.getAttributesMap().get (POINT_SOURCE_ID).isPresent;
-    return this.getAttributesInfo().isAttributePresent (POINT_SOURCE_ID);
+    return PointAttributesDefinitions.POINT_SOURCE_ID.isPresent;
   }
 
   /**
@@ -281,9 +244,7 @@ class ViewerInterfaceForUi
    */
   isClassificationAttributePresent()
   {
-    //return CLASSIFICATION.isPresent;
-    //return this.getAttributesMap().get (CLASSIFICATION).isPresent;
-    return this.getAttributesInfo().isAttributePresent (CLASSIFICATION);
+    return PointAttributesDefinitions.CLASSIFICATION.isPresent;
   }
 
   /**
@@ -291,9 +252,7 @@ class ViewerInterfaceForUi
    */
   isEdgeOfFlightLineAttributePresent()
   {
-    //return EDGE_OF_FLIGHT_LINE.isPresent;
-    //return this.getAttributesMap().get (EDGE_OF_FLIGHT_LINE).isPresent;
-    return this.getAttributesInfo().isAttributePresent (EDGE_OF_FLIGHT_LINE);
+    return PointAttributesDefinitions.EDGE_OF_FLIGHT_LINE.isPresent;
   }
 
   /**
@@ -301,9 +260,7 @@ class ViewerInterfaceForUi
    */
   isScanAngleRankAttributePresent()
   {
-    //return SCAN_ANGLE_RANK.isPresent;
-    //return this.getAttributesMap().get (SCAN_ANGLE_RANK).isPresent;
-    return this.getAttributesInfo().isAttributePresent (SCAN_ANGLE_RANK);
+    return PointAttributesDefinitions.SCAN_ANGLE_RANK.isPresent;
   }
 
   /**
@@ -311,9 +268,7 @@ class ViewerInterfaceForUi
    */
   isScanDirectionFlagAttributePresent()
   {
-    //return SCAN_DIRECTION_FLAG.isPresent;
-    //return this.getAttributesMap().get (SCAN_DIRECTION_FLAG).isPresent;
-    return this.getAttributesInfo().isAttributePresent (SCAN_DIRECTION_FLAG);
+    return PointAttributesDefinitions.SCAN_DIRECTION_FLAG.isPresent;
   }
 
   /**
@@ -321,9 +276,7 @@ class ViewerInterfaceForUi
    */
   isUserDataAttributePresent()
   {
-    //return USER_DATA.isPresent;
-    //return this.getAttributesMap().get (USER_DATA).isPresent;
-    return this.getAttributesInfo().isAttributePresent (USER_DATA);
+    return PointAttributesDefinitions.USER_DATA.isPresent;
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -335,26 +288,19 @@ class ViewerInterfaceForUi
    */
   getPointCount()
   {
-    if (this._pointCloudInfo)
+    if (this._pointCloudInfo.cloudInfo.points)
     {
-      if (this._pointCloudInfo.cloudInfo.points)
-      {
-        return Number (this._pointCloudInfo.cloudInfo.points);
-      }
-      // no info available on total number of points
-      else
-      {
-        // return 999 millions, fortunately it's not critical for
-        // point count info to be precise, it's used for visual purposes
-        // (limit of max number input)
-        // Also it's unlikely that any standard device in the near future would be
-        // able to display more than 999 millions of points at once...
-        return 999000000;
-      }
+      return Number (this._pointCloudInfo.cloudInfo.points);
     }
+    // no info available on total number of points
     else
     {
-      return 0;
+      // return 999 millions, fortunately it's not critical for
+      // point count info to be precise, it's used for visual purposes
+      // (limit of max number input)
+      // Also it's unlikely that any standard device in the near future would be
+      // able to display more than 999 millions of points at once...
+      return 999000000;
     }
   }
 
@@ -364,7 +310,7 @@ class ViewerInterfaceForUi
    */
   makeScreenshot()
   {
-    makeScreenshot(this._viewerInstance.masterRenderer.getRendererDomElement());
+    RenderingUtils.makeScreenshot(this._viewerInstance.masterRenderer.getRendererDomElement());
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -500,3 +446,9 @@ class ViewerInterfaceForUi
 ////////////////////////////////////////////////////////////////////////////////
 
 export {ViewerInterfaceForUi};
+
+/*
+
+{"colorFiltering":{"weight":1},"depthFiltering":{},"depthClassicFiltering":{},"heightFiltering":{},"rgbHeightFiltering":{},"intensityFiltering":{"weight":0,"inverted":false,"interpolateVisualizationToFilterRange":false,"rangeMin":0,"rangeMax":65535,"rangeMinDataType":0,"rangeMaxDataType":65535},"intensityGradientFiltering":{},"treeDepthFiltering":{},"classificationFiltering":{"weight":0,"inverted":false,"interpolateVisualizationToFilterRange":false,"rangeValues":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},"returnNumberFiltering":{"weight":0,"inverted":false,"interpolateVisualizationToFilterRange":false,"rangeValues":[0,1,2,3,4,5,6,7]},"sourceFiltering":{"weight":0,"inverted":false,"interpolateVisualizationToFilterRange":false,"rangeMin":0,"rangeMax":65535,"rangeMinDataType":0,"rangeMaxDataType":65535}}
+
+ */

@@ -17,7 +17,9 @@ import {SettingsOptions} from "../../ContentWidgets/SettingOptions";
 import {SettingOption} from "../../ContentWidgets/SettingOption";
 import {ContentWindowSubClassMixin} from "../../ContentWindowSubClassMixin";
 import {PointCloudMaterial} from "../../../../../../../../viewer/js/materials/PointCloudMaterial";
-
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 
 ////////////////////////////////////////////////////////////////////////////////
 

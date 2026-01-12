@@ -29,8 +29,10 @@ const SliderWithTooltip = createSliderWithTooltip (Slider);
 
 import Toggle from "react-toggle";
 
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
 import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
-
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 import {
   formatNormalizedValueToPercentString,
   generateConverterAbsoluteRangeValueToNormalized,
@@ -42,31 +44,6 @@ import {StyledScrollbar} from "../../../../../../widgets/Scrollbar/StyledScrollb
 import {withExplanation} from "../../../../../../hoc/withExplanation";
 
 import {localization} from "../../../../../../other/Localization/Localization";
-import {
-  displayBackgroundColorSelector, dragNavDollySpeedSelector,
-  dragNavPanSpeedKeyboardSelector,
-  dragNavRotationSpeedSelector,
-  flyNavPanSpeedKeyboardSelector,
-  flyNavPanSpeedMouseSelector,
-  flyNavRotationSpeedSelector,
-  orbitNavDollySpeedSelector,
-  orbitNavPanSpeedKeyboardSelector,
-  orbitNavPanSpeedMouseSelector,
-  orbitNavRotationSpeedSelector
-} from "../../../../../../../../store/selectors";
-import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
-import {
-  changeDragNavDollySpeed,
-  changeDragNavPanSpeedKeyboard,
-  changeDragNavRotationSpeed,
-  changeFlyNavPanSpeedKeyboard,
-  changeFlyNavPanSpeedMouse,
-  changeFlyNavRotationSpeed,
-  changeOrbitNavDollySpeed,
-  changeOrbitNavPanSpeedKeyboard,
-  changeOrbitNavPanSpeedMouse,
-  changeOrbitNavRotationSpeed
-} from "../../../../../../../../store/actions";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -99,9 +76,6 @@ class SettingsNavigationWindow extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
@@ -111,154 +85,74 @@ class SettingsNavigationWindow extends Component
     //
     ////////////////////////////////////////////////
 
-    reduxWatchUiOld.watchChange(
+    this._navigationSettingsOrbit = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: orbitNavPanSpeedMouseSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "orbitNavPanSpeedMouseSelector ui",
+        panSpeedMouse:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.panSpeedMouse,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        panSpeedKeyboard:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.panSpeedKeyboard,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        rotationSpeed:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.rotationSpeed,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        dollySpeed:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.dollySpeed,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
 
-    reduxWatchUiOld.watchChange(
+    this._navigationSettingsFly = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: orbitNavPanSpeedKeyboardSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "orbitNavPanSpeedKeyboardSelector ui",
+        panSpeedMouse:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.panSpeedMouse,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        panSpeedKeyboard:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.panSpeedKeyboard,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        rotationSpeed:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.rotationSpeed,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
 
-    reduxWatchUiOld.watchChange(
+    this._navigationSettingsDrag = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: orbitNavRotationSpeedSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "orbitNavRotationSpeedSelector ui",
+        panSpeedKeyboard:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.panSpeedKeyboard,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        rotationSpeed:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.rotationSpeed,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        dollySpeed:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.dollySpeed,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: orbitNavDollySpeedSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "orbitNavDollySpeedSelector ui",
-      });
-
-    // this._navigationSettingsOrbit = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     panSpeedMouse:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.panSpeedMouse,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     panSpeedKeyboard:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.panSpeedKeyboard,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     rotationSpeed:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.rotationSpeed,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     dollySpeed:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.orbitNav.dollySpeed,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: flyNavPanSpeedMouseSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "flyNavPanSpeedMouseSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: flyNavPanSpeedKeyboardSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "flyNavPanSpeedKeyboardSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: flyNavRotationSpeedSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "flyNavRotationSpeedSelector ui",
-      });
-
-    // this._navigationSettingsFly = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     panSpeedMouse:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.panSpeedMouse,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     panSpeedKeyboard:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.panSpeedKeyboard,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     rotationSpeed:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.flyNav.rotationSpeed,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: dragNavPanSpeedKeyboardSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "dragNavPanSpeedKeyboardSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: dragNavRotationSpeedSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "dragNavRotationSpeedSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: dragNavDollySpeedSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "dragNavDollySpeedSelector ui",
-      });
-
-    // this._navigationSettingsDrag = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     panSpeedKeyboard:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.panSpeedKeyboard,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     rotationSpeed:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.rotationSpeed,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     dollySpeed:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.dragNav.dollySpeed,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
 
     ////////////////////////////////////////////////////////////
     // RENDER COMPONENTS MISC
@@ -483,9 +377,7 @@ class SettingsNavigationWindow extends Component
    */
   _panSpeedMouseOrbitOnChange = (value) =>
   {
-    //this._navigationSettingsOrbit.panSpeedMouse = value;
-
-    reduxActionsUiOld.changeOrbitNavPanSpeedMouse (value);
+    this._navigationSettingsOrbit.panSpeedMouse = value;
   };
 
   /**
@@ -493,18 +385,14 @@ class SettingsNavigationWindow extends Component
    */
   _panSpeedKeyboardOrbitOnChange = (value) =>
   {
-    //this._navigationSettingsOrbit.panSpeedKeyboard = value;
-
-    reduxActionsUiOld.changeOrbitNavPanSpeedKeyboard (value);
+    this._navigationSettingsOrbit.panSpeedKeyboard = value;
   };
   /**
    * @function {SliderOnChangeCallback}
    */
   _rotationSpeedOrbitOnChange = (value) =>
   {
-    //this._navigationSettingsOrbit.rotationSpeed = value;
-
-    reduxActionsUiOld.changeOrbitNavRotationSpeed (value);
+    this._navigationSettingsOrbit.rotationSpeed = value;
   };
 
   /**
@@ -512,12 +400,7 @@ class SettingsNavigationWindow extends Component
    */
   _dollySpeedOrbitOnChange = (value) =>
   {
-    // this._navigationSettingsOrbit.dollySpeed =
-    //   ValueAndNameConvertors.settingsNavigationWindow.orbitNav.dollySpeed.valueConversion.uiToViewer (value);
-
-    const valueConv = ValueAndNameConvertors.settingsNavigationWindow.orbitNav.dollySpeed.valueConversion.uiToViewer (value);
-
-    reduxActionsUiOld.changeOrbitNavDollySpeed (valueConv);
+    this._navigationSettingsOrbit.dollySpeed = ValueAndNameConvertors.settingsNavigationWindow.orbitNav.dollySpeed.valueConversion.uiToViewer (value);
   };
 
   ////////////////////////////////////////
@@ -529,9 +412,7 @@ class SettingsNavigationWindow extends Component
    */
   _panSpeedMouseFlyOnChange = (value) =>
   {
-    //this._navigationSettingsFly.panSpeedMouse = value;
-
-    reduxActionsUiOld.changeFlyNavPanSpeedMouse (value);
+    this._navigationSettingsFly.panSpeedMouse = value;
   };
 
   /**
@@ -539,18 +420,14 @@ class SettingsNavigationWindow extends Component
    */
   _panSpeedKeyboardFlyOnChange = (value) =>
   {
-    //this._navigationSettingsFly.panSpeedKeyboard = value;
-
-    reduxActionsUiOld.changeFlyNavPanSpeedKeyboard (value);
+    this._navigationSettingsFly.panSpeedKeyboard = value;
   };
   /**
    * @function {SliderOnChangeCallback}
    */
   _rotationSpeedFlyOnChange = (value) =>
   {
-    //this._navigationSettingsFly.rotationSpeed = value;
-
-    reduxActionsUiOld.changeFlyNavRotationSpeed (value);
+    this._navigationSettingsFly.rotationSpeed = value;
   };
 
   ////////////////////////////////////////
@@ -562,18 +439,14 @@ class SettingsNavigationWindow extends Component
    */
   _panSpeedKeyboardDragOnChange = (value) =>
   {
-    //this._navigationSettingsDrag.panSpeedKeyboard = value;
-
-    reduxActionsUiOld.changeDragNavPanSpeedKeyboard (value);
+    this._navigationSettingsDrag.panSpeedKeyboard = value;
   };
   /**
    * @function {SliderOnChangeCallback}
    */
   _rotationSpeedDragOnChange = (value) =>
   {
-    //this._navigationSettingsDrag.rotationSpeed = value;
-
-    reduxActionsUiOld.changeDragNavRotationSpeed (value);
+    this._navigationSettingsDrag.rotationSpeed = value;
   };
 
   /**
@@ -581,9 +454,7 @@ class SettingsNavigationWindow extends Component
    */
   _dollySpeedDragOnChange = (value) =>
   {
-    //this._navigationSettingsDrag.dollySpeed = value;
-
-    reduxActionsUiOld.changeDragNavDollySpeed (value);
+    this._navigationSettingsDrag.dollySpeed = value;
   };
 
   //////////////////////////////////////////////////////////////////////////////
@@ -608,7 +479,7 @@ class SettingsNavigationWindow extends Component
               <div>Pan speed</div>
               <div>
                 <SliderWithTooltip
-                  value={orbitNavPanSpeedMouseSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsOrbit.panSpeedMouse}
                   onChange={this._panSpeedMouseOrbitOnChange}
                   min={this._panSpeedMouseOrbitSliderLimit.min}
                   max={this._panSpeedMouseOrbitSliderLimit.max}
@@ -629,7 +500,7 @@ class SettingsNavigationWindow extends Component
               <div>Pan speed (keyboard)</div>
               <div>
                 <SliderWithTooltip
-                  value={orbitNavPanSpeedKeyboardSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsOrbit.panSpeedKeyboard}
                   onChange={this._panSpeedKeyboardOrbitOnChange}
                   min={this._panSpeedKeyboardOrbitSliderLimit.min}
                   max={this._panSpeedKeyboardOrbitSliderLimit.max}
@@ -650,7 +521,7 @@ class SettingsNavigationWindow extends Component
               <div>Rotation speed</div>
               <div>
                 <SliderWithTooltip
-                  value={orbitNavRotationSpeedSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsOrbit.rotationSpeed}
                   onChange={this._rotationSpeedOrbitOnChange}
                   min={this._rotationSpeedOrbitSliderLimit.min}
                   max={this._rotationSpeedOrbitSliderLimit.max}
@@ -671,7 +542,7 @@ class SettingsNavigationWindow extends Component
               <div>Zoom speed</div>
               <div>
                 <SliderWithTooltip
-                  value={converter.orbitNav.dollySpeed.valueConversion.viewerToUi (orbitNavDollySpeedSelector(this.props.viewerInterfaceForUi.getStore().getState()))}
+                  value={converter.orbitNav.dollySpeed.valueConversion.viewerToUi (this._navigationSettingsOrbit.dollySpeed)}
                   onChange={this._dollySpeedOrbitOnChange}
                   min={this._dollySpeedOrbitSliderLimit.min}
                   max={this._dollySpeedOrbitSliderLimit.max}
@@ -698,7 +569,7 @@ class SettingsNavigationWindow extends Component
               <div>Pan speed</div>
               <div>
                 <SliderWithTooltip
-                  value={flyNavPanSpeedMouseSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsFly.panSpeedMouse}
                   onChange={this._panSpeedMouseFlyOnChange}
                   min={this._panSpeedMouseFlySliderLimit.min}
                   max={this._panSpeedMouseFlySliderLimit.max}
@@ -719,7 +590,7 @@ class SettingsNavigationWindow extends Component
               <div>Fly speed</div>
               <div>
                 <SliderWithTooltip
-                  value={flyNavPanSpeedKeyboardSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsFly.panSpeedKeyboard}
                   onChange={this._panSpeedKeyboardFlyOnChange}
                   min={this._panSpeedKeyboardFlySliderLimit.min}
                   max={this._panSpeedKeyboardFlySliderLimit.max}
@@ -740,7 +611,7 @@ class SettingsNavigationWindow extends Component
               <div>Look-around speed</div>
               <div>
                 <SliderWithTooltip
-                  value={flyNavRotationSpeedSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsFly.rotationSpeed}
                   onChange={this._rotationSpeedFlyOnChange}
                   min={this._rotationSpeedFlySliderLimit.min}
                   max={this._rotationSpeedFlySliderLimit.max}
@@ -767,7 +638,7 @@ class SettingsNavigationWindow extends Component
               <div>Pan speed (keyboard)</div>
               <div>
                 <SliderWithTooltip
-                  value={dragNavPanSpeedKeyboardSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsDrag.panSpeedKeyboard}
                   onChange={this._panSpeedKeyboardDragOnChange}
                   min={this._panSpeedKeyboardDragSliderLimit.min}
                   max={this._panSpeedKeyboardDragSliderLimit.max}
@@ -788,7 +659,7 @@ class SettingsNavigationWindow extends Component
               <div>Rotation speed</div>
               <div>
                 <SliderWithTooltip
-                  value={dragNavRotationSpeedSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsDrag.rotationSpeed}
                   onChange={this._rotationSpeedDragOnChange}
                   min={this._rotationSpeedDragSliderLimit.min}
                   max={this._rotationSpeedDragSliderLimit.max}
@@ -809,7 +680,7 @@ class SettingsNavigationWindow extends Component
               <div>Dolly speed</div>
               <div>
                 <SliderWithTooltip
-                  value={dragNavDollySpeedSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._navigationSettingsDrag.dollySpeed}
                   onChange={this._dollySpeedDragOnChange}
                   min={this._dollySpeedDragSliderLimit.min}
                   max={this._dollySpeedDragSliderLimit.max}

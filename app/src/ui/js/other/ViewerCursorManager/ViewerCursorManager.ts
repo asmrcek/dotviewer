@@ -71,14 +71,12 @@ class ViewerCursorManager
     // and that's not allowed according to the passed options, don't change
     if (currentAndLastCallerMustBeSame && (this._lastCallerObject !== callerObject))
     {
-      console.log("ret CUR 1" );
       return;
     }
 
     // the same cursor is already active, don't change it
     if (this._currentCursorType === cursorType)
     {
-      console.log("ret CUR 2");
       return;
     }
 
@@ -91,7 +89,6 @@ class ViewerCursorManager
     // remove CSS class of the old cursor
     if (this._currentCursorType)
     {
-      console.log("REMOVE CUR");
       this._getViewerRenderingElement().classList.remove (this._currentCursorType.cssClass);
     }
 
@@ -100,7 +97,6 @@ class ViewerCursorManager
     // add CSS class of the new cursor
     if (this._currentCursorType)
     {
-      console.log("ADD CUR");
       this._getViewerRenderingElement().classList.add (this._currentCursorType.cssClass);
     }
   }
@@ -154,13 +150,6 @@ class ViewerCursorManager
           //cursor: "move",
 
           cssClass: "cursor-handle-drag-move",
-        },
-
-      CAMERA_NAVIGATION_FORCE:
-        {
-          //cursor: "move",
-
-          cssClass: "cursor-camera-navigation-force",
         },
     };
 }

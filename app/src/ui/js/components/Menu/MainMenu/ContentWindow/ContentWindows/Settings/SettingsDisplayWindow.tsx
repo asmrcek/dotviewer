@@ -26,9 +26,10 @@ import { SketchPicker, PhotoshopPicker  } from "react-color";
 
 import ColorPicker from 'rc-color-picker';
 import { Panel as ColorPickerPanel } from 'rc-color-picker';
-
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
 import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
-
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 import {
   formatNormalizedValueToPercentString,
   generateConverterAbsoluteRangeValueToNormalized,
@@ -39,40 +40,6 @@ import {DisplayQualitySettingsUtils} from "../../../../../../other/Settings/Disp
 import {StyledScrollbar} from "../../../../../../widgets/Scrollbar/StyledScrollbar";
 
 import {localization} from "../../../../../../other/Localization/Localization";
-import {
-  displayBackgroundColorSelector,
-  displayMaxVisiblePointsSelector,
-  displayMinNodePixelSizeSelector,
-  displayQualitySelector,
-  displayResolutionCoeffSelector,
-  edlNeighborCountSelector,
-  edlRadiusSelector,
-  edlStrengthSelector,
-  pointShapeSelector,
-  pointSizeSelector,
-  pointSizeTypeSelector,
-  useEDLSelector,
-  useSinglePointColorSelector
-} from "../../../../../../../../store/selectors";
-import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
-import {
-  changeDisplayBackgroundColor,
-  changeDisplayMaxVisiblePoints,
-  changeDisplayMinNodePixelSize,
-  changeDisplayQuality,
-  changeDisplayResolutionCoeff,
-  changeEdlNeighborCount,
-  changeEdlRadius,
-  changeEdlStrength,
-  changePointShape,
-  changePointSize,
-  changePointSizeType,
-  changeUseEdl
-} from "../../../../../../../../store/actions";
-import {
-  DisplayQualityPresets, PointShape,
-  PointSizeType
-} from "../../../../../../../../types/enums";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -105,9 +72,6 @@ class SettingsDisplayWindow extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
@@ -117,253 +81,125 @@ class SettingsDisplayWindow extends Component
     //
     ////////////////////////////////////////////////
 
+    this._displaySettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
+      {
+        displayBackgroundColor:
+          {
+            observedPropertyDefinition: store.getObservableStore ().displaySettings.displayBackgroundColor,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._displayBackgroundColorHelper.fromArray (value);
+            },
+          },
+
+        displayResolutionCoeff:
+          {
+            observedPropertyDefinition: store.getObservableStore ().displaySettings.displayResolutionCoeff,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        displayMinNodePixelSize:
+          {
+            observedPropertyDefinition: store.getObservableStore ().displaySettings.displayMinNodePixelSize,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        displayMaxVisiblePoints:
+          {
+            observedPropertyDefinition: store.getObservableStore ().displaySettings.displayMaxVisiblePoints,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        displayQuality:
+          {
+            observedPropertyDefinition: store.getObservableStore ().displaySettings.displayQuality,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+      });
+
     // TODO if we allow firing initial change callbacks for subscribed properties, we don't have to do this
     // (but we still need to do new Color(), and we would need to move this before the subscriptions)
-    this._displayBackgroundColorHelper = new Color().fromArray (displayBackgroundColorSelector(reduxStoreUiOld.getState()));
+    this._displayBackgroundColorHelper = new Color().fromArray (this._displaySettings.displayBackgroundColor);
 
-    reduxWatchUiOld.watchChange(
+
+
+    this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: displayBackgroundColorSelector,
-        changeCallback: (value) => {
-          this._displayBackgroundColorHelper.fromArray (value);
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "displayBackgroundColorSelector ui",
+        pointShape:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.pointShape,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        pointSizeType:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.pointSizeType,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        pointSize:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.pointSize,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+
+        useEDL:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.useEDL,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this._flagCustomQuality();
+            }
+          },
+
+        edlStrength:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.edlStrength,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        edlRadius:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.edlRadius,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        edlNeighborCount:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.edlNeighborCount,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: displayResolutionCoeffSelector,
-        changeCallback: (value) => {
-          this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "displayResolutionCoeffSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: displayMinNodePixelSizeSelector,
-        changeCallback: (value) => {
-          this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "displayMinNodePixelSizeSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-    {
-      selector: displayMaxVisiblePointsSelector,
-      changeCallback: (value) => {
-        this._flagCustomQuality();
-        this.forceUpdate();
-      },
-      fireOnInit: true,
-      propertyName: "displayMaxVisiblePointsSelector ui",
-    });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: displayQualitySelector,
-        changeCallback: (value) => {
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "displayQualitySelector ui",
-      });
-
-    // this._displaySettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     displayBackgroundColor:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().displaySettings.displayBackgroundColor,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._displayBackgroundColorHelper.fromArray (value);
-    //         },
-    //       },
-    //
-    //     displayResolutionCoeff:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().displaySettings.displayResolutionCoeff,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     displayMinNodePixelSize:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().displaySettings.displayMinNodePixelSize,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     displayMaxVisiblePoints:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().displaySettings.displayMaxVisiblePoints,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     displayQuality:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().displaySettings.displayQuality,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
-
-
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: pointShapeSelector,
-        changeCallback: (value) => {
-          this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "pointShapeSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: pointSizeTypeSelector,
-        changeCallback: (value) => {
-          this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "pointSizeTypeSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: pointSizeSelector,
-        changeCallback: (value) => {
-          //this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "pointSizeSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: useEDLSelector,
-        changeCallback: (value) => {
-          this._flagCustomQuality();
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "useEDLSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: edlStrengthSelector,
-        changeCallback: (value) => {
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "edlStrengthSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: edlRadiusSelector,
-        changeCallback: (value) => {
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "edlRadiusSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: edlNeighborCountSelector,
-        changeCallback: (value) => {
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "edlNeighborCountSelector ui",
-      });
-
-    // this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     pointShape:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.pointShape,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     pointSizeType:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.pointSizeType,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     pointSize:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.pointSize,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //
-    //     useEDL:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.useEDL,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._flagCustomQuality();
-    //         }
-    //       },
-    //
-    //     edlStrength:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.edlStrength,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     edlRadius:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.edlRadius,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     edlNeighborCount:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.edlNeighborCount,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
 
     ////////////////////////////////////////////////////////////
     // RENDER COMPONENTS MISC
@@ -425,8 +261,8 @@ class SettingsDisplayWindow extends Component
 
     this._shadingStrengthSliderLimit =
       {
-        min: 0.01,
-        max: 0.20,
+        min: 0.1,
+        max: 7,
       };
 
     this._shadingStrengthSliderTipFormatter =
@@ -495,9 +331,7 @@ class SettingsDisplayWindow extends Component
    */
   _flagCustomQuality()
   {
-    //this._displaySettings.displayQuality = Enums.DisplayQualityPresets.CUSTOM_QUALITY;
-    
-    reduxActionsUiOld.changeDisplayQuality (DisplayQualityPresets.CUSTOM_QUALITY);
+    this._displaySettings.displayQuality = Enums.DisplayQualityPresets.CUSTOM_QUALITY;
   };
 
   //////////////////////////////////////////////////////////////////////////////
@@ -535,7 +369,7 @@ class SettingsDisplayWindow extends Component
 
 
   /**
-   * Object that represents definition of the current definition of the react-toggle
+   * Object that represents definition of the current state of the react-toggle
    * (<Toggle>). I think it's a classic Event, but I'm not sure and it
    * doesn't matter. What is important that the current toggle value can be
    * accessed by looking into "target.value".
@@ -586,13 +420,12 @@ class SettingsDisplayWindow extends Component
   {
     const selectedQualityPreset = selectedOption.value;
 
-    if (selectedQualityPreset !== DisplayQualityPresets.CUSTOM_QUALITY)
+    if (selectedQualityPreset !== Enums.DisplayQualityPresets.CUSTOM_QUALITY)
     {
-      DisplayQualitySettingsUtils.setDisplayQualityFromPreset (selectedQualityPreset, this.props.viewerInterfaceForUi.getStore().getState());
+      DisplayQualitySettingsUtils.setDisplayQualityFromPreset (selectedQualityPreset, this.props.viewerInterfaceForUi.getStore());
     }
 
-    reduxActionsUiOld.changeDisplayQuality (selectedQualityPreset);
-    //this._displaySettings.displayQuality = selectedQualityPreset;
+    this._displaySettings.displayQuality = selectedQualityPreset;
 
     this.forceUpdate();
   };
@@ -604,9 +437,8 @@ class SettingsDisplayWindow extends Component
   {
     const valueForViewer =
       ValueAndNameConvertors.settingsDisplayWindow.maxVisiblePoints.valueConversion.uiToViewer (valueAsNumber);
-    
-    reduxActionsUiOld.changeDisplayMaxVisiblePoints (this._clampMaxVisiblePointsValueToMax (valueForViewer));
-    //this._displaySettings.displayMaxVisiblePoints = this._clampMaxVisiblePointsValueToMax (valueForViewer);
+
+    this._displaySettings.displayMaxVisiblePoints = this._clampMaxVisiblePointsValueToMax (valueForViewer);
   };
 
   /**
@@ -614,9 +446,7 @@ class SettingsDisplayWindow extends Component
    */
   _pointQualityOnChange = (selectedOption) =>
   {
-    //this._materialSettings.pointShape = selectedOption.value;
-    
-    reduxActionsUiOld.changePointShape (selectedOption.value);
+    this._materialSettings.pointShape = selectedOption.value;
   };
 
   /**
@@ -624,19 +454,15 @@ class SettingsDisplayWindow extends Component
    */
   _pointSizeTypeOnChange = (selectedOption) =>
   {
-    //this._materialSettings.pointSizeType = selectedOption.value;
-    
-    reduxActionsUiOld.changePointSizeType (selectedOption.value);
+    this._materialSettings.pointSizeType = selectedOption.value;
 
-    // TODO is this "hack" really ok? investigate
     // point size (which may be changed when point size type is constant) also
     // affects rendering when in adaptive mode, size 1 looks ok for adaptive
     // mode, so we force change to it when turning adaptive on
     // (adaptive with point sizes larger than 1 usually look bad)
-    if (selectedOption.value === PointSizeType.ADAPTIVE)
+    if (selectedOption.value === Enums.MaterialSettings.pointSizeType.ADAPTIVE)
     {
-      reduxActionsUiOld.changePointSize(1);
-      //this._materialSettings.pointSize = 1;
+      this._materialSettings.pointSize = 1;
     }
   };
 
@@ -645,9 +471,7 @@ class SettingsDisplayWindow extends Component
    */
   _pointSizeOnChange = (value) =>
   {
-    //this._materialSettings.pointSize = value;
-    
-    reduxActionsUiOld.changePointSize(value);
+    this._materialSettings.pointSize = value;
   };
 
   /**
@@ -659,10 +483,8 @@ class SettingsDisplayWindow extends Component
   {
     //this._displaySettings.displayMinNodePixelSize = this._convertLevelOfDetailValue (value, true);
 
-    // this._displaySettings.displayMinNodePixelSize =
-    //   ValueAndNameConvertors.settingsDisplayWindow.levelOfDetail.valueConversion.uiToViewer (value);
-    
-    reduxActionsUiOld.changeDisplayMinNodePixelSize (ValueAndNameConvertors.settingsDisplayWindow.levelOfDetail.valueConversion.uiToViewer (value));
+    this._displaySettings.displayMinNodePixelSize =
+      ValueAndNameConvertors.settingsDisplayWindow.levelOfDetail.valueConversion.uiToViewer (value);
   };
 
   /**
@@ -672,10 +494,8 @@ class SettingsDisplayWindow extends Component
    */
   _resolutionCoeffOnChange = (value) =>
   {
-    // this._displaySettings.displayResolutionCoeff =
-    //   ValueAndNameConvertors.settingsDisplayWindow.resolution.valueConversion.uiToViewer (value);
-    
-    reduxActionsUiOld.changeDisplayResolutionCoeff (ValueAndNameConvertors.settingsDisplayWindow.resolution.valueConversion.uiToViewer (value));
+    this._displaySettings.displayResolutionCoeff =
+      ValueAndNameConvertors.settingsDisplayWindow.resolution.valueConversion.uiToViewer (value);
   };
 
   /**
@@ -685,9 +505,7 @@ class SettingsDisplayWindow extends Component
   {
     const value = event.target.checked;
 
-    //this._materialSettings.useEDL = value;
-    
-    reduxActionsUiOld.changeUseEdl (value);
+    this._materialSettings.useEDL = value;
   };
 
   /**
@@ -695,9 +513,7 @@ class SettingsDisplayWindow extends Component
    */
   _shadingStrengthOnChange = (value) =>
   {
-    //this._materialSettings.edlStrength = value;
-    
-    reduxActionsUiOld.changeEdlStrength (value);
+    this._materialSettings.edlStrength = value;
   };
 
   /**
@@ -705,9 +521,7 @@ class SettingsDisplayWindow extends Component
    */
   _shadingThicknessOnChange = (value) =>
   {
-    //this._materialSettings.edlRadius = value;
-    
-    reduxActionsUiOld.changeEdlRadius (value);
+    this._materialSettings.edlRadius = value;
   };
 
   /**
@@ -715,9 +529,7 @@ class SettingsDisplayWindow extends Component
    */
   _shadingQualityOnChange = (selectedOption) =>
   {
-    //this._materialSettings.edlNeighborCount = selectedOption.value;
-    
-    reduxActionsUiOld.changeEdlNeighborCount (selectedOption.value);
+    this._materialSettings.edlNeighborCount = selectedOption.value;
   };
 
   /**
@@ -726,8 +538,9 @@ class SettingsDisplayWindow extends Component
   _displayBackgroundColorChangeFromPicker = ({color: hexColor}) =>
   {
     this._displayBackgroundColorHelper.setStyle(hexColor);
-    
-    reduxActionsUiOld.changeDisplayBackgroundColor ([
+
+    // save into store as array, since that's how colors are stored in it
+    this._displaySettings.displayBackgroundColor = [
       this._displayBackgroundColorHelper.r,
       this._displayBackgroundColorHelper.g,
       this._displayBackgroundColorHelper.b,
@@ -735,20 +548,8 @@ class SettingsDisplayWindow extends Component
       // Don't change the alpha, leave it be with its current value.
       // It's not necessary for user to change alpha, so we forbid that, which
       // is good because color picker widget takes up less space.
-      displayBackgroundColorSelector(this.props.viewerInterfaceForUi.getStore().getState())[3],
-    ])
-
-    // // save into store as array, since that's how colors are stored in it
-    // this._displaySettings.displayBackgroundColor = [
-    //   this._displayBackgroundColorHelper.r,
-    //   this._displayBackgroundColorHelper.g,
-    //   this._displayBackgroundColorHelper.b,
-    //
-    //   // Don't change the alpha, leave it be with its current value.
-    //   // It's not necessary for user to change alpha, so we forbid that, which
-    //   // is good because color picker widget takes up less space.
-    //   this._displaySettings.displayBackgroundColor[3],
-    // ];
+      this._displaySettings.displayBackgroundColor[3],
+    ];
 
     // Note: when the color is e.g. black or white, or generally is located
     // near the left edge of color picker panel visualization, the color picker
@@ -784,10 +585,10 @@ class SettingsDisplayWindow extends Component
 
     const pointQualityOptions =
       [
-        PointShape.SQUARE,
-        PointShape.CIRCLE,
-        PointShape.PARABOLOID,
-        PointShape.SPLAT,
+        Enums.MaterialSettings.pointShape.SQUARE,
+        Enums.MaterialSettings.pointShape.CIRCLE,
+        Enums.MaterialSettings.pointShape.PARABOLOID,
+        Enums.MaterialSettings.pointShape.SPLAT,
       ].map (pointShapeEnumValue =>
       {
         return {
@@ -798,8 +599,8 @@ class SettingsDisplayWindow extends Component
 
     const pointSizeTypeOptions =
       [
-        PointSizeType.FIXED,
-        PointSizeType.ADAPTIVE,
+        Enums.MaterialSettings.pointSizeType.FIXED,
+        Enums.MaterialSettings.pointSizeType.ADAPTIVE,
       ].map (pointSizeEnumValue =>
       {
         return {
@@ -810,14 +611,14 @@ class SettingsDisplayWindow extends Component
 
     const qualityPresetOptions =
       [
-        DisplayQualityPresets.HIDEOUS_QUALITY,
-        DisplayQualityPresets.VERY_LOW_QUALITY,
-        DisplayQualityPresets.LOW_QUALITY,
-        DisplayQualityPresets.MEDIUM_QUALITY,
-        DisplayQualityPresets.HIGH_QUALITY,
-        DisplayQualityPresets.VERY_HIGH_QUALITY,
-        DisplayQualityPresets.BEAUTIFUL_QUALITY,
-        DisplayQualityPresets.CUSTOM_QUALITY,
+        Enums.DisplayQualityPresets.HIDEOUS_QUALITY,
+        Enums.DisplayQualityPresets.VERY_LOW_QUALITY,
+        Enums.DisplayQualityPresets.LOW_QUALITY,
+        Enums.DisplayQualityPresets.MEDIUM_QUALITY,
+        Enums.DisplayQualityPresets.HIGH_QUALITY,
+        Enums.DisplayQualityPresets.VERY_HIGH_QUALITY,
+        Enums.DisplayQualityPresets.BEAUTIFUL_QUALITY,
+        Enums.DisplayQualityPresets.CUSTOM_QUALITY,
       ].map (qualityPresetEnumValue =>
       {
         return {
@@ -849,7 +650,7 @@ class SettingsDisplayWindow extends Component
                 <Select
                   autosize={true}
                   className="select-input"
-                  value={displayQualitySelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._displaySettings.displayQuality}
                   onChange={this._qualityPresetOnChange}
                   options={qualityPresetOptions}
                   clearable={false}
@@ -868,7 +669,7 @@ class SettingsDisplayWindow extends Component
                   min={0.01}
                   max={converter.maxVisiblePoints.valueConversion.viewerToUi (this.props.viewerInterfaceForUi.getPointCount())}
                   value={converter.maxVisiblePoints.valueConversion.viewerToUi (
-                    this._clampMaxVisiblePointsValueToMax (displayMaxVisiblePointsSelector(this.props.viewerInterfaceForUi.getStore().getState()))
+                    this._clampMaxVisiblePointsValueToMax (this._displaySettings.displayMaxVisiblePoints)
                   )}
                   step={0.5}
                   precision={1}
@@ -884,7 +685,7 @@ class SettingsDisplayWindow extends Component
               <div>
                 <Select
                   className="select-input"
-                  value={pointShapeSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._materialSettings.pointShape}
                   onChange={this._pointQualityOnChange}
                   options={pointQualityOptions}
                   clearable={false}
@@ -899,7 +700,7 @@ class SettingsDisplayWindow extends Component
               <div>
                 <Select
                   className="select-input"
-                  value={pointSizeTypeSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._materialSettings.pointSizeType}
                   onChange={this._pointSizeTypeOnChange}
                   options={pointSizeTypeOptions}
                   clearable={false}
@@ -908,13 +709,13 @@ class SettingsDisplayWindow extends Component
               </div>
             </SettingOption>
 
-            {(pointSizeTypeSelector(this.props.viewerInterfaceForUi.getStore().getState()) === PointSizeType.FIXED) &&
+            {(this._materialSettings.pointSizeType === Enums.MaterialSettings.pointSizeType.FIXED) &&
             <SettingOption
               explanationNew={localization.settingsDisplayWindow__pointSize}>
               <div>Point size</div>
               <div>
                 <SliderWithTooltip
-                  value={pointSizeSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._materialSettings.pointSize}
                   onChange={this._pointSizeOnChange}
                   min={this._pointSizeSliderLimit.min}
                   max={this._pointSizeSliderLimit.max}
@@ -936,7 +737,7 @@ class SettingsDisplayWindow extends Component
               <div>Level of Detail</div>
               <div>
                 <SliderWithTooltip
-                  value={converter.levelOfDetail.valueConversion.viewerToUi (displayMinNodePixelSizeSelector(this.props.viewerInterfaceForUi.getStore().getState()))}
+                  value={converter.levelOfDetail.valueConversion.viewerToUi (this._displaySettings.displayMinNodePixelSize)}
                   onChange={this._levelOfDetailOnChange}
                   min={this._levelOfDetailSliderLimit.min}
                   max={this._levelOfDetailSliderLimit.max}
@@ -957,7 +758,7 @@ class SettingsDisplayWindow extends Component
               <div>Resolution quality</div>
               <div>
                 <SliderWithTooltip
-                  value={converter.resolution.valueConversion.viewerToUi (displayResolutionCoeffSelector(this.props.viewerInterfaceForUi.getStore().getState()))}
+                  value={converter.resolution.valueConversion.viewerToUi (this._displaySettings.displayResolutionCoeff)}
                   onChange={this._resolutionCoeffOnChange}
                   min={this._resolutionQualitySliderLimit.min}
                   max={this._resolutionQualitySliderLimit.max}
@@ -979,24 +780,24 @@ class SettingsDisplayWindow extends Component
               <div>
                 <Toggle
                   className="toggle-input"
-                  checked={useEDLSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  checked={this._materialSettings.useEDL}
                   onChange={this._shadingOnChange}
                 />
               </div>
             </SettingOption>
 
-            {useEDLSelector(this.props.viewerInterfaceForUi.getStore().getState()) &&
+            {this._materialSettings.useEDL &&
             <React.Fragment>
               <SettingOption
                 explanationNew={localization.settingsDisplayWindow__shadingStrength}>
                 <div>Shading Strength</div>
                 <div>
                   <SliderWithTooltip
-                    value={edlStrengthSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    value={this._materialSettings.edlStrength}
                     onChange={this._shadingStrengthOnChange}
                     min={this._shadingStrengthSliderLimit.min}
                     max={this._shadingStrengthSliderLimit.max}
-                    step={0.01}
+                    step={0.1}
                     marks={
                       {
                         [this._shadingStrengthSliderLimit.min]: "low",
@@ -1013,7 +814,7 @@ class SettingsDisplayWindow extends Component
                 <div>Shading Thickness</div>
                 <div>
                   <SliderWithTooltip
-                    value={edlRadiusSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    value={this._materialSettings.edlRadius}
                     onChange={this._shadingThicknessOnChange}
                     min={this._shadingThicknessSliderLimit.min}
                     max={this._shadingThicknessSliderLimit.max}
@@ -1035,7 +836,7 @@ class SettingsDisplayWindow extends Component
                 <div>
                   <Select
                     className="select-input"
-                    value={edlNeighborCountSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    value={this._materialSettings.edlNeighborCount}
                     onChange={this._shadingQualityOnChange}
                     options={
                       [

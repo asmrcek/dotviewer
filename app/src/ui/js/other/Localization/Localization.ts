@@ -1,7 +1,4 @@
-import {
-  DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP,
-  interpolateString,
-} from "../../../../viewer/js/utils/StringUtils";
+import {StringUtils} from "../../../../viewer/js/utils/StringUtils.js";
 import {LocalizationTexts} from "./LocalizationTexts";
 import {localizationTextCompiler} from "./LocalizationTextCompiler";
 
@@ -240,12 +237,12 @@ class Localization
           //   StringUtils.DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP,
           // );
 
-          text = interpolateString (
+          text = StringUtils.interpolateString (
             useMouseText
               ? localizationTextDef.mouseDevice
               : localizationTextDef.touchDevice,
             interpolationInfo,
-            DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP,
+            StringUtils.DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP,
           );
         }
       }
@@ -289,7 +286,7 @@ class Localization
           continue;
         }
 
-        const interpolatedVariablesMatches = localizationText.match (DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP);
+        const interpolatedVariablesMatches = localizationText.match (StringUtils.DEFAULT_STRING_INTERPOLATION_MATCHING_REGEXP);
 
         const cntInterpolatedVariables = interpolatedVariablesMatches ? interpolatedVariablesMatches.length : 0;
 
@@ -308,7 +305,7 @@ class Localization
   }
 
   /**
-   * Initializes definition of the localization system.
+   * Initializes state of the localization system.
    *
    * Shall be called at least once during the application, usually in the
    * application initialization phase (e.g. when creating the UI).

@@ -2,18 +2,18 @@
 // APPLICATION ENTRY
 ////////////////////////////////////////////////////////////////////////////////
 
+// The purpose of this file is to expose the whole application for
+// the compilation process.
+// Note that although index.js files usually EXPORT stuff, we IMPORT the stuff
+// so browserify (that we currently use for bundling) can resolve all modules.
+
+////////////////////////////////////////////////////////////////////////////////
+
+import {DotviewerAppMain} from "./viewer/js/app/DotviewerAppMain";
+
 import "../styles/dotviewer_app.scss";
+import "../styles/dotviewer_app-splash.scss";
 
-import {initApplication} from "./init/init";
-
-////////////////////////////////////////////////////////////////////////////////
-// RUNNING THE APPLICATION
-////////////////////////////////////////////////////////////////////////////////
-
-// Entry point of the application.
-// We can execute it right away, since the function doesn't do anything until
-// all stuff is loaded and ready.
-
-initApplication();
+DotviewerAppMain.test();
 
 ////////////////////////////////////////////////////////////////////////////////

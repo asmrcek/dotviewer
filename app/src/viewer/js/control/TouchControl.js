@@ -1,0 +1,164 @@
+import {MovableInputDevice} from "./MovableInputDevice.js";
+import {EventTypes} from "./EventTypes.js";
+
+////////////////////////////////////////////////////////////////////////////////
+
+// TODO currently we can query coordinates and stuff only when 1 finger is active
+
+/**
+ *
+ * @extends {MovableInputDevice}
+ */
+class TouchControl extends MovableInputDevice
+{
+  // TODO docs
+  /**
+   * @param {ApplicationWindow} applicationWindow
+   */
+  constructor ({applicationWindow, picking, masterCamera, appControl, htmlElementForNativeEventsRegistration})
+  {
+    super (...arguments,
+      new Map
+      ([
+          [EventTypes.onTouchStart, "touchstart"],
+          [EventTypes.onTouchMove, "touchmove"],
+          [EventTypes.onTouchEnd, "touchend"],
+        ],
+      )
+    );
+
+
+    ////////////////////////////////////////////////////////////
+    // FINGER STATES
+    ////////////////////////////////////////////////////////////
+
+    /**
+     * Number of fingers currently touching the screen.
+     *
+     * @type {number}
+     */
+    this.fingers = 0;
+  }
+
+////////////////////////////////////////////////////////////////////////////////
+// --- ACCESSORS ---
+////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////
+// --- MEMBER METHODS ---
+////////////////////////////////////////////////////////////////////////////////
+
+  findCurrentInputDeviceCoordinates (event)
+  {
+    // TODO currently we only save the coordinates of 1 finger, later enhance to multiple fingers
+
+    this.positionBrowserCoord.set (event.touches[0].pageX, event.touches[0].pageY);
+
+    this._computeWebGlInputDeviceCoordinates();
+    this._computeWebGlNdcInputDeviceCoordinates();
+  }
+
+  ////////////////////////////////////////////////////////////////////
+  // TOUCH EVENTS
+  ////////////////////////////////////////////////////////////////////
+
+  [EventTypes.onTouchStart] (event)
+  {
+    ///////////////////////////////////////////////////////////
+    // DEVICE ACTIVE CHECK
+    ///////////////////////////////////////////////////////////
+
+    // if (!this.touchControl.active)
+    // {
+    //   return;
+    // }
+
+    ///////////////////////////////////////////////////////////
+    // UPDATING TOUCH STATE
+    ///////////////////////////////////////////////////////////
+
+    // TODO move to function
+    this.fingers = event.touches.length;
+
+    ///////////////////////////////////////////////////////////
+    // CALL CAMERA EVENT HANDLER
+    ///////////////////////////////////////////////////////////
+
+    if (!this._appControl.cameraLocked)
+    {
+      this.fireEvent (this._appControl.masterNavigation.curNavigation, EventTypes.onTouchStart, event);
+    }
+
+    ///////////////////////////////////////////////////////////
+
+    // TODO call event handlers of pickable, non pickable etc.
+
+    // TODO add support for dragging objects? Or think of some alternative way?
+  }
+
+  [EventTypes.onTouchMove] (event)
+  {
+    ///////////////////////////////////////////////////////////
+    // DEVICE ACTIVE CHECK
+    ///////////////////////////////////////////////////////////
+    //
+    // if (!this.touchControl.active)
+    // {
+    //   return;
+    // }
+
+    ///////////////////////////////////////////////////////////
+    // UPDATING TOUCH COORDINATES
+    ///////////////////////////////////////////////////////////
+
+    this.findCurrentInputDeviceCoordinates (event);
+
+    ///////////////////////////////////////////////////////////
+    // CALL CAMERA EVENT HANDLER
+    ///////////////////////////////////////////////////////////
+
+    if (!this._appControl.cameraLocked)
+    {
+      this.fireEvent (this._appControl.masterNavigation.curNavigation, EventTypes.onTouchMove, event);
+    }
+
+    ///////////////////////////////////////////////////////////
+
+    // TODO add support for dragging objects
+  }
+
+  [EventTypes.onTouchEnd] (event)
+  {
+    ///////////////////////////////////////////////////////////
+    // DEVICE ACTIVE CHECK
+    ///////////////////////////////////////////////////////////
+
+    // if (!this.touchControl.active)
+    // {
+    //   return;
+    // }
+
+    ///////////////////////////////////////////////////////////
+    // CALL CAMERA EVENT HANDLER
+    ///////////////////////////////////////////////////////////
+
+    if (!this._appControl.cameraLocked)
+    {
+      this.fireEvent (this._appControl.masterNavigation.curNavigation, EventTypes.onTouchEnd, event);
+    }
+
+    ///////////////////////////////////////////////////////////
+
+    // TODO add support for dragging objects
+
+    ///////////////////////////////////////////////////////////
+    // UPDATING TOUCH STATE
+    ///////////////////////////////////////////////////////////
+
+    // TODO move to function?
+    this.fingers = 0;
+  }
+}
+
+export {TouchControl};

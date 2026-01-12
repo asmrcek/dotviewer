@@ -1,82 +1,19 @@
-
-////////////////////////////////////////////////////////////////////////////////
-// GLSL SHADERS
-////////////////////////////////////////////////////////////////////////////////
-
-declare module "*.vs"
-{
-  const content: any;
-  export default content;
+declare module "*.svg" {
+    const content: any;
+    export default content;
 }
 
-declare module "*.fs"
-{
-  const content: any;
-  export default content;
+declare module "*.css" {
+    const content: any;
+    export default content;
 }
 
-declare module "*.glsl"
-{
-  const content: any;
-  export default content;
+declare module "*.scss" {
+    const content: any;
+    export default content;
 }
 
-declare module "*.vert"
-{
-  const content: any;
-  export default content;
-}
-
-declare module "*.frag"
-{
-  const content: any;
-  export default content;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-// IMAGES
-////////////////////////////////////////////////////////////////////////////////
-
-declare module "*.svg"
-{
-  const content: any;
-  export default content;
-}
-
-declare module "*.png"
-{
-  const content: any;
-  export default content;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-// STYLES
-////////////////////////////////////////////////////////////////////////////////
-
-declare module "*.css"
-{
-  const content: any;
-  export default content;
-}
-
-declare module "*.scss"
-{
-  const content: any;
-  export default content;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-// CAD
-////////////////////////////////////////////////////////////////////////////////
-
-declare module "*.dxf"
-{
-  const content: any;
-  export default content;
-}
-
-declare module "*.fbx"
-{
-  const content: any;
-  export default content;
+declare module "*.png" {
+    const content: any;
+    export default content;
 }

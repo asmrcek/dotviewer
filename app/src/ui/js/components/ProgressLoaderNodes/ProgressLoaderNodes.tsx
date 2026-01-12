@@ -166,9 +166,6 @@ class ProgressLoaderNodes extends Component
       return null;
     }
 
-    // FIXME hide for cad demo
-    return null;
-
     return (
       <div className="progress-loader">
         <div className="progress-loader__loading-info">

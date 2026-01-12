@@ -118,7 +118,7 @@ class PointInfoManager extends Component
   //////////////////////////////////////////////////////////////////////////////
 
   /**
-   * Updates information in definition for point inspection mode.
+   * Updates information in state for point inspection mode.
    *
    * @param {PointInformation}  pointInformation      object with new point information (point currently under the mouse)
    * @param {number}            pointScreenPositionX  screen position of the point that is currently under the mouse

@@ -48,7 +48,7 @@
  */
 @function getImageUrlFromSpec ($directory, $imagePrefix, $imageId, $imageFormat: "svg")
 {
-  @return #{"url('" + $pathToRoot + "assets/ui/images/" + $directory + $imagePrefix + $imageId + "." + $imageFormat + "')"};
+  @return #{"url('" + $pathToRoot + "assets/ui/images/" + $directory + $imagePrefix + $imageId + "." + $imageFormat"')"};
 }
 
 ////////////////////////////////////////

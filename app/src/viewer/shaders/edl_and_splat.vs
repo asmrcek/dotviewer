@@ -1,17 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
-// Vertex shader for EDL and Splat shape rendering.
-// Used if point shape is splat or if EDL is on.
-
-////////////////////////////////////////////////////////////////////////////////
-
-/**
- * The vertex shader is pretty minimal, since this whole shader program is
- * actually a screen-pass. So in vertex shader, we just compute vertex
- * coordinates like usual (the vertices are vertices of screen plane, not vertices
- * of point cloud!) and pass along its uv (uv will represent it's position
- * on the screen plane in the screen pass).
- */
+// Fragment shader for EDL and Splat shape rendering.
+// It's used only if point shape is splat and EDL is on.
 
 ////////////////////////////////////////////////////////////////////////////////
 // PRECISION DEFINITION
@@ -24,10 +14,6 @@ precision highp int;
 // --- ATTRIBUTES ---
 ////////////////////////////////////////////////////////////////////////////////
 
-// Beware that the following attributes are NOT attribute of
-// a point cloud's vertices / points, but attributes of vertices of screen plane
-// where we will write fragments to produce the final image.
-
 attribute vec3 position;
 attribute vec2 uv;
 
@@ -35,16 +21,16 @@ attribute vec2 uv;
 // --- UNIFORMS ---
 ////////////////////////////////////////////////////////////////////////////////
 
-uniform   mat4 modelMatrix;
-uniform   mat4 modelViewMatrix;
-uniform   mat4 projectionMatrix;
-uniform   mat4 viewMatrix;
+uniform mat4 modelMatrix;
+uniform mat4 modelViewMatrix;
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
 
 ////////////////////////////////////////////////////////////////////////////////
 // --- VARYINGS ---
 ////////////////////////////////////////////////////////////////////////////////
 
-varying   vec2 vUv;              // will get value of attribute vec2 uv, i.e. coordinates of the current screen plane vertex (point) into the texture where some image pass is saved
+varying vec2 vUv;              // will get value of attribute vec2 uv, i.e. coordinates of the current vertex (point) into the texture where some image pass is saved
 
 ////////////////////////////////////////////////////////////////////////////////
 // MAIN
@@ -52,7 +38,7 @@ varying   vec2 vUv;              // will get value of attribute vec2 uv, i.e. co
 
 void main()
 {
-  // just pass along the uv's of current vertex
+  // just pass along the uv's of current vertex (point)
   vUv = uv;
 
   // ... and compute its position like usual

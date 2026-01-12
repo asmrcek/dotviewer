@@ -85,7 +85,7 @@
     //padding-top: 1rem;
     //padding-bottom: 1rem;
 
-    // necessary to have border-left defined in normal definition, otherwise it
+    // necessary to have border-left defined in normal state, otherwise it
     // would jerk when we set the border when sub menu is opened
     //border-left: 1px solid transparent;
 
@@ -147,14 +147,7 @@
 
           "limitbox-activate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-activate", "svg"),
           "limitbox-deactivate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-deactivate", "svg"),
-          "limitbox-hide": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-hide", "svg"),
-
-          "cad-rendering-style-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe", "svg"),
-          "cad-rendering-style-wireframe-hidden-lines": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe-hidden-lines", "svg"),
-          "cad-rendering-style-shaded": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-shaded", "svg"),
-          "cad-rendering-style-flat-shaded": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-flat-shaded", "svg"),
-          "cad-rendering-style-shaded-and-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-shaded-and-wireframe", "svg"),
-          "cad-rendering-style-flat-shaded-and-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-flat-shaded-and-wireframe", "svg")
+          "limitbox-hide": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-hide", "svg")
   );
 
   /////////////////////////////////////

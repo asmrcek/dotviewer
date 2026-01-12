@@ -1,5 +1,0 @@
-C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Debug\DotviewerCadExporter.dll
-C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\bin\Debug\DotviewerCadExporter.pdb
-C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Debug\DotviewerCadExporter.csprojResolveAssemblyReference.cache
-C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Debug\DotviewerCadExporter.dll
-C:\projects\web\job\dotviewer\application\browser\tools\dotconverter\tools\revit\DotviewerCadExporter\DotviewerCadExporter\obj\Debug\DotviewerCadExporter.pdb

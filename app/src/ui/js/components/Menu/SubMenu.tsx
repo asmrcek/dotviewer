@@ -34,7 +34,7 @@ class SubMenu extends Component
 
       handleSubMenuButtonClick: PropTypes.func.isRequired,
 
-      // definition of all (sub)buttons in this submenu
+      // state of all (sub)buttons in this submenu
       subMenuButtonsState: PropTypes.object.isRequired,
     };
 

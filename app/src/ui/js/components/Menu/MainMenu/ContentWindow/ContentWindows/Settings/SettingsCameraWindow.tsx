@@ -21,8 +21,11 @@ import Slider, { createSliderWithTooltip } from "rc-slider";
 const SliderWithTooltip = createSliderWithTooltip (Slider);
 import Toggle from "react-toggle";
 
-import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
 
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
+import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 import {
   formatNormalizedValueToPercentString, formatValueToAngleInDegreesString,
   generateConverterAbsoluteRangeValueToNormalized,
@@ -30,24 +33,6 @@ import {
 } from "../../../../../../other/Settings/ValueAndNameConvertors";
 
 import {localization} from "../../../../../../other/Localization/Localization";
-import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
-import {
-  orbitNavPanSpeedMouseSelector
-} from "../../../../../../../../store/selectors";
-import {
-  changeCameraWarnAboutTargetNear} from "../../../../../../../../store/actions/cameraActions";
-import {
-  changeCurrentCameraNavigationCameraFarPerspective,
-  changeCurrentCameraNavigationCameraFovPerspective, changeCurrentCameraNavigationCameraNearPerspective,
-  changeCurrentCameraNavigationCameraZoomOrtho
-} from "../../../../../../../../store/actions/cameraActions";
-import {
-  currentCameraNavigationCameraFarPerspectiveSelector,
-  currentCameraNavigationCameraFovPerspectiveSelector,
-  currentCameraNavigationCameraNearPerspectiveSelector,
-  cameraWarnAboutTargetNearSelector,
-  currentCameraNavigationCameraZoomOrthoSelector
-} from "../../../../../../../../store/selectors/cameraSelectors";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -80,9 +65,6 @@ class SettingsCameraWindow extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
@@ -92,46 +74,39 @@ class SettingsCameraWindow extends Component
     //
     ////////////////////////////////////////////////
 
-    reduxWatchUiOld.watchChange(
+    this._cameraSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: currentCameraNavigationCameraFovPerspectiveSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "currentCameraNavigationCameraFovPerspectiveSelector ui",
+        cameraFovPerspective:
+          {
+            observedPropertyDefinition: store.getObservableStore ().cameraSettings.cameraFovPerspective,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        cameraZoomOrtho:
+          {
+            observedPropertyDefinition: store.getObservableStore ().cameraSettings.cameraZoomOrtho,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        cameraNear:
+          {
+            observedPropertyDefinition: store.getObservableStore ().cameraSettings.cameraNear,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        cameraFar:
+          {
+            observedPropertyDefinition: store.getObservableStore ().cameraSettings.cameraFar,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        cameraWarnAboutTargetNear:
+          {
+            observedPropertyDefinition: store.getObservableStore ().cameraSettings.cameraWarnAboutTargetNear,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
 
-    // TODO tmp off, gave problems, probably because we didn't create selectors/reducers etc. for it (we added some of those ad-hoc quickly but still fucked up, never mind, we'll be reworking the UI anyway)
-    // reduxWatchUiOld.watchChange(
-    //   {
-    //     selector: currentCameraNavigationCameraZoomOrthoSelector,
-    //     changeCallback: (value) => this.forceUpdate(),
-    //     fireOnInit: true,
-    //     propertyName: "currentCameraNavigationCameraZoomOrthoSelector ui",
-    //   });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: currentCameraNavigationCameraNearPerspectiveSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "currentCameraNavigationCameraNearPerspectiveSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: currentCameraNavigationCameraFarPerspectiveSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "currentCameraNavigationCameraFarPerspectiveSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: cameraWarnAboutTargetNearSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "cameraWarnAboutTargetNearSelector ui",
-      });
     ////////////////////////////////////////////////////////////
     // RENDER COMPONENTS MISC
     ////////////////////////////////////////////////////////////
@@ -186,9 +161,7 @@ class SettingsCameraWindow extends Component
    */
   _cameraFovPerspectiveOnChange = (value) =>
   {
-    //this._cameraSettings.cameraFovPerspective = value;
-
-    reduxActionsUiOld.changeCameraFovPerspective (value);
+    this._cameraSettings.cameraFovPerspective = value;
   };
 
   /**
@@ -196,9 +169,7 @@ class SettingsCameraWindow extends Component
    */
   _cameraNearOnChange = (valueAsNumber, valueAsString) =>
   {
-    //this._cameraSettings.cameraNear = valueAsNumber;
-
-    reduxActionsUiOld.changeCameraNear (valueAsNumber);
+    this._cameraSettings.cameraNear = valueAsNumber;
   };
 
   /**
@@ -206,9 +177,7 @@ class SettingsCameraWindow extends Component
    */
   _cameraFarOnChange = (valueAsNumber, valueAsString) =>
   {
-    //this._cameraSettings.cameraFar = valueAsNumber;
-
-    reduxActionsUiOld.changeCameraFar (valueAsNumber);
+    this._cameraSettings.cameraFar = valueAsNumber;
   };
 
   /**
@@ -218,9 +187,7 @@ class SettingsCameraWindow extends Component
    */
   _cameraZoomOrthoOnChange = (value) =>
   {
-    //this._cameraSettings.cameraZoomOrtho = value
-
-    reduxActionsUiOld.changeCameraZoomOrtho(value);
+    this._cameraSettings.cameraZoomOrtho = value
   };
 
   /**
@@ -230,9 +197,7 @@ class SettingsCameraWindow extends Component
   {
     const value = event.target.checked;
 
-    //this._cameraSettings.cameraWarnAboutTargetNear = value;
-
-    reduxActionsUiOld.changeCameraWarnAboutTargetNear (value);
+    this._cameraSettings.cameraWarnAboutTargetNear = value;
   };
 
   //////////////////////////////////////////////////////////////////////////////
@@ -262,7 +227,7 @@ class SettingsCameraWindow extends Component
               <div>Field of view</div>
               <div>
                 <SliderWithTooltip
-                  value={currentCameraNavigationCameraFovPerspectiveSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._cameraSettings.cameraFovPerspective}
                   onChange={this._cameraFovPerspectiveOnChange}
                   min={this._cameraFovPerspectiveSliderLimit.min}
                   max={this._cameraFovPerspectiveSliderLimit.max}
@@ -317,7 +282,7 @@ class SettingsCameraWindow extends Component
                   className="numeric-input"
                   min={0.01}
                   max={10000}
-                  value={currentCameraNavigationCameraNearPerspectiveSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._cameraSettings.cameraNear}
                   step={0.1}
                   precision={2}
                   onChange={this._cameraNearOnChange}
@@ -334,7 +299,7 @@ class SettingsCameraWindow extends Component
                   className="numeric-input"
                   min={1}
                   max={1000000000}
-                  value={currentCameraNavigationCameraFarPerspectiveSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._cameraSettings.cameraFar}
                   step={1000}
                   onChange={this._cameraFarOnChange}
                 />
@@ -347,7 +312,7 @@ class SettingsCameraWindow extends Component
               <div>
                 <Toggle
                   className="toggle-input"
-                  checked={cameraWarnAboutTargetNearSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  checked={this._cameraSettings.cameraWarnAboutTargetNear}
                   onChange={this._cameraWarnAboutTargetNearOnChange}
                 />
               </div>

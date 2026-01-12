@@ -613,7 +613,7 @@ $content-window-form-inputs-height: #{$main-menu-button-font-size + 2 * $content
   {
     @include center-vertically-translate;
 
-    // background color of toggle when it's "deactivated" (OFF definition, on the right)
+    // background color of toggle when it's "deactivated" (OFF state, on the right)
     &.react-toggle .react-toggle-track
     {
       $background-color: #814545;
@@ -625,7 +625,7 @@ $content-window-form-inputs-height: #{$main-menu-button-font-size + 2 * $content
       }
     }
 
-    // background color of toggle when it's "activated" (ON definition, on the left)
+    // background color of toggle when it's "activated" (ON state, on the left)
     &.react-toggle--checked .react-toggle-track
     {
       $background-color: #43894a;

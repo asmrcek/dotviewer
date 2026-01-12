@@ -17,7 +17,9 @@ import {SettingsOptions} from "../../ContentWidgets/SettingOptions";
 import {SettingOption} from "../../ContentWidgets/SettingOption";
 import {ContentWindowSubClassMixin} from "../../ContentWindowSubClassMixin";
 import {PointCloudMaterial} from "../../../../../../../../viewer/js/materials/PointCloudMaterial";
-
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 import {localization} from "../../../../../../other/Localization/Localization";
 
 import {
@@ -25,15 +27,6 @@ import {
 } from "three";
 
 import ColorPicker from "rc-color-picker";
-import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
-import {
-  orbitNavPanSpeedMouseSelector, singlePointColorSelector,
-  useSinglePointColorSelector
-} from "../../../../../../../../store/selectors";
-import {
-  changeSinglePointColor,
-  changeUseSinglePointColor
-} from "../../../../../../../../store/actions";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -67,9 +60,6 @@ class ColoringAttributesWindow extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
@@ -77,49 +67,48 @@ class ColoringAttributesWindow extends Component
 
     // To keep things simple, we will subscribe to all filtering settings
     // that exist. Almost the same code snippet can be found
-    // in PointCloudMaterial.ts constructor.
+    // in PointCloudMaterial.js constructor.
 
-    // TODO ditched filtering
     // create filtering subscription definitions, namespace by namespace
-    // /**
-    //  * Key = namespace of filtering setting, e.g. key can be "coloringFiltering".
-    //  * Value = definition of subscriptions for that filtering namespace.
-    //  *
-    //  * @type {Object.<string,SubscriptionDefinitions>}
-    //  * @private
-    //  */
-    // this._filteringSettingSubscriptions = {};
-    //
-    // // for each namespace
-    // for (let [curFilteringSettingsName, curFilteringSettings] of Object.entries(store.getObservableStore().filteringSettings))
-    // {
-    //   const curFilteringSettingsSubscription = {};
-    //   this._filteringSettingSubscriptions[curFilteringSettingsName] = curFilteringSettingsSubscription;
-    //
-    //   // for each property in namespace
-    //   for (let [observablePropertyName, observablePropertyDefinition] of Object.entries (curFilteringSettings))
-    //   {
-    //     curFilteringSettingsSubscription[observablePropertyName] =
-    //       {
-    //         observedPropertyDefinition: observablePropertyDefinition,
-    //         observedView: ValueVariantTypes.NORMAL, // or shader right away?
-    //
-    //         //changeCallback: flagUpdateShaderSource,
-    //       }
-    //   }
-    // }
-    //
-    // this._filteringSettings = {};
-    //
-    // // subscribe all filtering properties, namespace by namespace
-    // for (let [curFilteringSettingsName, curFilteringSettingsSubscriptions] of Object.entries(this._filteringSettingSubscriptions))
-    // {
-    //   //console.log("Will subscribe: ", curFilteringSettingsSubscriptions);
-    //
-    //   this._filteringSettings[curFilteringSettingsName] = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //     curFilteringSettingsSubscriptions
-    //   );
-    // }
+    /**
+     * Key = namespace of filtering setting, e.g. key can be "coloringFiltering".
+     * Value = definition of subscriptions for that filtering namespace.
+     *
+     * @type {Object.<string,SubscriptionDefinitions>}
+     * @private
+     */
+    this._filteringSettingSubscriptions = {};
+
+    // for each namespace
+    for (let [curFilteringSettingsName, curFilteringSettings] of Object.entries(store.getObservableStore().filteringSettings))
+    {
+      const curFilteringSettingsSubscription = {};
+      this._filteringSettingSubscriptions[curFilteringSettingsName] = curFilteringSettingsSubscription;
+
+      // for each property in namespace
+      for (let [observablePropertyName, observablePropertyDefinition] of Object.entries (curFilteringSettings))
+      {
+        curFilteringSettingsSubscription[observablePropertyName] =
+          {
+            observedPropertyDefinition: observablePropertyDefinition,
+            observedView: ValueVariantTypes.NORMAL, // or shader right away?
+
+            //changeCallback: flagUpdateShaderSource,
+          }
+      }
+    }
+
+    this._filteringSettings = {};
+
+    // subscribe all filtering properties, namespace by namespace
+    for (let [curFilteringSettingsName, curFilteringSettingsSubscriptions] of Object.entries(this._filteringSettingSubscriptions))
+    {
+      //console.log("Will subscribe: ", curFilteringSettingsSubscriptions);
+
+      this._filteringSettings[curFilteringSettingsName] = StoreObservation.subscribePropertiesForReactComponent (this, {},
+        curFilteringSettingsSubscriptions
+      );
+    }
 
     ////////////////////////////////////////////////////////////
 
@@ -127,69 +116,48 @@ class ColoringAttributesWindow extends Component
     // point cloud. Notice we're checking only some of attributes. That's
     // because not all attributes can be filtered.
 
-    // TODO ditched filtering
-    // this._allPresentAttributesFilteringSettings = [
-    //   this.props.viewerInterfaceForUi.isColorAttributePresent() && this.getColorFilteringSettings(),
-    //   this.props.viewerInterfaceForUi.isIntensityAttributePresent() && this.getIntensityFilteringSettings(),
-    //   this.props.viewerInterfaceForUi.isClassificationAttributePresent() && this.getClassificationFilteringSettings(),
-    //   this.props.viewerInterfaceForUi.isReturnNumberAttributePresent() && this.getReturnNumberFilteringSettings(),
-    //   this.props.viewerInterfaceForUi.isPointSourceIdAttributePresent() && this.getSourceFilteringSettings(),
-    // ].filter (attributeFilteringSettings => attributeFilteringSettings); // throw out falsy values
+    this._allPresentAttributesFilteringSettings = [
+      this.props.viewerInterfaceForUi.isColorAttributePresent() && this.getColorFilteringSettings(),
+      this.props.viewerInterfaceForUi.isIntensityAttributePresent() && this.getIntensityFilteringSettings(),
+      this.props.viewerInterfaceForUi.isClassificationAttributePresent() && this.getClassificationFilteringSettings(),
+      this.props.viewerInterfaceForUi.isReturnNumberAttributePresent() && this.getReturnNumberFilteringSettings(),
+      this.props.viewerInterfaceForUi.isPointSourceIdAttributePresent() && this.getSourceFilteringSettings(),
+    ].filter (attributeFilteringSettings => attributeFilteringSettings); // throw out falsy values
 
     // [DEV]
     window.coloringByAttributes = this;
 
     this._colorFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getColorFilteringSettings());
-    // TODO ditched filtering
-    // this._intensityFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getIntensityFilteringSettings());
-    // this._classificationFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getClassificationFilteringSettings());
-    // this._returnNumberFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getReturnNumberFilteringSettings());
-    // this._sourceFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getSourceFilteringSettings());
+    this._intensityFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getIntensityFilteringSettings());
+    this._classificationFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getClassificationFilteringSettings());
+    this._returnNumberFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getReturnNumberFilteringSettings());
+    this._sourceFilteringToggleOnChange = this._generateAttributeFilteringToggleOnChange (this.getSourceFilteringSettings());
 
     ///////////////////////
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: useSinglePointColorSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "useSinglePointColorSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: singlePointColorSelector,
-        changeCallback: (value) => {
-          this._singlePointColorHelper.fromArray (value);
-          this.forceUpdate()
-        },
-        fireOnInit: !true,
-        propertyName: "singlePointColorSelector ui",
-      });
     
-    // this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     useSinglePointColor:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.useSinglePointColor,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     singlePointColor:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.singlePointColor,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this._singlePointColorHelper.fromArray (value);
-    //         },
-    //       },
-    //   });
+    this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
+      {
+        useSinglePointColor:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.useSinglePointColor,
+            observedView: ValueVariantTypes.NORMAL,
+          },
+
+        singlePointColor:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.singlePointColor,
+            observedView: ValueVariantTypes.NORMAL,
+            
+            changeCallback: (value) =>
+            {
+              this._singlePointColorHelper.fromArray (value);
+            },
+          },
+      });
 
     // TODO if we allow firing initial change callbacks for subscribed properties, we don't have to do this
     // (but we still need to do new Color(), and we would need to move this before the subscriptions)
-    this._singlePointColorHelper = new Color().fromArray (singlePointColorSelector(reduxStoreUiOld.getState()));
+    this._singlePointColorHelper = new Color().fromArray (this._materialSettings.singlePointColor);
   }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -201,11 +169,7 @@ class ColoringAttributesWindow extends Component
    */
   getColorFilteringSettings()
   {
-
-    //return this._filteringSettings.colorFiltering;
-
-    // TODO ditched filtering
-    return null;
+    return this._filteringSettings.colorFiltering;
   }
 
   /**
@@ -232,14 +196,13 @@ class ColoringAttributesWindow extends Component
     return this._filteringSettings.heightFiltering;
   }
 
-  // rgb height was deprecated
-  // /**
-  //  * @returns {Subscriber}
-  //  */
-  // getRgbHeightFilteringSettings()
-  // {
-  //   return this._filteringSettings.rgbHeightFiltering;
-  // }
+  /**
+   * @returns {Subscriber}
+   */
+  getRgbHeightFilteringSettings()
+  {
+    return this._filteringSettings.rgbHeightFiltering;
+  }
 
   /**
    * @returns {Subscriber}
@@ -336,9 +299,6 @@ class ColoringAttributesWindow extends Component
   {
     return function attributeFilteringToggleOnChange (event)
     {
-      // TODO we ditched filtering, so for now fuk it
-      return;
-
       const value = event.target.checked;
 
       if (value)
@@ -362,9 +322,7 @@ class ColoringAttributesWindow extends Component
   {
     const value = event.target.checked;
 
-    //this._materialSettings.useSinglePointColor = value;
-
-    reduxActionsUiOld.changeUseSinglePointColor (value);
+    this._materialSettings.useSinglePointColor = value;
   };
 
   /**
@@ -375,29 +333,16 @@ class ColoringAttributesWindow extends Component
     this._singlePointColorHelper.setStyle(hexColor);
 
     // save into store as array, since that's how colors are stored in it
-    reduxActionsUiOld.changeSinglePointColor ([
+    this._materialSettings.singlePointColor = [
       this._singlePointColorHelper.r,
       this._singlePointColorHelper.g,
       this._singlePointColorHelper.b,
-      1.0,
 
       // Don't change the alpha, leave it be with its current value.
       // It's not necessary for user to change alpha, so we forbid that, which
       // is good because color picker widget takes up less space.
       //this._materialSettings.singlePointColor[3],
-    ]);
-
-    // // save into store as array, since that's how colors are stored in it
-    // this._materialSettings.singlePointColor = [
-    //   this._singlePointColorHelper.r,
-    //   this._singlePointColorHelper.g,
-    //   this._singlePointColorHelper.b,
-    //
-    //   // Don't change the alpha, leave it be with its current value.
-    //   // It's not necessary for user to change alpha, so we forbid that, which
-    //   // is good because color picker widget takes up less space.
-    //   //this._materialSettings.singlePointColor[3],
-    // ];
+    ];
 
     // Note: when the color is e.g. black or white, or generally is located
     // near the left edge of color picker panel visualization, the color picker
@@ -441,12 +386,7 @@ class ColoringAttributesWindow extends Component
                      cssClass="coloring-attributes"
         ref={this._showHideSlideComponentRef}
       >
-        {
-          /* TODO ditched filtering */
-          true
-          /*this._isAttributeFiltered (this._filteringSettings.colorFiltering)*/
-
-          &&
+        {this._isAttributeFiltered (this._filteringSettings.colorFiltering) &&
         <React.Fragment>
           <ContentSection caption="Point color">
             <SettingsOptions>
@@ -456,13 +396,13 @@ class ColoringAttributesWindow extends Component
                 <div>
                   <Toggle
                     className="toggle-input"
-                    checked={useSinglePointColorSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    checked={this._materialSettings.useSinglePointColor}
                     onChange={this._useSingleColorOnChange}
                   />
                 </div>
               </SettingOption>
 
-              {useSinglePointColorSelector(this.props.viewerInterfaceForUi.getStore().getState()) &&
+              {this._materialSettings.useSinglePointColor &&
               <React.Fragment>
                 <SettingOption
                   explanationNew={localization.settingsColoringAttributesWindow__customColor}>
@@ -489,85 +429,79 @@ class ColoringAttributesWindow extends Component
           <SettingsOptions columnCaptions={["Attribute", "Visible"]}>
 
             {
-              //this.props.viewerInterfaceForUi.isColorAttributePresent() &&
-
-              // TODO Toggling color on/off wont work now, since we ditched filtering and hardcoded color filtering into shaders.
+              this.props.viewerInterfaceForUi.isColorAttributePresent() &&
 
               <SettingOption>
                 <div>Color</div>
                 <div>
                   <Toggle
                     className="toggle-input"
-                    // TODO ditched
-                    // checked={this._isAttributeFiltered (this._filteringSettings.colorFiltering)}
-                    checked={true}
+                    checked={this._isAttributeFiltered (this._filteringSettings.colorFiltering)}
                     onChange={this._colorFilteringToggleOnChange}
                   />
                 </div>
               </SettingOption>
             }
 
-            {/* CURRENTLY OUT, because we ditched filtering (at least for now) */}
+            {
+              this.props.viewerInterfaceForUi.isIntensityAttributePresent() &&
 
-            {/*{*/}
-              {/*this.props.viewerInterfaceForUi.isIntensityAttributePresent() &&*/}
+              <SettingOption>
+                <div>Intensity</div>
+                <div>
+                  <Toggle
+                    className="toggle-input"
+                    checked={this._isAttributeFiltered (this.getIntensityFilteringSettings())}
+                    onChange={this._intensityFilteringToggleOnChange}
+                  />
+                </div>
+              </SettingOption>
+            }
 
-              {/*<SettingOption>*/}
-                {/*<div>Intensity</div>*/}
-                {/*<div>*/}
-                  {/*<Toggle*/}
-                    {/*className="toggle-input"*/}
-                    {/*checked={this._isAttributeFiltered (this.getIntensityFilteringSettings())}*/}
-                    {/*onChange={this._intensityFilteringToggleOnChange}*/}
-                  {/*/>*/}
-                {/*</div>*/}
-              {/*</SettingOption>*/}
-            {/*}*/}
+            {
+              this.props.viewerInterfaceForUi.isClassificationAttributePresent() &&
 
-            {/*{*/}
-              {/*this.props.viewerInterfaceForUi.isClassificationAttributePresent() &&*/}
+              <SettingOption>
+                <div>Classification</div>
+                <div>
+                  <Toggle
+                    className="toggle-input"
+                    checked={this._isAttributeFiltered (this.getClassificationFilteringSettings())}
+                    onChange={this._classificationFilteringToggleOnChange}
+                  />
+                </div>
+              </SettingOption>
+            }
 
-              {/*<SettingOption>*/}
-                {/*<div>Classification</div>*/}
-                {/*<div>*/}
-                  {/*<Toggle*/}
-                    {/*className="toggle-input"*/}
-                    {/*checked={this._isAttributeFiltered (this.getClassificationFilteringSettings())}*/}
-                    {/*onChange={this._classificationFilteringToggleOnChange}*/}
-                  {/*/>*/}
-                {/*</div>*/}
-              {/*</SettingOption>*/}
-            {/*}*/}
+            {
+              this.props.viewerInterfaceForUi.isReturnNumberAttributePresent() &&
 
-            {/*{*/}
-              {/*this.props.viewerInterfaceForUi.isReturnNumberAttributePresent() &&*/}
+              <SettingOption>
+                <div>Return Number</div>
+                <div>
+                  <Toggle
+                    className="toggle-input"
+                    checked={this._isAttributeFiltered (this.getReturnNumberFilteringSettings())}
+                    onChange={this._returnNumberFilteringToggleOnChange}
+                  />
+                </div>
+              </SettingOption>
+            }
 
-              {/*<SettingOption>*/}
-                {/*<div>Return Number</div>*/}
-                {/*<div>*/}
-                  {/*<Toggle*/}
-                    {/*className="toggle-input"*/}
-                    {/*checked={this._isAttributeFiltered (this.getReturnNumberFilteringSettings())}*/}
-                    {/*onChange={this._returnNumberFilteringToggleOnChange}*/}
-                  {/*/>*/}
-                {/*</div>*/}
-              {/*</SettingOption>*/}
-            {/*}*/}
+            {
+              this.props.viewerInterfaceForUi.isPointSourceIdAttributePresent() &&
 
-            {/*{*/}
-              {/*this.props.viewerInterfaceForUi.isPointSourceIdAttributePresent() &&*/}
-
-              {/*<SettingOption>*/}
-                {/*<div>Point Source</div>*/}
-                {/*<div>*/}
-                  {/*<Toggle*/}
-                    {/*className="toggle-input"*/}
-                    {/*checked={this._isAttributeFiltered (this.getSourceFilteringSettings())}*/}
-                    {/*onChange={this._sourceFilteringToggleOnChange}*/}
-                  {/*/>*/}
-                {/*</div>*/}
-              {/*</SettingOption>*/}
-            {/*}*/}
+              <SettingOption>
+                <div>Point Source</div>
+                <div>
+                  <Toggle
+                    className="toggle-input"
+                    checked={this._isAttributeFiltered (this.getSourceFilteringSettings())}
+                    onChange={this._sourceFilteringToggleOnChange}
+                  />
+                </div>
+              </SettingOption>
+            }
 
 
 

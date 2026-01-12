@@ -218,7 +218,7 @@ $menu-base-background-color-lighter: lighten($menu-base-background-color,6%);
     padding-top: 1rem;
     padding-bottom: 1rem;
 
-    // necessary to have border-left defined in normal definition, otherwise it
+    // necessary to have border-left defined in normal state, otherwise it
     // would jerk when we set the border when sub menu is opened
     border-left: 1px solid transparent;
 
@@ -393,7 +393,7 @@ $tool-menu-submenu-button-width: 19rem;
       padding-top: 0.3rem;
       padding-bottom: 0.3rem;
 
-      // necessary to have border-top defined in normal definition, otherwise it
+      // necessary to have border-top defined in normal state, otherwise it
       // would jerk when we set the border when sub menu is opened
       border-top: 1px solid transparent;
       border-left: none;

@@ -6,14 +6,9 @@ import classNames from "classnames";
 import {Notification} from "../Notification/Notification";
 import {localization} from "../../other/Localization/Localization";
 import {ShowHideSlideAnimation, slideShowHideBottomToTopAnimationStyle} from "../../other/SimpleAnimation/ShowHideSlideAnimation/ShowHideSlideAnimation";
-
+import {StoreObservation} from "../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../viewer/js/enums/EnumInfos";
 import {ViewerInterfaceForUi} from "../../other/CommunicationInterfaces/ViewerInterfaceForUi";
-import {changeShowHelpBar} from "../../../../store/actions";
-import {reduxActionsUiOld} from "../../../../store/StateManager";
-import {
-  orbitNavPanSpeedMouseSelector,
-  showHelpBarSelector
-} from "../../../../store/selectors";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -67,57 +62,33 @@ class HelpBar extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
     const store = this.props.viewerInterfaceForUi.getStore();
 
-    reduxWatchUiOld.watchChange(
+    this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: showHelpBarSelector,
-        changeCallback: (value) => {
-          if (value)
+        showHelpBar:
           {
-            //this.showHelpBar();
-            this.showWithoutAnimation();
-          }
-          else
-          {
-            //this.hideHelpBar();
-            this.hideWithoutAnimation();
-          }
+            observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
+            observedView: ValueVariantTypes.NORMAL,
 
-          this.forceUpdate();
+            changeCallback: (value) =>
+            {
+              if (value)
+              {
+                //this.showHelpBar();
+                this.showWithoutAnimation();
+              }
+              else
+              {
+                //this.hideHelpBar();
+                this.hideWithoutAnimation();
+              }
+            },
           },
-        fireOnInit: true,
-        propertyName: "showHelpBarSelector ui",
       });
-
-    // this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     showHelpBar:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           if (value)
-    //           {
-    //             //this.showHelpBar();
-    //             this.showWithoutAnimation();
-    //           }
-    //           else
-    //           {
-    //             //this.hideHelpBar();
-    //             this.hideWithoutAnimation();
-    //           }
-    //         },
-    //       },
-    //   });
 
     ///////////////////////////////////////////////
     // SLIDING SHOW/HIDE ANIMATIONS
@@ -196,7 +167,7 @@ class HelpBar extends Component
   };
 
   /**
-   * Creates definition update object that will change opened definition of the help bar
+   * Creates state update object that will change opened state of the help bar
    * (i.e. if it's visible).
    *
    * @param   {boolean} openedState   TRUE if help bar should be opened (shown)
@@ -219,7 +190,7 @@ class HelpBar extends Component
   }
 
   /**
-   * Creates definition update object that will make text to be displayed
+   * Creates state update object that will make text to be displayed
    * in the help bar.
    *
    * @param   {string}  helpText            the text to be displayed
@@ -317,9 +288,7 @@ class HelpBar extends Component
    */
   handleHelpBarHideClick = (event) =>
   {
-    //this._generalSettings.showHelpBar = false;
-
-    reduxActionsUiOld.changeShowHelpBar(false);
+    this._generalSettings.showHelpBar = false;
 
     this.hideSlide();
   };
@@ -374,7 +343,7 @@ class HelpBar extends Component
    *
    * @param {LocalizationText} [helpTextLocalizationRetriever]
    */
-  static displayHelpText (helpTextLocalizationRetriever?)
+  static displayHelpText (helpTextLocalizationRetriever)
   {
     HelpBar._instance._displayHelpText (helpTextLocalizationRetriever);
   }

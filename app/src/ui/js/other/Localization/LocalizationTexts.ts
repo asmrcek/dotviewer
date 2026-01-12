@@ -536,7 +536,7 @@ const LocalizationTexts =
 
     settingsOtherWindow__showStatusIndicator:
       {
-        mouseDevice: "Turn on/off on-screen icons that indicate current navigation type, limitbox definition etc.",
+        mouseDevice: "Turn on/off on-screen icons that indicate current navigation type, limitbox state etc.",
       },
 
     settingsOtherWindow__limitboxClippingMode:

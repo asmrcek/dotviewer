@@ -20,9 +20,10 @@ import Select from "react-select";
 import Slider, { createSliderWithTooltip } from "rc-slider";
 import Toggle from "react-toggle";
 
-
-
+import {StoreObservation} from "../../../../../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../../../../../viewer/js/enums/EnumInfos";
 import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
+import {Enums} from "../../../../../../../../viewer/js/enums/Enums";
 import {
   formatNormalizedValueToPercentString, formatValueToAngleInDegreesString,
   generateConverterAbsoluteRangeValueToNormalized,
@@ -30,18 +31,6 @@ import {
 } from "../../../../../../other/Settings/ValueAndNameConvertors";
 
 import {localization} from "../../../../../../other/Localization/Localization";
-import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
-import {
-  clipModeSelector,
-  orbitNavPanSpeedMouseSelector,
-  showHelpBarSelector,
-  showStatusIndicatorSelector
-} from "../../../../../../../../store/selectors";
-import {
-  changeClipMode, changeShowHelpBar,
-  changeShowStatusIndicator
-} from "../../../../../../../../store/actions";
-import {ClipMode} from "../../../../../../../../types/enums";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -74,9 +63,6 @@ class SettingsOtherWindow extends Component
     // SUBSCRIPTIONS
     ////////////////////////////////////////////////////////////
 
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
-
     /**
      * @type {SettingsStore}
      */
@@ -86,54 +72,29 @@ class SettingsOtherWindow extends Component
     //
     ////////////////////////////////////////////////
 
-    reduxWatchUiOld.watchChange(
+    this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: clipModeSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "clipModeSelector ui",
+        clipMode:
+          {
+            observedPropertyDefinition: store.getObservableStore ().materialSettings.clipMode,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
 
-
-    reduxWatchUiOld.watchChange(
+    this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: showHelpBarSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "showHelpBarSelector ui",
-      });
+        showHelpBar:
+          {
+            observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
+            observedView: ValueVariantTypes.NORMAL,
+          },
 
-    reduxWatchUiOld.watchChange(
-      {
-        selector: showStatusIndicatorSelector,
-        changeCallback: (value) => this.forceUpdate(),
-        fireOnInit: true,
-        propertyName: "showStatusIndicatorSelector ui",
+        showStatusIndicator:
+          {
+            observedPropertyDefinition: store.getObservableStore ().generalSettings.showStatusIndicator,
+            observedView: ValueVariantTypes.NORMAL,
+          },
       });
-
-    // this._materialSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     clipMode:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().materialSettings.clipMode,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
-    //
-    // this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     showHelpBar:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //
-    //     showStatusIndicator:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().generalSettings.showStatusIndicator,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //       },
-    //   });
   }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -151,9 +112,7 @@ class SettingsOtherWindow extends Component
   {
     const value = event.target.checked;
 
-    //this._generalSettings.showHelpBar = value;
-
-    reduxActionsUiOld.changeShowHelpBar (value)
+    this._generalSettings.showHelpBar = value;
   };
 
   /**
@@ -163,9 +122,7 @@ class SettingsOtherWindow extends Component
   {
     const value = event.target.checked;
 
-    //this._generalSettings.showStatusIndicator = value;
-
-    reduxActionsUiOld.changeShowStatusIndicator (value);
+    this._generalSettings.showStatusIndicator = value;
   };
 
   /**
@@ -173,8 +130,7 @@ class SettingsOtherWindow extends Component
    */
   _clipModeOnChange = (selectedOption) =>
   {
-    reduxActionsUiOld.changeClipMode (selectedOption.value);
-    //this._materialSettings.clipMode = selectedOption.value;
+    this._materialSettings.clipMode = selectedOption.value;
   };
 
   //////////////////////////////////////////////////////////////////////////////
@@ -199,9 +155,9 @@ class SettingsOtherWindow extends Component
 
     const limitboxClipModeOptions =
       [
-        ClipMode.OUTSIDE,
-        ClipMode.INSIDE,
-        //ClipMode.HIGHLIGHT_INSIDE,
+        Enums.MaterialSettings.clipMode.OUTSIDE,
+        Enums.MaterialSettings.clipMode.INSIDE,
+        //Enums.MaterialSettings.clipMode.HIGHLIGHT_INSIDE,
       ].map (clipModeEnumValue =>
       {
         return {
@@ -232,7 +188,7 @@ class SettingsOtherWindow extends Component
               <div>
                 <Toggle
                   className="toggle-input"
-                  checked={showHelpBarSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  checked={this._generalSettings.showHelpBar}
                   onChange={this._showHelpBarOnChange}
                 />
               </div>
@@ -244,7 +200,7 @@ class SettingsOtherWindow extends Component
               <div>
                 <Toggle
                   className="toggle-input"
-                  checked={showStatusIndicatorSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  checked={this._generalSettings.showStatusIndicator}
                   onChange={this._showStatusIndicatorOnChange}
                 />
               </div>
@@ -261,7 +217,7 @@ class SettingsOtherWindow extends Component
                 <Select
                   autosize={true}
                   className="select-input"
-                  value={clipModeSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                  value={this._materialSettings.clipMode}
                   onChange={this._clipModeOnChange}
                   options={limitboxClipModeOptions}
                   clearable={false}

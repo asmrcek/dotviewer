@@ -1,21 +1,7 @@
-
+import {Enums} from "../../../../viewer/js/enums/Enums";
 import {ValueAndNameConvertors} from "./ValueAndNameConvertors";
-import {
-  DisplayQualityPresets,
-  PointShape,
-  PointSizeType
-} from "../../../../types/enums";
-import {
-  changeDisplayMaxVisiblePoints,
-  changeDisplayMinNodePixelSize,
-  changeDisplayResolutionCoeff, changePointShape, changePointSizeType,
-  changeUseEdl
-} from "../../../../store/actions";
-import {reduxActionsUiOld} from "../../../../store/StateManager";
 
 ////////////////////////////////////////////////////////////////////////////////
-
-// FIXME wont work anymore, must be fixed to account for redux store
 
 /**
  * Utility methods for display settings. Currently used to set appropriate
@@ -48,70 +34,70 @@ const DisplayQualitySettingsUtils =
      */
     QUALITY_PRESETS:
       {
-        [DisplayQualityPresets.HIDEOUS_QUALITY]:
+        [Enums.DisplayQualityPresets.HIDEOUS_QUALITY]:
           {
-            pointQuality: PointShape.SQUARE,
-            pointSizeType: PointSizeType.FIXED,
+            pointQuality: Enums.MaterialSettings.pointShape.SQUARE,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.FIXED,
             levelOfDetail: 0.0,
             maxVisiblePoints: 0.5,
             shading: false,
             resolution: 0.3,
           },
 
-        [DisplayQualityPresets.VERY_LOW_QUALITY]:
+        [Enums.DisplayQualityPresets.VERY_LOW_QUALITY]:
           {
-            pointQuality: PointShape.SQUARE,
-            pointSizeType: PointSizeType.FIXED,
+            pointQuality: Enums.MaterialSettings.pointShape.SQUARE,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.FIXED,
             levelOfDetail: 0.2,
             maxVisiblePoints: 1.0,
             shading: false,
             resolution: 0.4,
           },
 
-        [DisplayQualityPresets.LOW_QUALITY]:
+        [Enums.DisplayQualityPresets.LOW_QUALITY]:
           {
-            pointQuality: PointShape.SQUARE,
-            pointSizeType: PointSizeType.ADAPTIVE,
+            pointQuality: Enums.MaterialSettings.pointShape.SQUARE,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.ADAPTIVE,
             levelOfDetail: 0.3,
             maxVisiblePoints: 1.5,
             shading: false,
             resolution: 0.5,
           },
 
-        [DisplayQualityPresets.MEDIUM_QUALITY]:
+        [Enums.DisplayQualityPresets.MEDIUM_QUALITY]:
           {
-            pointQuality: PointShape.CIRCLE,
-            pointSizeType: PointSizeType.ADAPTIVE,
+            pointQuality: Enums.MaterialSettings.pointShape.CIRCLE,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.ADAPTIVE,
             levelOfDetail: 0.45,
             maxVisiblePoints: 2.0,
             shading: false,
             resolution: 1.0,
           },
 
-        [DisplayQualityPresets.HIGH_QUALITY]:
+        [Enums.DisplayQualityPresets.HIGH_QUALITY]:
           {
-            pointQuality: PointShape.PARABOLOID,
-            pointSizeType: PointSizeType.ADAPTIVE,
+            pointQuality: Enums.MaterialSettings.pointShape.PARABOLOID,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.ADAPTIVE,
             levelOfDetail: 0.55,
             maxVisiblePoints: 3.0,
             shading: false,
             resolution: 1.0,
           },
 
-        [DisplayQualityPresets.VERY_HIGH_QUALITY]:
+        [Enums.DisplayQualityPresets.VERY_HIGH_QUALITY]:
           {
-            pointQuality: PointShape.PARABOLOID,
-            pointSizeType: PointSizeType.ADAPTIVE,
+            pointQuality: Enums.MaterialSettings.pointShape.PARABOLOID,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.ADAPTIVE,
             levelOfDetail: 0.65,
             maxVisiblePoints: 4.0,
             shading: true,
             resolution: 1.0,
           },
 
-        [DisplayQualityPresets.BEAUTIFUL_QUALITY]:
+        [Enums.DisplayQualityPresets.BEAUTIFUL_QUALITY]:
           {
-            pointQuality: PointShape.SPLAT,
-            pointSizeType: PointSizeType.ADAPTIVE,
+            pointQuality: Enums.MaterialSettings.pointShape.SPLAT,
+            pointSizeType: Enums.MaterialSettings.pointSizeType.ADAPTIVE,
             levelOfDetail: 0.8,
             maxVisiblePoints: 5.0,
             shading: true,
@@ -128,7 +114,7 @@ const DisplayQualitySettingsUtils =
      */
     setDisplayQualityFromPreset (qualityPreset, store)
     {
-      if (qualityPreset === DisplayQualityPresets.CUSTOM_QUALITY)
+      if (qualityPreset === Enums.DisplayQualityPresets.CUSTOM_QUALITY)
       {
         // nothing needs to be done here, since the quality is custom,
         // corresponding values from store will be used
@@ -153,9 +139,7 @@ const DisplayQualitySettingsUtils =
 
         // we'll be setting values in store directly, so don't forget to
         // use .setValue() when assigning
-        //const observableStore = store.getObservableStore();
-
-        //const observableStore = store;
+        const observableStore = store.getObservableStore();
 
         const converter = ValueAndNameConvertors.settingsDisplayWindow;
         
@@ -163,25 +147,17 @@ const DisplayQualitySettingsUtils =
 
         // Don't forget to convert values from UI "data type" to
         // viewer "data type". Be careful, we do this manually, so we have to
-        // remember which properties have different "data definition".
+        // remember which properties have different "data types".
 
         // (better to update EDL and display resolution as first ones, otherwise
         // the image may "jump" for a little while sometimes, at least in Firefox 61)
+        observableStore.materialSettings.useEDL.setValue (qualityPresetDef.shading);
+        observableStore.displaySettings.displayResolutionCoeff.setValue (converter.resolution.valueConversion.uiToViewer (qualityPresetDef.resolution));
 
-        reduxActionsUiOld.changeUseEdl (qualityPresetDef.shading);
-        //observableStore.materialSettings.useEDL.setValue (qualityPresetDef.shading);
-        //reduxActionsUiOld.changeDisplayResolutionCoeff (converter.resolution.valueConversion.uiToViewer (qualityPresetDef.resolution).toArray());
-        reduxActionsUiOld.changeDisplayResolutionCoeff (converter.resolution.valueConversion.uiToViewer (qualityPresetDef.resolution));
-        //observableStore.displaySettings.displayResolutionCoeff.setValue (converter.resolution.valueConversion.uiToViewer (qualityPresetDef.resolution));
-
-        reduxActionsUiOld.changePointShape (qualityPresetDef.pointQuality);
-        //observableStore.materialSettings.pointShape.setValue (qualityPresetDef.pointQuality);
-        reduxActionsUiOld.changePointSizeType (qualityPresetDef.pointSizeType);
-        //observableStore.materialSettings.pointSizeType.setValue (qualityPresetDef.pointSizeType);
-        reduxActionsUiOld.changeDisplayMinNodePixelSize (converter.levelOfDetail.valueConversion.uiToViewer (qualityPresetDef.levelOfDetail));
-        //observableStore.displaySettings.displayMinNodePixelSize.setValue (converter.levelOfDetail.valueConversion.uiToViewer (qualityPresetDef.levelOfDetail));
-        reduxActionsUiOld.changeDisplayMaxVisiblePoints (converter.maxVisiblePoints.valueConversion.uiToViewer (qualityPresetDef.maxVisiblePoints));
-        //observableStore.displaySettings.displayMaxVisiblePoints.setValue (converter.maxVisiblePoints.valueConversion.uiToViewer (qualityPresetDef.maxVisiblePoints));
+        observableStore.materialSettings.pointShape.setValue (qualityPresetDef.pointQuality);
+        observableStore.materialSettings.pointSizeType.setValue (qualityPresetDef.pointSizeType);
+        observableStore.displaySettings.displayMinNodePixelSize.setValue (converter.levelOfDetail.valueConversion.uiToViewer (qualityPresetDef.levelOfDetail));
+        observableStore.displaySettings.displayMaxVisiblePoints.setValue (converter.maxVisiblePoints.valueConversion.uiToViewer (qualityPresetDef.maxVisiblePoints));
       }
     },
   };

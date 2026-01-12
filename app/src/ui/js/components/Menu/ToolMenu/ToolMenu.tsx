@@ -5,37 +5,22 @@ import classNames from "classnames";
 
 import {confirmAlert} from "react-confirm-alert";
 
-import {MenuButton} from "../MenuButton";
-import {SubMenu} from "../SubMenu";
+import {MenuButton} from "../MenuButton.js";
+import {SubMenu} from "../SubMenu.js";
 import {ViewerInterfaceForUi} from "../../../other/CommunicationInterfaces/ViewerInterfaceForUi";
 import {HelpBar} from "../../HelpBar/HelpBar";
 import {localization} from "../../../other/Localization/Localization";
 import {Menu} from "../Menu";
-
+import {Enums} from "../../../../../viewer/js/enums/Enums";
 
 import {MasterNavigation} from "../../../../../viewer/js/navigation/MasterNavigation";
-
-
+import {StoreObservation} from "../../../../../viewer/js/store/StoreObservation";
+import {ValueVariantTypes} from "../../../../../viewer/js/enums/EnumInfos";
 
 import {MenuSubClassMixin} from "../MenuSubClassMixin";
 
 import {Notification} from "../../Notification/Notification";
 import {PointInfoManager} from "../../PointInfo/PointInfoManager";
-import {reduxActionsUiOld} from "../../../../../store/StateManager";
-import {
-  changeNavigationType
-} from "../../../../../store/actions";
-import {NavigationType} from "../../../../../types/enums";
-import {
-  navigationTypeSelector
-} from "../../../../../store/selectors";
-
-import {CameraSideViews} from "../../../../../viewer/js/view/masterCameraUtils";
-import {
-  limitboxActiveSelector,
-  limitboxVisibleSelector
-} from "../../../../../store/selectors/volumes/boxVolumesSelectors";
-import {changeLimitboxActive} from "../../../../../store/actions/volumes/boxVolumesActions";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -68,9 +53,6 @@ class ToolMenu extends Component
     ///////////////////////////////////////////////
     // HELPER VARIABLES
     ///////////////////////////////////////////////
-
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
 
     // Note: We can save store-related variables right now because the store
     // won't change (meaning its reference, i.e. it will be still the same
@@ -142,7 +124,7 @@ class ToolMenu extends Component
      * IMPORTANT:
      * 'this' will be bounded to Menu instance when the callback is executed.
      * This means that if you need to access 'this' in context
-     * of Menu "subclass", i.e. if you want to access methods or definition of that
+     * of Menu "subclass", i.e. if you want to access methods or state of that
      * "subclass", which you very often do want, you'll have to save 'this'
      * into variable and use that variable in action callback. Example:
      *
@@ -238,10 +220,9 @@ class ToolMenu extends Component
                     {
                       console.log("limitboxActivate action!");
 
-                      //limitboxSettings.limitboxActive = true;
-                      reduxActionsUiOld.changeLimitboxActive (true);
+                      limitboxSettings.limitboxActive = true;
 
-                      // TODO if we change limitbox definition from app, it will be out of sync with menu,
+                      // TODO if we change limitbox state from app, it will be out of sync with menu,
                       //      necessary to resolve button visibilities depending on store
                       // TODO is this still relevant?
                     },
@@ -259,8 +240,7 @@ class ToolMenu extends Component
                     {
                       console.log("limitboxDeactivate action!");
 
-                      //limitboxSettings.limitboxActive = false;
-                      reduxActionsUiOld.changeLimitboxActive (false);
+                      limitboxSettings.limitboxActive = false;
                     },
                   },
 
@@ -298,8 +278,7 @@ class ToolMenu extends Component
                     {
                       console.log("limitboxShow action!", this);
 
-                      //limitboxSettings.limitboxVisible = true;
-                      reduxActionsUiOld.changeLimitboxVisible (true);
+                      limitboxSettings.limitboxVisible = true;
                     },
                   },
 
@@ -315,8 +294,7 @@ class ToolMenu extends Component
                     {
                       console.log("limitboxHide action!", this);
 
-                      //limitboxSettings.limitboxVisible = false;
-                      reduxActionsUiOld.changeLimitboxVisible (false);
+                      limitboxSettings.limitboxVisible = false;
                     },
                   },
               },
@@ -502,10 +480,10 @@ class ToolMenu extends Component
                     {
                       console.log ("viewReset action!");
 
-                      //this.props.viewerInterfaceForUi.getViewerInstance().appControl.masterNavigation.setSideView(CameraSideViews)
+                      //this.props.viewerInterfaceForUi.getViewerInstance().appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews)
 
                       // Alternative to how we did an action e.g. like limitbox reset - we just invoke it directly
-                      _this._viewer.appControl._masterCamera.fitObjectToScreen();
+                      _this._viewer.appControl.masterNavigation.fitNodeToScreen();
                     },
                   },
 
@@ -521,7 +499,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewLeft action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.LEFT_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.LEFT_VIEW);
                     },
                   },
 
@@ -537,7 +515,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewRight action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.RIGHT_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.RIGHT_VIEW);
                     },
                   },
 
@@ -553,7 +531,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewTop action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.TOP_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.TOP_VIEW);
                     },
                   },
 
@@ -569,7 +547,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewBottom action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.BOTTOM_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.BOTTOM_VIEW);
                     },
                   },
 
@@ -585,7 +563,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewFront action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.FRONT_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.FRONT_VIEW);
                     },
                   },
 
@@ -601,7 +579,7 @@ class ToolMenu extends Component
                     {
                       console.log ("viewBack action!");
 
-                      _this._viewer.appControl._masterCamera.setSideView(CameraSideViews.BACK_VIEW);
+                      _this._viewer.appControl.masterNavigation.setSideView(MasterNavigation.CameraSideViews.BACK_VIEW);
                     },
                   },
               },
@@ -676,11 +654,7 @@ class ToolMenu extends Component
                     {
                       console.log ("navigationOrbit action!");
 
-                      //navigationSettings.navigationType = Enums.NavigationSettings.navigationType.ORBIT_NAVIGATION;
-
-                      reduxActionsUiOld.changeNavigationType (NavigationType.ORBIT_NAVIGATION);
-
-
+                      navigationSettings.navigationType = Enums.NavigationSettings.navigationType.ORBIT_NAVIGATION;
 
                       setTimeout(() => HelpBar.displayHelpText (localization.navigation__orbitInstructions), 250);
                     },
@@ -698,8 +672,7 @@ class ToolMenu extends Component
                     {
                       console.log ("navigationFly action!");
 
-                      //navigationSettings.navigationType = Enums.NavigationSettings.navigationType.FLY_NAVIGATION;
-                      reduxActionsUiOld.changeNavigationType (NavigationType.FLY_NAVIGATION);
+                      navigationSettings.navigationType = Enums.NavigationSettings.navigationType.FLY_NAVIGATION;
 
                       setTimeout(() => HelpBar.displayHelpText (localization.navigation__flyInstructions), 250);
                     },
@@ -717,9 +690,7 @@ class ToolMenu extends Component
                     {
                       console.log ("navigationDrag action!");
 
-                      //navigationSettings.navigationType = Enums.NavigationSettings.navigationType.DRAG_NAVIGATION;
-
-                      reduxActionsUiOld.changeNavigationType (NavigationType.DRAG_NAVIGATION);
+                      navigationSettings.navigationType = Enums.NavigationSettings.navigationType.DRAG_NAVIGATION;
 
                       setTimeout(() => HelpBar.displayHelpText (localization.navigation__dragInstructions), 250);
                     },
@@ -739,7 +710,7 @@ class ToolMenu extends Component
             {
               console.log("target action!");
 
-              _this._viewer.cameraTarget.startCameraTargetPositionManipulationMode ();
+              _this._viewer.cameraTarget.changeCameraTargetPosition ();
 
               setTimeout(() => HelpBar.displayHelpText (localization.target__chooseTargetInstructions), 250);
             },
@@ -967,16 +938,16 @@ class ToolMenu extends Component
 
     /**
      * Resolves correct visibilities of limitbox sub menu buttons depending on
-     * limitbox active and visibility definition. Returns an object that can be
-     * used to update definition (i.e. passed to .setState() ).
+     * limitbox active and visibility state. Returns an object that can be
+     * used to update state (i.e. passed to .setState() ).
      *
      * @param   {Subscriber}    limitboxSettings  object that subscribed to limitbox settings
-     * @returns {Object}                          new version of the entire definition
+     * @returns {Object}                          new version of the entire state
      */
-    function getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities ()
+    function getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities (limitboxSettings)
     {
-      const limitboxActive = limitboxActiveSelector(reduxStoreUiOld.getState());
-      const limitboxVisible = limitboxVisibleSelector(reduxStoreUiOld.getState());
+      const limitboxActive = Boolean (limitboxSettings.limitboxActive);
+      const limitboxVisible = Boolean (limitboxSettings.limitboxVisible);
 
       return update (_this.state,
         {
@@ -1028,31 +999,30 @@ class ToolMenu extends Component
     /**
      * @type {ChangeCallbackForSubscribedProperty}
      */
-    function limitboxPropertyChangeCallbackUi ()
+    function limitboxPropertyChangeCallbackUi (value, values)
     {
-      _this.setState (getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities ());
+      _this.setState (getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities (limitboxSettings));
     }
 
-    // const limitboxSettings = StoreObservation.subscribeProperties ({},
-    //   {
-    //     limitboxActive:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().limitboxSettings.limitboxActive,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: limitboxPropertyChangeCallbackUi,
-    //       },
-    //
-    //     limitboxVisible:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().limitboxSettings.limitboxVisible,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: limitboxPropertyChangeCallbackUi,
-    //       },
-    //   },
-    //   false);
+    const limitboxSettings = StoreObservation.subscribeProperties ({},
+      {
+        limitboxActive:
+          {
+            observedPropertyDefinition: store.getObservableStore ().limitboxSettings.limitboxActive,
+            observedView: ValueVariantTypes.NORMAL,
 
+            changeCallback: limitboxPropertyChangeCallbackUi,
+          },
+
+        limitboxVisible:
+          {
+            observedPropertyDefinition: store.getObservableStore ().limitboxSettings.limitboxVisible,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: limitboxPropertyChangeCallbackUi,
+          },
+      },
+      false);
 
     ////////////////////////////////////////////////
     // NAVIGATION SETTINGS
@@ -1061,14 +1031,14 @@ class ToolMenu extends Component
     /**
      * Resolves correct highlighting of navigation sub menu buttons depending on
      * navigation type (the current one is highlighted). Returns an object
-     * that can be used to update definition (i.e. passed to .setState() ).
+     * that can be used to update state (i.e. passed to .setState() ).
      *
      * @param   {Subscriber}    navigationSettings  object that subscribed to navigation settings
-     * @returns {Object}                            new version of the entire definition
+     * @returns {Object}                            new version of the entire state
      */
-    function getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight ()
+    function getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight (navigationSettings)
     {
-      //const navigationType = navigationSettings.navigationType;
+      const navigationType = navigationSettings.navigationType;
 
       return update (_this.state,
         {
@@ -1078,7 +1048,7 @@ class ToolMenu extends Component
                 {
                   highlightAsActive:
                     {
-                      $set: (navigationTypeSelector(reduxStoreUiOld.getState()) === NavigationType.ORBIT_NAVIGATION),
+                      $set: (navigationType === Enums.NavigationSettings.navigationType.ORBIT_NAVIGATION),
                     },
                 },
 
@@ -1086,7 +1056,7 @@ class ToolMenu extends Component
                 {
                   highlightAsActive:
                     {
-                      $set: (navigationTypeSelector(reduxStoreUiOld.getState()) === NavigationType.FLY_NAVIGATION),
+                      $set: (navigationType === Enums.NavigationSettings.navigationType.FLY_NAVIGATION),
                     },
                 },
 
@@ -1094,7 +1064,7 @@ class ToolMenu extends Component
                 {
                   highlightAsActive:
                     {
-                      $set: (navigationTypeSelector(reduxStoreUiOld.getState()) === NavigationType.DRAG_NAVIGATION),
+                      $set: (navigationType === Enums.NavigationSettings.navigationType.DRAG_NAVIGATION),
                     },
                 },
             },
@@ -1104,47 +1074,22 @@ class ToolMenu extends Component
     /**
      * @type {ChangeCallbackForSubscribedProperty}
      */
-    function navigationTypeChangeCallbackUi ()
+    function navigationTypeChangeCallbackUi (value, values)
     {
-      _this.setState (getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight ());
+      _this.setState (getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight (navigationSettings));
     }
 
-    // const navigationSettings = StoreObservation.subscribeProperties ({},
-    //   {
-    //     navigationType:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().navigationSettings.navigationType,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: navigationTypeChangeCallbackUi,
-    //       },
-    //   },
-    //   false);
-
-
-    reduxWatchUiOld.watchChange(
+    const navigationSettings = StoreObservation.subscribeProperties ({},
       {
-        selector: navigationTypeSelector,
-        changeCallback: (value) => {navigationTypeChangeCallbackUi(); this.forceUpdate(); },
-        fireOnInit: !true,
-        propertyName: "navigationTypeSelector ui",
-      });
+        navigationType:
+          {
+            observedPropertyDefinition: store.getObservableStore ().navigationSettings.navigationType,
+            observedView: ValueVariantTypes.NORMAL,
 
-    reduxWatchUiOld.watchChange(
-      {
-        selector: limitboxActiveSelector,
-        changeCallback: (value) => {limitboxPropertyChangeCallbackUi(); this.forceUpdate(); },
-        fireOnInit: !true,
-        propertyName: "limitboxActiveSelector ui",
-      });
-
-    reduxWatchUiOld.watchChange(
-      {
-        selector: limitboxVisibleSelector,
-        changeCallback: (value) => {limitboxPropertyChangeCallbackUi(); this.forceUpdate(); },
-        fireOnInit: !true,
-        propertyName: "limitboxVisibleSelector ui",
-      });
+            changeCallback: navigationTypeChangeCallbackUi,
+          },
+      },
+      false);
 
     ////////////////////////////////////////////////////////////
     // STATE
@@ -1376,10 +1321,10 @@ class ToolMenu extends Component
     ////////////////////////////////////////////
 
     // apply correct initial visibility for limitbox submenu buttons
-    this.state = getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities ();
+    this.state = getStateUpdateObjectForResolvedLimitboxSubMenuButtonsVisibilities (limitboxSettings);
 
-    // apply correct initial highlighting for navigation definition sub buttons
-    this.state = getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight ();
+    // apply correct initial highlighting for navigation types sub buttons
+    this.state = getStateUpdateObjectForResolvedNavigationSubMenuButtonsHighlight (navigationSettings);
 
     ////////////////////////////////////////////
 

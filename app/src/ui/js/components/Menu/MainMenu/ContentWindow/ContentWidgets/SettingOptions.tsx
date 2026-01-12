@@ -60,7 +60,7 @@ class SettingsOptions extends Component
 
       children: PropTypes.oneOfType([
         // it should be either single or array of SettingOption component,
-        // but I cannot get prop definition to work for it
+        // but I cannot get prop types to work for it
         PropTypes.element,
         PropTypes.arrayOf(PropTypes.element),
       ]),

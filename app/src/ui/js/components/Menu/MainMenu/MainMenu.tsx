@@ -3,16 +3,17 @@ import PropTypes from "prop-types";
 import update from "immutability-helper";
 import classNames from "classnames";
 
-import {MenuButton} from "../MenuButton";
-import {SubMenu} from "../SubMenu";
+import {MenuButton} from "../MenuButton.js";
+import {SubMenu} from "../SubMenu.js";
 import {ViewerInterfaceForUi} from "../../../other/CommunicationInterfaces/ViewerInterfaceForUi";
 import {HelpBar} from "../../HelpBar/HelpBar";
 import {localization} from "../../../other/Localization/Localization";
 import {Menu} from "../Menu";
+import {Enums} from "../../../../../viewer/js/enums/Enums";
 
 import {MasterNavigation} from "../../../../../viewer/js/navigation/MasterNavigation";
 import {StoreObservation} from "../../../../../viewer/js/store/StoreObservation";
-
+import {ValueVariantTypes} from "../../../../../viewer/js/enums/EnumInfos";
 
 import {Notification} from "../../Notification/Notification";
 

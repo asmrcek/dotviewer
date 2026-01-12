@@ -1,11 +1,5 @@
 import {Vector2,} from "three";
-
-import {
-  ClipMode,
-  DisplayQualityPresets,
-  PointShape,
-  PointSizeType
-} from "../../../../types/enums";
+import {Enums} from "../../../../viewer/js/enums/Enums";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -69,10 +63,10 @@ const ValueAndNameConvertors =
               {
                 _enumToNameDict:
                   {
-                    [PointShape.SQUARE]: "Low",
-                    [PointShape.CIRCLE]: "Medium",
-                    [PointShape.PARABOLOID]: "High",
-                    [PointShape.SPLAT]: "Very High",
+                    [Enums.MaterialSettings.pointShape.SQUARE]: "Low",
+                    [Enums.MaterialSettings.pointShape.CIRCLE]: "Medium",
+                    [Enums.MaterialSettings.pointShape.PARABOLOID]: "High",
+                    [Enums.MaterialSettings.pointShape.SPLAT]: "Very High",
                   },
 
                 viewerToUiName: convertEnumValueToName,
@@ -85,8 +79,8 @@ const ValueAndNameConvertors =
               {
                 _enumToNameDict:
                   {
-                    [PointSizeType.FIXED]: "Constant",
-                    [PointSizeType.ADAPTIVE]: "Adaptive",
+                    [Enums.MaterialSettings.pointSizeType.FIXED]: "Constant",
+                    [Enums.MaterialSettings.pointSizeType.ADAPTIVE]: "Adaptive",
                   },
 
                 viewerToUiName: convertEnumValueToName,
@@ -144,25 +138,19 @@ const ValueAndNameConvertors =
           {
             valueConversion:
               {
-                // TODO no conversion since we switched to redux store, just pass through
-
                 viewerToUi (value)
                 {
-                  // const resolutionCoeffVector = value;
-                  //
-                  // // take e.g. x field (both x and y should be same if we assume uniform
-                  // // "scaling")
-                  // return resolutionCoeffVector.x;
+                  const resolutionCoeffVector = value;
 
-                  return value[0];
+                  // take e.g. x field (both x and y should be same if we assume uniform
+                  // "scaling")
+                  return resolutionCoeffVector.x;
                 },
 
                 uiToViewer (value)
                 {
-                  return [value,value];
-
                   // we want uniform coefficient
-                  //return new Vector2 (value, value);
+                  return new Vector2 (value, value);
                 },
               },
           },
@@ -173,14 +161,14 @@ const ValueAndNameConvertors =
               {
                 _enumToNameDict:
                   {
-                    [DisplayQualityPresets.HIDEOUS_QUALITY]: "Hideous",
-                    [DisplayQualityPresets.VERY_LOW_QUALITY]: "Very Low",
-                    [DisplayQualityPresets.LOW_QUALITY]: "Low",
-                    [DisplayQualityPresets.MEDIUM_QUALITY]: "Medium",
-                    [DisplayQualityPresets.HIGH_QUALITY]: "High",
-                    [DisplayQualityPresets.VERY_HIGH_QUALITY]: "Very High",
-                    [DisplayQualityPresets.BEAUTIFUL_QUALITY]: "Beautiful",
-                    [DisplayQualityPresets.CUSTOM_QUALITY]: "Custom",
+                    [Enums.DisplayQualityPresets.HIDEOUS_QUALITY]: "Hideous",
+                    [Enums.DisplayQualityPresets.VERY_LOW_QUALITY]: "Very Low",
+                    [Enums.DisplayQualityPresets.LOW_QUALITY]: "Low",
+                    [Enums.DisplayQualityPresets.MEDIUM_QUALITY]: "Medium",
+                    [Enums.DisplayQualityPresets.HIGH_QUALITY]: "High",
+                    [Enums.DisplayQualityPresets.VERY_HIGH_QUALITY]: "Very High",
+                    [Enums.DisplayQualityPresets.BEAUTIFUL_QUALITY]: "Beautiful",
+                    [Enums.DisplayQualityPresets.CUSTOM_QUALITY]: "Custom",
                   },
 
                 viewerToUiName: convertEnumValueToName,
@@ -215,9 +203,9 @@ const ValueAndNameConvertors =
               {
                 _enumToNameDict:
                   {
-                    [ClipMode.OUTSIDE]: "Outside",
-                    [ClipMode.INSIDE]: "Inside",
-                    [ClipMode.HIGHLIGHT_INSIDE]: "Highlight Inside",
+                    [Enums.MaterialSettings.clipMode.OUTSIDE]: "Outside",
+                    [Enums.MaterialSettings.clipMode.INSIDE]: "Inside",
+                    [Enums.MaterialSettings.clipMode.HIGHLIGHT_INSIDE]: "Highlight Inside",
                   },
 
                 viewerToUiName: convertEnumValueToName,

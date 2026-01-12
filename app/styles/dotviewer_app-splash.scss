@@ -1,11 +1,30 @@
 // This stylesheet is used for styling of the splash-screen that is displayed
-// when the viewer application is being loaded. It will be actually inlined into
-// the HTML file and won't be present as CSS file when compiled.
+// when the viewer application is being loaded.
+
+////////////////////////////////////////////////////////////////////////////////
+// "RESET"
+////////////////////////////////////////////////////////////////////////////////
+
+// kind-of reset, we could have imported full CSS reset, but it's not necessary
+//body
+//{
+//  margin: 0;
+//  padding: 0;
+//  font-size: 100%;
+//  border: 0;
+//  font: inherit;
+//  vertical-align: baseline;
+//  -mox-box-sizing: border-box;
+//  -webkit-box-sizing: border-box;
+//  box-sizing: border-box;
+//  line-height: 1;
+//}
 
 ////////////////////////////////////////////////////////////////////////////////
 // BODY, MAIN CLASS, MIXINS
 ////////////////////////////////////////////////////////////////////////////////
 
+//body
 .splash-screen
 {
   // prevents accidental scrollbar display
@@ -56,16 +75,11 @@
 
 @mixin position-splash-content
 {
-  //position: absolute;
-  //left: 50%;
+  position: absolute;
+  left: 50%;
   // we don't want loader in the true center because there is info bar on the
   // bottom part of the screen
-  //top: 45%;
-
-  position: relative;
-  left: 50%;
-  top: 50%;
-  transform: translateY(-50%) translateX(-50%);
+  top: 45%;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -86,8 +100,7 @@ a background set.
   // go partly off-screen, and we also subtract a little bit from the full 100
   // size because otherwise the loader would be too big
   width: 100vmin - 52vmin;
-  height: 100vmin - 52vmin;
-  //padding-top: 100vmin - 52vmin;
+  padding-top: 100vmin - 52vmin;
 
   // prevents accidental scrollbar display
   overflow: hidden;
@@ -156,11 +169,11 @@ a background set.
 
 .splash-screen__text
 {
-  //@include position-splash-content;
+  @include position-splash-content;
 
   // along with the mixin above, this will make the element centered both
   // horizontally and vertically
-  //transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
   width: 100vw;
 
   font-family: Verdana, sans-serif;

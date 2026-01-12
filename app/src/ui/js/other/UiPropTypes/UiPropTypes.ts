@@ -2,9 +2,9 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 /**
- * Collection of custom property definition (validators).
+ * Collection of custom property types (validators).
  *
- * Supports chaining .isRequired, just like standard React prop definition do.
+ * Supports chaining .isRequired, just like standard React prop types do.
  *
  * @type {Object.<string,function>}
  */
@@ -41,7 +41,7 @@ const UiPropTypes =
 ////////////////////////////////////////////////////////////////////////////////
 
 // We want to have .isRequired functionality, just like in React
-// standard prop definition.
+// standard prop types.
 // see: https://github.com/facebook/react/issues/9125
 
 /**

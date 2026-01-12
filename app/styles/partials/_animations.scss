@@ -36,7 +36,7 @@
 // left to right
 @keyframes slide-in-from-left
 {
-  // Normal definition:
+  // Normal state:
   // Element sits at the left edge, i.e. it has left: 0.
 
   //   ---------------
@@ -45,7 +45,7 @@
   //   |             |
   //   ---------------
 
-  // Starting definition of sliding left -> right:
+  // Starting state of sliding left -> right:
   // The element is off-screen because -100% X shifted it to the left by
   // its entire width.
 
@@ -82,7 +82,7 @@
 
 @keyframes slide-in-from-bottom
 {
-  // Normal definition:
+  // Normal state:
   // Element sits at the bottom edge, i.e. it has bottom: 0.
 
   //   ---------------
@@ -91,7 +91,7 @@
   //   |   x         |
   //   ---------------
 
-  // Starting definition of sliding bottom -> top:
+  // Starting state of sliding bottom -> top:
   // The element is off-screen because +100% Y shifted it to the bottom by
   // its entire height.
 

@@ -224,7 +224,7 @@ class Menu extends Component
   };
 
   /**
-   * Changes opened definition of a content window that is associated with given
+   * Changes opened state of a content window that is associated with given
    * menu button ID.
    *
    * @param   {string}  buttonOrSubButtonId   name of the button whose associated content window we shall open or close
@@ -249,12 +249,12 @@ class Menu extends Component
   };
 
   /**
-   * Changes opened definition of content window associated with button whose ID
+   * Changes opened state of content window associated with button whose ID
    * is passed. All other content windows (i.e. those associated with other
    * buttons) will be closed.
    *
    * @param   {string}  menuButtonId          button ID associated with content window
-   * @param   {boolean} contentWindowOpened   desired opened definition of content window associated with passed button
+   * @param   {boolean} contentWindowOpened   desired opened state of content window associated with passed button
    * @param   {Object}  prevState
    * @returns {Object}
    * @private
@@ -346,7 +346,7 @@ class Menu extends Component
   _updateSubMenusOpenedState ({clickedButtonId}, prevState)
   {
     // We're using .update method of immutability-helper to construct a new
-    // definition because our definition is nested. This preserves the object structure.
+    // state because our state is nested. This preserves the object structure.
     // If we haven't used .update(), we would have to make sure that we
     // preserve values of "sibling" properties (just .visible in this case),
     // since the standard .setState() doesn't merge nested objects.

@@ -66,8 +66,8 @@ class ContentWindow extends Component
       viewerInterfaceForUi: PropTypes.instanceOf (ViewerInterfaceForUi).isRequired,
       opened: PropTypes.bool,
 
-      // method which allows us to set opened definition of arbitrary content window,
-      // although usually we use it to set opened definition of this window
+      // method which allows us to set opened state of arbitrary content window,
+      // although usually we use it to set opened state of this window
       // (however it's really important that we can open ANY window we want,
       // for example we may have a link in content window that should redirect
       // to other content window, in which case, we can use this method to
@@ -114,13 +114,13 @@ class ContentWindow extends Component
       // sub-buttons definitions of associated menu (most likely sub-buttons of MainMenu.js)
       subMenuDefinitions: PropTypes.object,
 
-      // definition of the associated menu (most likely a definition of MainMenu.js)
+      // state of the associated menu (most likely a state of MainMenu.js)
       stateMenu: PropTypes.object.isRequired,
 
       // sections with content for the window
       children: PropTypes.oneOfType([
         // it should be either single or array of ContentSection component,
-        // but I cannot get prop definition to work for it
+        // but I cannot get prop types to work for it
         PropTypes.element,
         PropTypes.arrayOf(PropTypes.element),
       ]),
@@ -145,7 +145,7 @@ class ContentWindow extends Component
       {
         onBeforePlayingCallbackShowSlide: () =>
         {
-          // set opened definition of this content window to true
+          // set opened state of this content window to true
           this.props.changeContentWindowOpenedState (
             {
               menuButtonId: this.props.associatedButtonOrSubButtonId,
@@ -155,7 +155,7 @@ class ContentWindow extends Component
 
         onBeforePlayingCallbackHideSlide: () =>
         {
-          // set opened definition of this content window to false
+          // set opened state of this content window to false
           this.props.changeContentWindowOpenedState (
             {
               menuButtonId: this.props.associatedButtonOrSubButtonId,

@@ -30,11 +30,11 @@ class PointInfo extends Component
       pointInformation: PropTypes.object,
 
       // When this is set to true, then info will display the point information
-      // that is stored in its definition, and will not accept new point information.
+      // that is stored in its state, and will not accept new point information.
       // Moreover, the info element will stay at the same position (!!!)
       // Usually set to false.
       // TODO Make the element change its position when viewer view changes.
-      //      This will require to compute new screen coordinates each time a view changes (we can compute them from available .pointInformation in definition)
+      //      This will require to compute new screen coordinates each time a view changes (we can compute them from available .pointInformation in state)
       remainInPreviousConfiguration: PropTypes.bool,
 
       // the "base" position from which we will resolve the actual element
@@ -126,7 +126,7 @@ class PointInfo extends Component
      * Flag that indicates whether the component actually renders stuff or not.
      *
      * Resolved in each .render(). We store it as instance variable, no need
-     * to store it in definition, because... well, because it's resolved in each
+     * to store it in state, because... well, because it's resolved in each
      * render.
      *
      * @type {boolean}
@@ -597,13 +597,13 @@ class PointInfo extends Component
     // If the point info isn't active at all, terminate.
     // This condition is important, because this method (actually an event
     // handler) is attached on the document, not to the component.
-    // Note that we DO NOT check definition.actuallyVisible, that would be a mistake.
+    // Note that we DO NOT check state.actuallyVisible, that would be a mistake.
     if (!this.props.allowedVisible)
     {
       return false;
     }
 
-    // The point info may be hidden at this time (definition.actuallyVisible = false),
+    // The point info may be hidden at this time (state.actuallyVisible = false),
     // most likely because no point was currently under the mouse. That's ok.
     // We still continue further. We need to find out whether there is still
     // no point under the mouse, or whether there is some point.
@@ -707,25 +707,23 @@ class PointInfo extends Component
 
   componentDidUpdate (prevProps, prevState)
   {
-    // FIXME: For some reason, this fucks up React. So commented out.
-    // if (this.state.runElementInViewportCheck)
-    // {
-    //   // Now we check the element is inside the viewport
-    //   // (it can overflow from the screen), and potentially correct it so that
-    //   // it's inside.
-    //   this._ensureElementToBeInsideViewport();
-    // }
-    // // else: no need to do anything if the flag isn't set, element is inside
-    // // the screen and we're happy
+    if (this.state.runElementInViewportCheck)
+    {
+      // Now we check the element is inside the viewport
+      // (it can overflow from the screen), and potentially correct it so that
+      // it's inside.
+      this._ensureElementToBeInsideViewport();
+    }
+    // else: no need to do anything if the flag isn't set, element is inside
+    // the screen and we're happy
   }
 
   componentDidMount()
   {
-    // FIXME: For some reason, this fucks up React. So commented out.
     // necessary to call this here in .componentDidMount() as well,
     // since .componentDidUpdate() where the method is called isn't execute
     // after the first render
-    //this._ensureElementToBeInsideViewport();
+    this._ensureElementToBeInsideViewport();
 
     // TODO don't register timer for all point info, make a separata class for point inspection or something like that
     // the interval must be relatively small (16-30ms), otherwise the point
@@ -921,7 +919,7 @@ class PointInfo extends Component
     // VISIBILITY DETERMINATION
     /////////////////////////////////////////////////
 
-    // Note: we're using point information from props, not from definition!
+    // Note: we're using point information from props, not from state!
     // That's because when .remainInPreviousConfiguration is true, then
     // point information in props are up to date, but we don't want up to date
     // point information in that case

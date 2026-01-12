@@ -42,7 +42,7 @@ const slideShowHideBottomToTopAnimationStyle =
  * ToolMenu.js, Annotations.js, should use ShowHideSlideForSubclassesMixin
  * to get the methods for slide showing/hiding.
  *
- * Passed callbacks should take care of correctly setting opened definition of
+ * Passed callbacks should take care of correctly setting opened state of
  * the component, i.e. they should contain lines like:
  *
  * this.props.changeOpenedState (true);

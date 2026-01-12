@@ -28,18 +28,23 @@ import {SettingOption} from "./components/Menu/MainMenu/ContentWindow/ContentWid
 import {ContentSection} from "./components/Menu/MainMenu/ContentWindow/ContentSection";
 import {ColoringAttributesWindow} from "./components/Menu/MainMenu/ContentWindow/ContentWindows/Coloring/ColoringAttributesWindow";
 import {NotificationSimple} from "./components/NotificationSimple/NotificationSimple";
+import {StoreObservation} from "../../viewer/js/store/StoreObservation";
+
+import {ValueVariantTypes} from "../../viewer/js/enums/EnumInfos";
 import {PointInfo} from "./components/PointInfo/PointInfo";
 import {PointInfoManager} from "./components/PointInfo/PointInfoManager";
 import {StatusIndicator} from "./components/StatusIndicator/StatusIndicator";
-import {
-  showHelpBarSelector,
-  showStatusIndicatorSelector
-} from "../../store/selectors";
+
 
 ////////////////////////////////////////////////////////////////////////////////
 
 // TODO [Refactor]
 // TODO menu buttons implement help bar explanation in old way (they don't use withExplanation HOC)
+
+// TODO [Store]:
+//      - we should probably force rendering of subscriber (React) component
+//        on value change, since otherwise if we change value not from UI but e.g. via cmd line,
+//        then the UI may not be updated / UPDATE: We're doing this already, no? Maybe not with tool menu
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -62,17 +67,14 @@ class Ui extends Component
     // SAFETY CHECKS
     ////////////////////////////////////////////////////////////
 
-    // if (Ui._instance)
-    // {
-    //   throw new Error("UI has already been initialized.");
-    // }
+    if (Ui._instance)
+    {
+      throw new Error("UI has already been initialized.");
+    }
 
     ////////////////////////////////////////////////////////////
 
     super (props);
-
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
 
     ////////////////////////////////////////////////////////////
     // SUBSCRIPTIONS
@@ -83,106 +85,56 @@ class Ui extends Component
      */
     const store = this.props.viewerInterfaceForUi.getStore();
 
-    reduxWatchUiOld.watchChange(
+    this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
       {
-        selector: showHelpBarSelector,
-        changeCallback: (value) => {
-
-          this.updateStateHelpBar ((prevState) =>
+        showHelpBar:
           {
-            return update (prevState,
+            observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+
+              this.updateStateHelpBar ((prevState) =>
               {
-                helpBar:
+                return update (prevState,
                   {
-                    opened:
+                    helpBar:
                       {
-                        $set: value,
+                        opened:
+                          {
+                            $set: value,
+                          }
                       }
-                  }
+                  });
               });
-          });
 
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "showHelpBarSelector ui",
-      });
+            },
+          },
 
-    reduxWatchUiOld.watchChange(
-      {
-        selector: showStatusIndicatorSelector,
-        changeCallback: (value) => {
-
-          this.setState ((prevState) =>
+        showStatusIndicator:
           {
-            return update (prevState,
+            observedPropertyDefinition: store.getObservableStore ().generalSettings.showStatusIndicator,
+            observedView: ValueVariantTypes.NORMAL,
+
+            changeCallback: (value) =>
+            {
+              this.setState ((prevState) =>
               {
-                StatusIndicator:
+                return update (prevState,
                   {
-                    visible:
+                    StatusIndicator:
                       {
-                        $set: value,
+                        visible:
+                          {
+                            $set: value,
+                          },
                       },
-                  },
+                  });
               });
-          });
-
-          this.forceUpdate();
-        },
-        fireOnInit: true,
-        propertyName: "showStatusIndicatorSelector ui",
+            },
+          },
       });
-
-    // this._generalSettings = StoreObservation.subscribePropertiesForReactComponent (this, {},
-    //   {
-    //     showHelpBar:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().generalSettings.showHelpBar,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //
-    //           this.updateStateHelpBar ((prevState) =>
-    //           {
-    //             return update (prevState,
-    //               {
-    //                 helpBar:
-    //                   {
-    //                     opened:
-    //                       {
-    //                         $set: value,
-    //                       }
-    //                   }
-    //               });
-    //           });
-    //
-    //         },
-    //       },
-    //
-    //     showStatusIndicator:
-    //       {
-    //         observedPropertyDefinition: store.getObservableStore ().generalSettings.showStatusIndicator,
-    //         observedView: ValueVariantTypes.NORMAL,
-    //
-    //         changeCallback: (value) =>
-    //         {
-    //           this.setState ((prevState) =>
-    //           {
-    //             return update (prevState,
-    //               {
-    //                 StatusIndicator:
-    //                   {
-    //                     visible:
-    //                       {
-    //                         $set: value,
-    //                       },
-    //                   },
-    //               });
-    //           });
-    //         },
-    //       },
-    //   });
 
     ////////////////////////////////////////////////////////////
     // STATE
@@ -190,7 +142,7 @@ class Ui extends Component
 
     this.state =
       {
-        // Note: we will follow a convention that when a component has a definition
+        // Note: we will follow a convention that when a component has a state
         // where are properties that will actually be passed as props to
         // child components, name of such components will be written starting
         // with the upper case letter, like below.
@@ -210,7 +162,7 @@ class Ui extends Component
           {
             helpBar:
               {
-                opened: showHelpBarSelector(reduxStoreUiOld.getState()),
+                opened: this._generalSettings.showHelpBar,
 
                 helpText: "",
 
@@ -353,7 +305,7 @@ class Ui extends Component
 
   // TODO revise
   /**
-   * Some properties from the component's definition depend on settings in
+   * Some properties from the component's state depend on settings in
    * the viewer. If a setting in the viewer is changed (not from UI), we need
    * to synchronize the settings and UI and that's why this method is called.
    *
@@ -362,8 +314,8 @@ class Ui extends Component
    */
   syncStateWithViewer()
   {
-    // it's important to use the "previous definition", otherwise we could overwrite
-    // other definition changes that happened before (i.e. hiding of some buttons)
+    // it's important to use the "previous state", otherwise we could overwrite
+    // other state changes that happened before (i.e. hiding of some buttons)
     this.setState (prevState =>
     {
       const newState = update (prevState, this._getStateUpdateThatDependsOnViewer());
@@ -382,7 +334,7 @@ class Ui extends Component
 
   handleMouseOver = (event) =>
   {
-    //console.log("ui mouse over");
+    console.log("ui mouse over");
 
     // TODO problem: we don't know that mouse move has stopped!
     // TODO   we could attach a setTimeout that would clear it after like 50ms here... or we can do it in viewer like we wanted initially?
@@ -397,7 +349,7 @@ class Ui extends Component
 
   handleMouseOut = (event) =>
   {
-    //console.log("ui mouse out");
+    console.log("ui mouse out");
 
     this.setState (update (this.state,
       {
@@ -499,7 +451,7 @@ class Ui extends Component
 
   // updatePointInfo = (newPosition) =>
   // {
-  //   this.setState (update (this.definition,
+  //   this.setState (update (this.state,
   //     {
   //       pointInfo:
   //         {
@@ -567,7 +519,7 @@ class Ui extends Component
   // OPENING/CLOSING MENUS - CHANGING STATE
   ////////////////////////////////////////////////////////////
 
-  // These callbacks change a menu's opened definition. When called, a menu is
+  // These callbacks change a menu's opened state. When called, a menu is
   // immediately shown/hidden.
 
   /**
@@ -615,27 +567,27 @@ class Ui extends Component
   // STATE UPDATES FOR COMPONENTS
   //////////////////////////////////////////////////////////////////////////////
 
-  // We have a definition update method for each component. It updates only the
-  // part of the definition that belongs to that component.
+  // We have a state update method for each component. It updates only the
+  // part of the state that belongs to that component.
 
   // Notice the way how we actually obtain the object that will be passed to
-  // the .setState() method. A component will call its definition update method
+  // the .setState() method. A component will call its state update method
   // stored here, and will pass a callback as an argument.
-  // This callback will be used to compute the definition update object. And here,
-  // we pass the previous part of the definition (that belongs to a component)
+  // This callback will be used to compute the state update object. And here,
+  // we pass the previous part of the state (that belongs to a component)
   // to that callback. This is important - the component can then work with
-  // the information about its previous definition.
+  // the information about its previous state.
 
   // TODO rename
   /**
    *
-   * @param   {string}      componentName     e.g. "Menu", must correspond to name in .definition structure
+   * @param   {string}      componentName     e.g. "Menu", must correspond to name in .state structure
    * @returns {function(*)}
    */
   make_updateStateOfComponent = (componentName) =>
   {
     /**
-     * Method for updating part of the definition that belongs
+     * Method for updating part of the state that belongs
      * to the component of given name.
      *
      * @param {function} stateProducingBoundCallback
@@ -645,8 +597,8 @@ class Ui extends Component
       this.setState (prevState =>
       {
         return {
-          // note: assumes that namespaces for component definition parts are at the
-          // definition root level
+          // note: assumes that namespaces for component state parts are at the
+          // state root level
           [componentName]:
             {
               ...stateProducingBoundCallback (prevState[componentName]),
@@ -656,10 +608,15 @@ class Ui extends Component
     };
   };
 
+  // TODO doc
+  // generate state update methods for components
+  //updateStateMenu = this.make_updateStateOfComponent ("Menu");
+
+
   updateStateHelpBar = this.make_updateStateOfComponent ("HelpBar");
 
   /**
-   * Method for updating part of the definition that belongs
+   * Method for updating part of the state that belongs
    * to the Menu component.
    *
    * @param {function} stateProducingBoundCallback
@@ -678,7 +635,7 @@ class Ui extends Component
   // };
 
   // /**
-  //  * Method for updating part of the definition that belongs
+  //  * Method for updating part of the state that belongs
   //  * to the HelpBar component.
   //  *
   //  * @param {function} stateProducingBoundCallback
@@ -696,7 +653,7 @@ class Ui extends Component
   //   });
   // };
 
-  // (this needs to be different that the previous update definition methods for components)
+  // (this needs to be different that the previous update state methods for components)
   /**
    * Updates progress loader for node with the current value of the download
    * progress.
@@ -705,7 +662,7 @@ class Ui extends Component
    */
   updateProgressLoaderNodes = (progress) =>
   {
-    // don't update definition of the progress loader if the progress is same;
+    // don't update state of the progress loader if the progress is same;
     // this is important because viewer application calls this method in
     // each frame and we don't want unnecessary updates
     if (this.state.ProgressLoaderNodes.progress !== progress)
@@ -779,6 +736,10 @@ class Ui extends Component
         {
           splashScreenElement.style.display = "none";
           splashScreenElement.style.animationPlayState = "";
+
+          // TODO can probably depr now
+          // restore the normal opening/closing animation behavior on tool menu
+          //this._refToolMenu.classList.remove("force-animation-duration-minimal");
         }
       }, 1000);
 
@@ -891,6 +852,9 @@ class Ui extends Component
           viewerInterfaceForUi={this.props.viewerInterfaceForUi}
         />
 
+        {/*// TODO position scrollbar to left: $main-menu-button-width so it's on the right side of menu, or maybe to the left side (left: 0) ?*/}
+        {/*// TODO scrollbar track visible even when scrollbar is not active, fix that*/}
+        {/*// TODO continue stuff with scrollbar and main menu content window, then also do some refactoring you skipped*/}
         <MainMenu
           ref={this._mainMenuRef}
 
@@ -932,7 +896,7 @@ class Ui extends Component
           visible={this.state.StatusIndicator.visible}
         />
 
-        {/*<PointInfo visible={true} elementTargetPosition={this.definition.pointInfo.elementTargetPosition} updatePointInfo={this.updatePointInfo} />*/}
+        {/*<PointInfo visible={true} elementTargetPosition={this.state.pointInfo.elementTargetPosition} updatePointInfo={this.updatePointInfo} />*/}
       </div>
     );
   }
@@ -1059,7 +1023,7 @@ class Ui extends Component
 
     // display error warning
     document.querySelector(".splash-screen__text").style.color = "#ff7070";
-    document.querySelector(".splash-screen__text").innerHTML = `An error has occurred.<br> Unable to load the model - sorry.`;
+    document.querySelector(".splash-screen__text").innerHTML = `An error has occurred.<br> Unable to load the point cloud - sorry.`;
   }
 
 ////////////////////////////////////////////////////////////////////////////////
