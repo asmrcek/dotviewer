@@ -40,6 +40,21 @@
   //}
 }
 
+@media (max-width: 1085px)
+{
+  // move to the top-left corner so it doesn't clash with the tool menu at the top
+  .status-indicator
+  {
+    position: absolute;
+    top: unset;
+    left: 0;
+    bottom: 0;
+
+    z-index: 1;
+
+    width: fit-content;
+  }
+}
 
 /**
  * Sets up base styles for a menu button, and generates classes with images of
@@ -116,6 +131,14 @@
         @include button-image ($buttonImageUrl, $buttonIconHeight);
       }
     }
+
+    &.share-link
+    {
+      // share link image is a little big, make it smaller
+      background-size: auto 75%;
+
+      cursor: pointer;
+    }
   }
 
   /////////////////////
@@ -148,6 +171,11 @@
           "limitbox-activate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-activate", "svg"),
           "limitbox-deactivate": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-deactivate", "svg"),
           "limitbox-hide": getImageUrlFromSpec("tool-menu/", "icon-", "limitbox-hide", "svg"),
+
+          "camera-perspective": getImageUrlFromSpec("tool-menu/", "icon-", "camera-perspective", "svg"),
+          "camera-orthographic": getImageUrlFromSpec("tool-menu/", "icon-", "camera-ortho", "svg"),
+
+          "share-link": getImageUrlFromSpec("onscreen-menu/", "icon-", "share-link", "png"),
 
           "cad-rendering-style-wireframe": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe", "svg"),
           "cad-rendering-style-wireframe-hidden-lines": getImageUrlFromSpec("onscreen-menu/", "icon-", "cad-rendering-style-wireframe-hidden-lines", "svg"),

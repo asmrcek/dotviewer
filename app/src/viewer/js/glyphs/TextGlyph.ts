@@ -9,6 +9,7 @@ import {ColorRGBA, MiscUtils} from "../utils/MiscUtils";
 import {Graph} from "../graph/Graph"; // TODO depr?
 import {BoxVolume} from "../volume/BoxVolume";
 import {Limitbox} from "../volume/Limitbox";
+import {Vector2} from "three";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -17,6 +18,8 @@ import {Limitbox} from "../volume/Limitbox";
  */
 class TextGlyph extends Glyph
 {
+  protected CLASS_NAME = "[TextGlyph]";
+
   /**
    * @param {Object} textOptions  options describing the text (font, color, ...)
    * @param {string} caption      what text will actually be displayed in the glyph
@@ -296,7 +299,11 @@ class TextGlyph extends Glyph
     // it's proportional to text glyph's sprite width
     this._maxScaleLimit = this._spriteWidth * 0.001;
 
-    this.meshScale.set (1, spriteHeight / spriteWidth, 1);
+    // ! Extremely important so that the sprite with text will remain its aspect
+    // ratio - without it, it would appear as squashed.
+    // Note: an alternative would be to use `(1, spriteHeight / spriteWidth, 1)`,
+    // but the current solution seems more appropriate.
+    this.meshScale.set (spriteWidth / spriteHeight, 1, 1);
 
     this._ctx.canvas.width = spriteWidth;
     this._ctx.canvas.height = spriteHeight;
@@ -547,7 +554,22 @@ TextGlyph.Options =
         adaptiveScaleMultiplier: 50,
         adaptiveScaleDistanceExponent: 1/1.2,
 
-        glyphSize: new THREE.Vector3(0.05,0.05,0.05),
+        glyphSize: new THREE.Vector3(0.025,0.025,0.025),
+
+        // desired width and height in pixels when the text glyph sprite is
+        // rendered using an ortho camera and
+        // either `GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` or
+        // `GlyphScaleMode.KEEP_SAME_SIZE`
+        //
+        // note: it's a 2D vector, but the important number is its Y-field; X-field
+        // should be same (actually, the sprite won't have pixel width set to
+        // X-field since the size is dynamic; however, it will have pixel height
+        // set to Y-field)
+        //
+        // note 2: beware that text doesn't cover the whole sprite, so even
+        // though the sprite may have height of 32px, the actual text will be
+        // somewhat around 16px
+        orthoSpriteDesiredGlyphSizeInPx: new Vector2 (32, 32),
       },
 
     /**
@@ -593,7 +615,22 @@ TextGlyph.Options =
         adaptiveScaleMultiplier: 50,
         adaptiveScaleDistanceExponent: 1/1.2,
 
-        glyphSize: new THREE.Vector3(0.05,0.05,0.05),
+        glyphSize: new THREE.Vector3(0.025,0.025,0.025),
+
+        // desired width and height in pixels when the text glyph sprite is
+        // rendered using an ortho camera and
+        // either `GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` or
+        // `GlyphScaleMode.KEEP_SAME_SIZE`
+        //
+        // note: it's a 2D vector, but the important number is its Y-field; X-field
+        // should be same (actually, the sprite won't have pixel width set to
+        // X-field since the size is dynamic; however, it will have pixel height
+        // set to Y-field)
+        //
+        // note 2: beware that text doesn't cover the whole sprite, so even
+        // though the sprite may have height of 32px, the actual text will be
+        // somewhat around 16px
+        orthoSpriteDesiredGlyphSizeInPx: new Vector2 (32, 32),
       },
 
     GraphNodeCaptionFontOptions:
@@ -622,7 +659,18 @@ TextGlyph.Options =
         adaptiveScaleMultiplier: 50,
         adaptiveScaleDistanceExponent: 1/1.2,
 
-        glyphSize: new THREE.Vector3(0.05,0.05,0.05),
+        glyphSize: new THREE.Vector3(0.025,0.025,0.025),
+
+        // desired width and height in pixels when the text glyph sprite is
+        // rendered using an ortho camera and
+        // either `GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` or
+        // `GlyphScaleMode.KEEP_SAME_SIZE`
+        //
+        // note: it's a 2D vector, but the important number is its Y-field; X-field
+        // should be same (actually, the sprite won't have pixel width set to
+        // X-field since the size is dynamic; however, it will have pixel height
+        // set to Y-field)
+        orthoSpriteDesiredGlyphSizeInPx: new Vector2 (32, 32),
       },
 
     AngleMeasurementCaptionFontOptions:

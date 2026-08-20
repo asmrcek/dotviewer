@@ -201,6 +201,8 @@ class Controller extends EventfulMixin() implements EventfulEvents
 
     this._forbidContextMenuOnRightMouseButtonClick();
 
+    this._stopForcingCameraNavigationControlOnPageLeave();
+
     ///////////////////////////////////////////////////////////////////
     // MIXINS
     ///////////////////////////////////////////////////////////////////
@@ -446,6 +448,33 @@ class Controller extends EventfulMixin() implements EventfulEvents
     window.addEventListener ("contextmenu", function (event)
     {
       event.preventDefault();
+    });
+  }
+
+  /**
+   * If the user switches to a new tab by using `CTRL + T`, then normally
+   * our app picks the CTRL keydown and starts forcing the camera control. However,
+   * it will never pick up CTRL keyup, since at the time CTRL is released,
+   * the user is in a new tab. When they later return to the app, the camera is
+   * still being forced, which is weird. This prevents this behavior by making
+   * sure we stop the forcing if the user leaves the page.
+   *
+   * Note: We actually naively listen to `visibilitychange` event and stop forcing
+   * whenever it happens. This means we also stop when the page becomes visible.
+   * But that doesn't matter.
+   *
+   * Note 2: Unfortunately, when we `CTRL + T` to a new tab during measurement
+   * when we were forcing camera control, and then return to the app, then
+   * pressing again CTRL will not trigger forcing. Second press of CTRL will
+   * trigger forcing. Dunno why.
+   */
+  private _stopForcingCameraNavigationControlOnPageLeave()
+  {
+    document.addEventListener("visibilitychange", (ev) =>
+    {
+      console.log("Stopped forcing camera navigation control just to be sure.");
+
+      this.stopForcingCameraNavigationControl();
     });
   }
 

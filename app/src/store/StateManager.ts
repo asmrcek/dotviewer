@@ -46,6 +46,7 @@ import {
   changeIntensityFilterRangeDef
 } from "./actions/visualization/visualizationActions";
 import {__APP_INFO__} from "../globals";
+import {applyConfigFromUrlOrInlineVariablePart1} from "../adhoc/addons";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -98,7 +99,9 @@ class StateManager
   {
     this._stateFilepath = stateFilepath;
 
-    const state = await this._retrieveState();
+    let state = await this._retrieveState();
+
+    state = applyConfigFromUrlOrInlineVariablePart1(state);
 
     try
     {

@@ -2,7 +2,7 @@ import {
   Vector3,
   Sprite,
   TextureLoader,
-  SpriteMaterial,
+  SpriteMaterial, Vector2,
 } from "three";
 import {Glyph} from "./Glyph";
 import {GraphNodeGlyphKind} from "./GraphNodeGlyphKind";
@@ -19,6 +19,8 @@ import {GlyphScaleMode} from "../../../types/enums";
  */
 class SpriteGlyph extends Glyph
 {
+  protected CLASS_NAME = "[SpriteGlyph]";
+
   constructor (
     {
       ownerObject, placement, masterCamera, appControl, uiInterfaceForViewer,
@@ -222,6 +224,17 @@ SpriteGlyph.Options =
         adaptiveScaleDistanceExponent: 1/1.6,
 
         glyphSize: new Vector3 (0.05,0.05,0.05).multiplyScalar(1.75),
+
+        // desired width and height in pixels when the graph node sprite is
+        // rendered using an ortho camera and
+        // either `GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` or
+        // `GlyphScaleMode.KEEP_SAME_SIZE`
+        // note: the actual cross drawn in `pointCrossImage` does not cover
+        // the whole image (i.e. there's an empty space around image edges),
+        // so don't be surprised that the cross will not visually appear
+        // as 60x60 (it will appear roughly as 45x45 - but the sprite itself WILL
+        // be exactly 60x60px)
+        orthoSpriteDesiredGlyphSizeInPx: new Vector2 (60, 60),
       },
 
     /**
@@ -254,6 +267,12 @@ SpriteGlyph.Options =
         //spriteHoverImage: "assets/viewer/sprites/camera-target.svg",
 
         glyphSize: new Vector3 (0.055, 0.055, 0.055),
+
+        // desired width and height in pixels when the camera target sprite is
+        // rendered using an ortho camera and
+        // either `GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` or
+        // `GlyphScaleMode.KEEP_SAME_SIZE`
+        orthoSpriteDesiredGlyphSizeInPx: new Vector2 (32, 32),
 
         //
 

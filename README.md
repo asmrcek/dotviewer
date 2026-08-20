@@ -6,9 +6,7 @@ Tahle branch zacina zdrojovym kodem cca z 06/2019. Oproti starsi branchi (cca 07
 - apod.
 - plus ruzne opravy bugu
 
-Kod je vsak misty trochy divokej, zkouseli jsme ruznou experimentalni funkcionalitu (zobrazovani CAD modelu apod.) a nasekal se technicky dluh, nektery veci jsou zbytecne prekomplikovany (napr. UI, taky synchronizace datovych struktur three.js <-> UI) a tak podobne.
-
-Prinosna muze byt dokumentace v sekci `docs/`, kde je popsany runtime format mracen, jak pripadne zkompilovat konverzni Potree program ktery se interne pouziva v nasem konverznim programu (Dotconverter) a tak dale.
+> 💡 Vice info ohledne aplikace a implementace v sekci dokumentace (`docs/`), konkretne [docs/readme-docs.md](./docs/readme-docs.md).
 
 Jinak projekt ma 2 casti:
 - prohlizec (**Dotviewer**)
@@ -54,44 +52,42 @@ U dev buildu se nacte testovaci mracno tahane z `examples/piskovna` (lze zmenit 
 
 U production buildu se vzdy nacte mracno tahane z `pointcloud/` z adresare se zkompilovanou aplikaci (tj. z toho sameho adresare kde je `dotviewer.html`).
 
-## Dotconverter a jeho aktualizace
+## Dotconverter 
 
-Dotconverter je bootstrapovana Electron aplikace s konvertorem, ktery je schopen prevest mracno (TXT, PLY apod.) a vyprodukovat slozku s Dotviewerem, ktera mracno zobrazuje. Slozku lze nahrat na web.
+Dotconverter je bootstrapovana Electron (desktop) aplikace s konvertorem, ktery je schopen prevest mracno (TXT, PLY apod.) a vyprodukovat slozku s Dotviewerem, ktera mracno zobrazuje. Slozku lze nahrat na web.
 
-Zdrojak k dispozici primo v `dotconverter/dotconverter_v100/resources/app` v souborech `index.html` a `renderer.js` - lze kdyztak upravovat.
+Dotconverter lze (na Windows) spustit pomoci EXE souboru, ktery se nachazi v `dotconverter/dotconverter.exe`.
 
-> 💡 Timto zpusobem by se aplikace nemely delat. Spravne to melo byt tak, ze je normalne zdrojak ve forme JS projektu a z toho se vygeneruje Electron aplikace, ne ze je Electron aplikace s uvnitr ni se rovnou upravuji veci. Bylo to tenkrat site horkou jehlou.
+Jednotlive verze Dotconverteru lze take stahnout z **Releases** sekce na Githubu (klikatelny link se nachazi v pravem postrannim panelu na hlavni strance repozitare):
+
+![Github Releases v postrannim panelu](docs/images/github-releases-screenshot.png)
+
+Zdrojak k dispozici primo v `dotconverter/resources/app` v souborech `index.html` a `renderer.js` - lze kdyztak upravovat.
+
+❗ V **Releases** sekci je u jednotlivych releasu Dotconverteru videt, k jakemu commitu se vztahuji. Pozor na to, ze Dotconverter spousteny z `dotconverter/dotconverter.exe` nemusi nutne obsahovat zmeny z nejnovejsich commitu! Pokud chce mit clovek jistotu ze Dotconverter v `dotconverter/dotconverter.exe` obsahuje nejnovejsi zmeny, muze ho aktualizovat (viz nasledujici sekce [Aktualizace prilozeneho Dotvieweru v Dotconverteru](#aktualizace-prilozeneho-dotvieweru-v-dotconverteru)).
+
+> 💡 V pripade aktualizace Dotconverteru je vhodne provest korektne novy release (commit s tagem, nahrat ZIP s aktualizovanym Dotconverterem do Release sekce a spojit s tagem). 
+> 
+> Pokud si na to clovek neveri, tak je alespon vhodne zmeny v gitu zpusobene aktualizaci Dotconverteru necommitovat – zkopirovat si klidne slozku s aktualizovanym Dotconverterem jinam, a git zmeny rollbackovat, tj. zahodit. Neni to z mnoha duvodu idealni, ale je to lepsi nez udelat v gitu neporadek.
 
 ### Aktualizace prilozeneho Dotvieweru v Dotconverteru
 
-V `dotconverter/dotconverter_v100/resources/app/dotviewer_app_stubs` jsou slozky se zkompilovanym produkcnim dotviewerem (ve verzi se zapnutym EDL a vypnutym EDL). Konvertor vytvari mracna, ktera vyuzivaji dotviewer z techto slozek (resp. jen jeden z nich - bud ten s EDL nebo bez, podle toho co clovek zvoli v aplikaci).
+V `dotconverter/resources/app/dotviewer_app_stub` je slozka se zkompilovanym produkcnim dotviewerem. Konvertor vytvari mracna, ktera vyuziva dotviewer z teto slozky.
 
-Pokud chce clovek nahradit vyuzivany dotviewer v konvertoru novou verzi, je potreba udelat nasledujici kroky 👇
+Pokud chce clovek nahradit vyuzivany dotviewer v konvertoru novou verzi, je potreba obsah slozky nahradit novym zkompilovanym produkcnim dotviewerem, viz nize 👇
 
-Pripravit verzi bez EDL:
-- v souboru `app/src/ui/js/other/Settings/DisplayQualitySettings.ts`:
-  - nastavit v `DisplayQualitySettingsUtils.QUALITY_PRESETS.[Enums.DisplayQualityPresets.HIGH_QUALITY]` vlastnost `shading` na `false` (radek 97)
-
-Zkompilujeme pro produkcni verzi:
+Nejdrive clovek zkompiluje dotviewer pro produkci:
 
 ```sh
 npm run deploy
 ```
 
-Vezmeme obsah (tj. **vnitrek slozky**) `dist/dotviewer_standard` a zkopirujeme do `dotconverter/dotconverter_v100/resources/app/dotviewer_app_stubs/edl_off`.
+Pak lze smazat **obsah** slozky `dotconverter/resources/app/dotviewer_app_stub` a zkopirovat do ni **obsah** slozky `dist/dotviewer_standard` (kde je prave zkompilovana produkcni verze Dotvieweru).
 
-Pak si pripravime verzi s EDL (temer stejny postup jako pro verzi bez EDL):
-- v souboru `app/src/ui/js/other/Settings/DisplayQualitySettings.ts`:
-  - nastavit v `DisplayQualitySettingsUtils.QUALITY_PRESETS.[Enums.DisplayQualityPresets.HIGH_QUALITY]` vlastnost `shading` na `true` (radek 93)
-
-Zkompilujeme pro produkcni verzi:
+Alternativne lze vyuzit NPM skriptu, ktery zkopirovani provede automaticky (doporuceno):
 
 ```sh
-npm run deploy
+npm run update-app-in-dotconverter
 ```
-
-Vezmeme obsah `dist/dotviewer_standard` a zkopirujeme do `dotconverter/dotconverter_v100/resources/app/dotviewer_app_stubs/edl_on`.
-
-> ❗ Tzv. addony (funkcionalita share linku a loga) ve skriptu dostupnem v `dotconverter/addons/addons_for_old_v6.js` nejsou s touto verzi aplikace kompatibilni – probehly zmeny v kodu a byla by potreba je ve skriptu adekvatne reflektovat.
 
 Hotovo. Dotconverter nyni bude k vytvareni aplikaci s mracny pouzivat aktualizovanou verzi Dotvieweru.

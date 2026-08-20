@@ -7,6 +7,7 @@ import {
   EDL_NEIGHBOR_COUNT_CHANGE,
   EDL_RADIUS_CHANGE,
   EDL_STRENGTH_CHANGE,
+  EDL_STRENGTH_AMPLIFIED_CHANGE,
   MAX_POINT_SIZE_CHANGE,
   MIN_POINT_SIZE_CHANGE,
   OPACITY_CHANGE,
@@ -17,7 +18,7 @@ import {
   SINGLE_POINT_COLOR_CHANGE,
   USE_EDL_CHANGE,
   USE_LOGARITHMIC_BUFFER_CHANGE,
-  USE_SINGLE_POINT_COLOR_CHANGE
+  USE_SINGLE_POINT_COLOR_CHANGE, EDL_PASS_TYPE_CHANGE
 } from "../../actions";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -171,11 +172,35 @@ export const materialSettingsReducer = (state: AppState["options"]["materialSett
     }
       break;
 
+    case EDL_PASS_TYPE_CHANGE:
+    {
+      return update (state,
+        {
+          edlPassType:
+            {
+              $set: action.payload.value,
+            },
+        });
+    }
+      break;
+
     case EDL_STRENGTH_CHANGE:
     {
       return update (state,
         {
           edlStrength:
+            {
+              $set: action.payload.value,
+            },
+        });
+    }
+      break;
+
+    case EDL_STRENGTH_AMPLIFIED_CHANGE:
+    {
+      return update (state,
+        {
+          edlStrengthAmplified:
             {
               $set: action.payload.value,
             },

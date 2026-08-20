@@ -46,6 +46,7 @@ import {
   setViewForCadDemo,
   setViewForObjDemo
 } from "../utils/MiscUtils";
+import {__APP_INFO__} from "../../../globals";
 
 //console.log("ShaderChunk.meshlambert_frag: ", ShaderChunk.meshlambert_frag);
 
@@ -215,6 +216,7 @@ class DotviewerAppMain
         applicationWindow: this.applicationWindow,
         referenceFrame: referenceFrame,
         pointCloudInfo: this.pointCloudInfo,
+        sceneDrawnOver: this.sceneDrawnOver,
       });
 
       ////////////////////////////////////////////
@@ -279,6 +281,14 @@ class DotviewerAppMain
       // MASTER CAMERA
       ////////////////////////////////////////////
 
+      // we need to pass getter into MasterCamera since the master navigation
+      // doesn't exist yet at this point (note: previously, we have been
+      // solving issues of instances not existing yet by making and calling
+      // functions like `setReferenceToMasterRenderer`,
+      // `setReferenceToApplicationObjectsManager` etc., but passing
+      // getters is cleaner)
+      const getMasterNavigation = () => this.masterNavigation;
+
       // (must be after canvas init)
       this.masterCamera = new MasterCamera
       ({
@@ -288,6 +298,7 @@ class DotviewerAppMain
         pointCloudInfo: this.pointCloudInfo,
         referenceFrame: referenceFrame,
         store: store,
+        getMasterNavigation,
       });
 
       ////////////////////////////////////////////
@@ -382,6 +393,7 @@ class DotviewerAppMain
           appControl: this.appControl,
           picking: this.picking,
           pointCloud: this.pointCloud,
+          pointCloudInfo: this.pointCloudInfo,
           store: store,
           uiInterfaceForViewer: this.uiInterfaceForViewer,
           cameraTarget: this.cameraTarget,
@@ -415,6 +427,17 @@ class DotviewerAppMain
       );
 
       this.pointCloud.setReferenceToApplicationObjectsManager (this.applicationObjectsManager);
+
+      ////////////////////////////////////////////
+      // ENSURE FORCE UPDATE AFTER WINDOW RESIZE
+      ////////////////////////////////////////////
+
+      // important to that glyphs etc. are properly resized after browser window
+      // changes size
+      this.applicationWindow.updateObjectAfterResize (() =>
+      {
+        this.update(true);
+      });
 
       ////////////////////////////////////////////
       // LIMITBOX
@@ -624,7 +647,7 @@ class DotviewerAppMain
    * Calls .update() methods for objects. These methods generally must be called
    * each frame, because they e.g. compute distance to the camera and such.
    */
-  update()
+  update(force = false)
   {
     // Note:
     // Watch for correct implementation of object update methods; we usually
@@ -632,9 +655,9 @@ class DotviewerAppMain
     // can happen that we should update an object even if it cannot currently
     // receive events.
 
-    this.applicationObjectsManager.updateAllObjects();
+    this.applicationObjectsManager.updateAllObjects(force);
 
-    this.cameraTarget.update();
+    this.cameraTarget.update(force);
 
     this.appControl.masterNavigation.update();
 
@@ -687,6 +710,13 @@ async function _dev_registerDevGlobals_priorityStuff (app: DotviewerAppMain)
             value: app,
           },
         app: app,
+
+        __APP_COMPILATION_INFO:
+          {
+            appVersion: __APP_INFO__.appVersion,
+            lastCommitHash: __APP_INFO__.lastCommitHash,
+            compiledAt: __APP_INFO__.compiledAt,
+          },
 
         global_scenePointCloud: app.scenePointCloud,
         global_sceneDrawnOver: app.sceneDrawnOver,

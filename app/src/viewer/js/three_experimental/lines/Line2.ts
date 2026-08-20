@@ -32,15 +32,23 @@
 //   fatLineMaterial);
 //
 // scene.add (fatLine);
-
+//
+// ---
+// UPDATE: We adjusted imports/exports, so now all those line classes etc. (not just
+// in this file) must be imported and used directly from our files, i.e.
+// like `new LineMaterial()`, not like `new THREE.LineMaterial()`
+// ---
+//
 // By the way, clipping of lines by three.js clipping planes is off as default.
 // To turn it on, set .clipping = true to LineMaterial instance.
 
 ////////////////////////////////////////////////////////////////////////////////
 
-import * as THREE from "three";
 import {LineSegments2} from "./LineSegments2";
 import {FatLineManager} from "./FatLineManager";
+import {LineGeometry} from "./LineGeometry";
+import {LineMaterial} from "./LineMaterial";
+import {Color, Vector2} from "three";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -48,23 +56,23 @@ import {FatLineManager} from "./FatLineManager";
  * @author WestLangley / http://github.com/WestLangley
  *
  */
-
-THREE.Line2 = function ( geometry, material ) {
+// [smrceant]
+const Line2 = function ( geometry, material ) {
 
 	LineSegments2.call( this );
 
 	this.type = 'Line2';
 
-	this.geometry = geometry !== undefined ? geometry : new THREE.LineGeometry();
+	this.geometry = geometry !== undefined ? geometry : new LineGeometry();
 	//this.material = material !== undefined ? material : new THREE.LineMaterial( { color: Math.random() * 0xffffff } );
 	// [smrceant]
-  this.material = material !== undefined ? material : new THREE.LineMaterial( { color: new THREE.Color(0xffffff) } );
+  this.material = material !== undefined ? material : new LineMaterial( { color: new Color(0xffffff) } );
 
 };
 
-THREE.Line2.prototype = Object.assign( Object.create( LineSegments2.prototype ), {
+Line2.prototype = Object.assign( Object.create( LineSegments2.prototype ), {
 
-	constructor: THREE.Line2,
+	constructor: Line2,
 
 	isLine2: true,
 
@@ -83,7 +91,7 @@ THREE.Line2.prototype = Object.assign( Object.create( LineSegments2.prototype ),
 
 // not sure if we'll ever use this, but can be useful if we decide to use fat
 // lines e.g. for line segment glyphs in graphs
-THREE.Line2.prototype.__deleteLine = function ()
+Line2.prototype.__deleteLine = function ()
 {
   FatLineManager.removeFatLine(this);
 };
@@ -92,7 +100,10 @@ THREE.Line2.prototype.__deleteLine = function ()
 // renderer resolution into the THREE.Line2() constructor and to save the
 // line into fat line manager. We could have modified the THREE.Line2 constructor,
 // but this is cleaner.
-const Line2_proxy = new Proxy (THREE.Line2,
+// UPDATE: This is probably no longer needed since we adjusted imports/exports
+// so that they don't attach to `THREE`, but leaving it there - we don't want to
+// mess with things which are working...
+const Line2_proxy = new Proxy (Line2,
 	{
     construct(target, args)
 		{
@@ -100,7 +111,7 @@ const Line2_proxy = new Proxy (THREE.Line2,
 
 			if (!line2.material.resolution)
 			{
-        line2.material.resolution = new THREE.Vector2();
+        line2.material.resolution = new Vector2();
 			}
 
 			line2.material.resolution.copy (FatLineManager.getCurrentResolution());
@@ -113,10 +124,4 @@ const Line2_proxy = new Proxy (THREE.Line2,
     }
 	});
 
-// this is necessary, otherwise we would need to modify code of all those line js
-// files from THREE.Line2 to Line2 etc.
-THREE.Line2 = Line2_proxy;
-
-const Line2 = THREE.Line2;
-
-export {Line2};
+export {Line2_proxy as Line2};

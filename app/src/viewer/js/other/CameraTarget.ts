@@ -20,6 +20,7 @@ import {Glyph} from "../glyphs/Glyph";
 import {ThreeObjectStoreWrapper} from "../../../store/ThreeObjectStoreWrapper";
 import {StoreWatcher} from "../../../store/StoreWatcher";
 import {
+  cameraTargetVisibleSelector,
   currentCameraNavigationCameraActiveTypeSelector,
   currentCameraNavigationCameraTargetSelector
 } from "../../../store/selectors/cameraSelectors";
@@ -212,6 +213,17 @@ class CameraTarget extends GlyphManagerMixin(EventfulMixin()) implements Positio
         propertyName: "camera target",
       });
 
+    this._storeWatcher.watchChange(
+      {
+        selector: cameraTargetVisibleSelector,
+        changeCallback: (value) =>
+        {
+          this.visualizationGlyph.visible = value;
+        },
+        fireOnInit: true,
+        propertyName: "cameraTargetVisibleSelector viewer",
+      });
+
     ///////////////////////////////////////////////
     // ENSURING VISUAL UPDATE
     ///////////////////////////////////////////////
@@ -233,6 +245,8 @@ class CameraTarget extends GlyphManagerMixin(EventfulMixin()) implements Positio
 
 
     masterCamera.setReferenceToCameraTarget (this);
+
+    console.log("Camera target is no longer raycasted, so it cannot be dragged (use double-click to change position, or activate camera change mode from tool menu).");
   }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -305,25 +319,96 @@ class CameraTarget extends GlyphManagerMixin(EventfulMixin()) implements Positio
   /**
    * Updates camera target position. Always use this method if you want to
    * change camera target position.
+   *
+   * @param newPosition                   new position for the camera (if not given, calling of the function is no-op); you can use the special value `"CURRENT_CAMERA_POSITION"`, which will set new camera target exactly `minRequiredDistanceFromCamera` units away from the current camera position along its view direction (note that you MUST supply `minRequiredDistanceFromCamera` - if it's not given or `0`, it's a no-op)
+   * @param minRequiredDistanceFromCamera optional minimum required distance between the new camera position and the camera itself; the new camera position will be potentially adjusted (shifted along the vector from camera to target) to conform to this requirement
    */
-  updateTargetPosition (newPosition?: Vector3)
+  updateTargetPosition (newPosition?: Vector3 | "CURRENT_CAMERA_POSITION", minRequiredDistanceFromCamera?: number)
   {
     if (!newPosition)
     {
       return;
     }
 
-    //this._target.updateValueInAppAndSyncWithStore (newPosition);
+    if ((newPosition === "CURRENT_CAMERA_POSITION") && !minRequiredDistanceFromCamera)
+    {
+      console.warn(`Will not update target position - not possible to place target required distance away from the current camera position because the distance was either not provided or was zero (which is forbidden). Provided distance: ${minRequiredDistanceFromCamera}.`);
+
+      return;
+    }
+
+    const newPositionFinal = (() =>
+    {
+      function computeCameraTargetPlacedMinDistanceFromCamera(
+        cameraToNewTargetDirection: Vector3
+      )
+      {
+        return cameraPosition.clone()
+        .addScaledVector(cameraToNewTargetDirection, minRequiredDistanceFromCamera);
+      }
+
+      const cameraPosition = this._masterCamera.getCameraThree().position;
+
+      if (newPosition === "CURRENT_CAMERA_POSITION")
+      {
+        // the new target lies in the view direction of the camera
+        const cameraToNewTargetDirection =
+          this._masterCamera.getCameraThree().getWorldDirection(new Vector3());
+
+        const placedNewCameraTargetPos =
+          computeCameraTargetPlacedMinDistanceFromCamera(cameraToNewTargetDirection);
+
+        console.log(`Updating camera target position so it's placed at least ${minRequiredDistanceFromCamera} units from the camera: ${placedNewCameraTargetPos.toArray()} (camera position: ${cameraPosition.toArray()})`);
+
+        return placedNewCameraTargetPos;
+      }
+      else
+      {
+        // position and min distance given, verify the position is
+        // min distance away from the camera
+        if (minRequiredDistanceFromCamera)
+        {
+          const camToNewPosDistance = cameraPosition.distanceTo(newPosition);
+
+          if (camToNewPosDistance >= minRequiredDistanceFromCamera)
+          {
+            console.log(`Updating camera target position to the given position: ${newPosition.toArray()}`);
+
+            return newPosition;
+          }
+          else
+          {
+            // adjust the new camera target position so it conforms to the minimal
+            // required distance from the camera
+
+            const cameraToNewTargetDirection = newPosition.sub(cameraPosition).normalize();
+
+            const shiftedNewCameraTarget =
+              computeCameraTargetPlacedMinDistanceFromCamera(cameraToNewTargetDirection);
+
+            console.log(`Updating camera target position to the adjusted given position (shifted so it's at least ${minRequiredDistanceFromCamera} units from the camera): ${shiftedNewCameraTarget.toArray()} (unshifted: ${newPosition.toArray()})`);
+
+            return shiftedNewCameraTarget;
+          }
+        }
+        else
+        {
+          console.log(`Updating camera target position to the given position: ${newPosition.toArray()}`);
+
+          return newPosition;
+        }
+      }
+    })();
 
     // update in app
     // dispatch action to update in store
 
-    this._target.copy (newPosition);
-    this.updatePosition (newPosition);
+    this._target.copy (newPositionFinal);
+    this.updatePosition (newPositionFinal);
     this._storeWatcher.dispatchWithGuard(
       currentCameraNavigationCameraTargetSelector,
-      changeCurrentCameraNavigationCameraTarget (newPosition.toArray() as SVector3)
-    )
+      changeCurrentCameraNavigationCameraTarget (newPositionFinal.toArray() as SVector3)
+    );
   }
 
   // TODO rename to something like updateVisually? Probably not, it seems like ObjectManipulation
@@ -355,10 +440,10 @@ class CameraTarget extends GlyphManagerMixin(EventfulMixin()) implements Positio
   /**
    * Update method called each frame.
    */
-  update()
+  update(force = false)
   {
     // necessary so the cam sprite keeps the correct size
-    this.visualizationGlyph.update();
+    this.visualizationGlyph.update(force);
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -367,7 +452,19 @@ class CameraTarget extends GlyphManagerMixin(EventfulMixin()) implements Positio
 
   raycast (raycaster: Raycaster, intersects: any[])
   {
-    this.raycastGlyphs (raycaster, intersects);
+    // Since it's possible to change camera target position by double-clicking
+    // on a pointcloud, being able to change the target position by dragging
+    // the camera target glyph is no longer needed. It was a bit problematic, since
+    // often the user clicked to the place where the camera target was, hoping
+    // to do something unrelated to the camera target, and camera target "ate"
+    // that click, and nothing happened. Because we don't need to drag the target
+    // anymore, we don't need to raycast it! It would be better to forbid "picking"
+    // the target by something like `canReceiveEvents = false` or whatever, but
+    // unfortunately that flag is used when changing camera target by activating
+    // camera target location change from tool menu. So we just turn
+    // the raycasting off, which is a little diry, but whatever.
+    //
+    //this.raycastGlyphs (raycaster, intersects);
   }
 }
 

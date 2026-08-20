@@ -26,5 +26,7 @@ export const currentCameraNavigationCameraFarPerspectiveSelector: CameraSettings
 export const currentCameraNavigationCameraNearOrthoSelector: CameraSettingsSelector<CurrentCamera["cameraFarOrtho"]> = (state) => state.options.cameraSettings.currentCameraNavigation.cameraNearOrtho;
 export const currentCameraNavigationCameraFarOrthoSelector: CameraSettingsSelector<CurrentCamera["cameraFarOrtho"]> = (state) => state.options.cameraSettings.currentCameraNavigation.cameraFarOrtho;
 
+export const cameraOrthoNearTypeSelector: CameraSettingsSelector<CameraSettings["cameraOrthoNearType"]> = (state) => state.options.cameraSettings.general.cameraOrthoNearType;
 export const cameraWarnAboutTargetNearSelector: CameraSettingsSelector<CameraSettings["cameraWarnAboutTargetNear"]> = (state) => state.options.cameraSettings.general.cameraWarnAboutTargetNear;
 export const cameraIsFlipYZSelector: CameraSettingsSelector<CameraSettings["cameraIsFlipYZ"]> = (state) => state.options.cameraSettings.general.cameraIsFlipYZ;
+export const cameraTargetVisibleSelector: CameraSettingsSelector<CameraSettings["cameraTargetVisible"]> = (state) => state.options.cameraSettings.general.cameraTargetVisible;

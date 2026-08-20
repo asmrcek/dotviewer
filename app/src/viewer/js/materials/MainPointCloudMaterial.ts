@@ -122,6 +122,7 @@ import {
  */
 class MainPointCloudMaterial extends PointCloudMaterial
 {
+  private readonly __name = "MainPointCloudMaterial";
 
 ////////////////////////////////////////////////////////////////////////////////
 // --- CONSTRUCTOR ---

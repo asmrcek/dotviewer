@@ -21,6 +21,8 @@ import {Axes, GlyphScaleMode} from "../../../types/enums";
  */
 class HandleGlyph extends Glyph
 {
+  protected CLASS_NAME = "[HandleGlyph]";
+
   constructor ({
                  ownerObject, placement, masterCamera, appControl,
                  uiInterfaceForViewer, applicationWindow, options, store,

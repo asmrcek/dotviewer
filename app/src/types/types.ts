@@ -193,6 +193,25 @@ export type AppInfo =
      * directory is retrieved via different means.
      */
     modelBaseDirectory?: string,
+
+    /**
+     * Version of the app as written in `package.json` at the time of
+     * the compilation.
+     */
+    appVersion: string,
+
+    /**
+     * SHA of the last git commit on the currently checked out branch, i.e. hash
+     * of the commit from which the app is being compiled.
+     *
+     * Only populated when building for production.
+     */
+    lastCommitHash?: string,
+
+    /**
+     * UTC time when the app was compiled.
+     */
+    compiledAt: string,
   };
 
 

@@ -1,8 +1,8 @@
 import {
   ClipMode,
-  DisplayQualityPresets,
+  DisplayQualityPresets, EdlPassType,
   GlyphScaleMode,
-  NavigationType,
+  NavigationType, OrthoCameraNearType,
   PointColorType,
   PointShape,
   PointSizeType
@@ -29,7 +29,7 @@ import {SVector2} from "../../../types/types";
 ////////////////////////////////////////////////////////////////////////////////
 
 /**
- * This file contains type definition of the application definition.
+ * This file contains type definition of the application state.
  */
 
 // Note: Please try keep the definition as short as possible, i.e. extract
@@ -76,6 +76,11 @@ export type AppState =
           general:
             {
               /**
+               * If `true`, then the camera target symbol is visible.
+               */
+              cameraTargetVisible: boolean,
+
+              /**
                * Specifies whether it's necessary to flip Y/Z axes for rendering.
                * Why do we even have this? This is a relict from old version of
                * Potree. It's probably because the converter program saves height
@@ -96,6 +101,11 @@ export type AppState =
                * experienced "slowdown" is to be expected.
                */
               cameraWarnAboutTargetNear: boolean,
+
+              /**
+               * How near plane of the orthographic camera is set.
+               */
+              cameraOrthoNearType: OrthoCameraNearType,
             },
 
           /**
@@ -172,7 +182,11 @@ export type AppState =
           clipMode: ClipMode,
 
           useEDL: boolean,
+          edlPassType: EdlPassType,
           edlStrength: number,
+          // if set, `edlStrength` which is actually used in EDL algorithm will
+          // be multiplied (see `EdlAndSplatPassMaterial.ts`)
+          edlStrengthAmplified: boolean,
           edlRadius: number,
           edlNeighborCount: number,
         },

@@ -91,7 +91,7 @@ function shaderNextLoader(source) {
     if (options.uglify) {
         // currently, we don't support uglification when comments aren't removed
         if (!minimizeOpts.removeComments) {
-            console.warn(`shader-next-loader: uglification turned on, but minimize.removeComments option set to true, but minimize.removeComments is false/undefined, which is prohibited. Setting minimize.removeComments to true.`);
+            console.warn(`shader-next-loader: uglification turned on, but minimize.removeComments is false/undefined, which is prohibited. Setting minimize.removeComments to true.`);
             minimizeOpts = JSON.parse(JSON.stringify(minimizeOpts || {}));
             minimizeOpts.removeComments = true;
         }

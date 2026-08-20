@@ -1,6 +1,6 @@
 import {
   ClipMode,
-  DisplayQualityPresets,
+  DisplayQualityPresets, EdlPassType,
   GlyphScaleMode,
   NavigationType,
   PointColorType,
@@ -375,7 +375,9 @@ export const SINGLE_POINT_COLOR_CHANGE = "SINGLE_POINT_COLOR_CHANGE";
 export const CLIP_MODE_CHANGE = "CLIP_MODE_CHANGE";
 
 export const USE_EDL_CHANGE = "USE_EDL_CHANGE";
+export const EDL_PASS_TYPE_CHANGE = "EDL_PASS_TYPE_CHANGE";
 export const EDL_STRENGTH_CHANGE = "EDL_STRENGTH_CHANGE";
+export const EDL_STRENGTH_AMPLIFIED_CHANGE = "EDL_STRENGTH_AMPLIFIED_CHANGE";
 export const EDL_RADIUS_CHANGE = "EDL_RADIUS_CHANGE";
 export const EDL_NEIGHBOR_COUNT_CHANGE = "EDL_NEIGHBOR_COUNT_CHANGE";
 
@@ -479,8 +481,24 @@ export const changeUseEdl = (value: boolean) => ({
     },
 });
 
+export const changeEdlPassType = (value: EdlPassType) => ({
+  type: EDL_PASS_TYPE_CHANGE,
+  payload:
+    {
+      value,
+    },
+});
+
 export const changeEdlStrength = (value: number) => ({
   type: EDL_STRENGTH_CHANGE,
+  payload:
+    {
+      value,
+    },
+});
+
+export const changeEdlStrengthAmplified = (value: boolean) => ({
+  type: EDL_STRENGTH_AMPLIFIED_CHANGE,
   payload:
     {
       value,

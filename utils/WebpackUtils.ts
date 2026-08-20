@@ -30,6 +30,7 @@ import webpack from "webpack";
 import klawSync = require("klaw-sync");
 
 import archiverZipEncrypted from "archiver-zip-encrypted";
+import {execSync} from "child_process";
 
 archiver.registerFormat("zip-encrypted", archiverZipEncrypted);
 
@@ -594,4 +595,24 @@ export function getCurrentLocalTimeString()
 export function replaceDotsWithUnderscores (str: string)
 {
   return str.replace(/\./g, "_");
+}
+
+/**
+ * @returns full SHA hash of the last commit on the currently checked out git branch, or `"unknown"` if it cannot be retrieved (most likely because git is not installed)
+ */
+export function getLastGitCommitShaHash()
+{
+  try
+  {
+    const sha =
+      execSync("git rev-parse HEAD", { encoding: "utf8" });
+
+    return sha.trim();
+  }
+  catch (err)
+  {
+    console.warn(`Unable to retrieve SHA of the last commit on the currently checked out git branch (you probably don't have git installed). This is not a fatal error preventing the compilation.`);
+
+    return "unknown";
+  }
 }

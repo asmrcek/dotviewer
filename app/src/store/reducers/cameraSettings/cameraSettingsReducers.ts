@@ -2,7 +2,8 @@ import {AppState} from "../../state/definition/AppState";
 import {clonePlainObject} from "../../../viewer/js/utils/MiscUtils";
 import {defaultAppState} from "../../state/definition/default/defaultAppState";
 import {
-  CAMERA_IS_FLIP_YZ_CHANGE,
+  CAMERA_IS_FLIP_YZ_CHANGE, CAMERA_ORTHO_NEAR_TYPE_CHANGE,
+  CAMERA_TARGET_VISIBLE_CHANGE,
   CAMERA_WARN_ABOUT_TARGET_NEAR_CHANGE,
   CURRENT_CAMERA_NAVIGATION_CAMERA_ACTIVE_TYPE_CHANGE,
   CURRENT_CAMERA_NAVIGATION_CAMERA_FAR_ORTHO_CHANGE,
@@ -26,6 +27,15 @@ export const cameraSettingsGeneralReducer = (state: AppState["options"]["cameraS
 {
   switch (action.type)
   {
+    case CAMERA_ORTHO_NEAR_TYPE_CHANGE:
+      return update (state,
+        {
+          cameraOrthoNearType:
+            {
+              $set: action.payload.value,
+            },
+        });
+
     case CAMERA_WARN_ABOUT_TARGET_NEAR_CHANGE:
       return update (state,
         {
@@ -43,6 +53,15 @@ export const cameraSettingsGeneralReducer = (state: AppState["options"]["cameraS
 
 
           cameraIsFlipYZ:
+            {
+              $set: action.payload.value,
+            },
+        });
+
+    case CAMERA_TARGET_VISIBLE_CHANGE:
+      return update (state,
+        {
+          cameraTargetVisible:
             {
               $set: action.payload.value,
             },

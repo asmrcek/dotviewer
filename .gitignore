@@ -10,3 +10,7 @@ Thumbs.db
 # build folder
 dist/
 build/
+
+# for testing large pointcluds
+examples/_large/
+

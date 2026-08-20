@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dotviewer - testing pointclouds</title>
+
+    <script src="pointcloud-paths.js"></script>
+
+    <style>
+      input[type="radio"], input[type="radio"] + label
+      {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Dotviewer – online pointcloud examples (G4D server)</h1>
+    <p>Selected examples of pointclouds on G4D server (<code>https://g4d.masterinter.net</code>). Note that access may be gated behind login, and some pointclouds may no longer be available over time.</p>
+    <p>For this to work on server (relative links), this file is expected to be stored at path like <code>/var/www/html/Demo_interni/dotviewer-testing-examples</code> (for testing app links to work, testing build should be available at path like <code>/var/www/html/Demo_interni/dotviewer-testing-examples/dotviewer_standard</code>).</p>
+
+    <form id="links-type">
+      <input id="original-links" type="radio" name="links-type"/>
+      <label for="original-links">Original links (relative)</label>
+
+      <input id="original-links-full" type="radio" name="links-type" checked />
+      <label for="original-links-full">Original links (g4d.masterinter.net)</label>
+
+      <input id="testing-links" type="radio" name="links-type" />
+      <label for="testing-links">Testing app links (relative)</label>
+    </form>
+
+    <script>
+      document.querySelector("#links-type").addEventListener("change", ev =>
+      {
+        updatePage();
+      });
+
+      function updatePage()
+      {
+        const result = (() =>
+        {
+          const originalLinksRadioElem = document.querySelector("#original-links");
+          const originalLinksFullRadioElem = document.querySelector("#original-links-full");
+          const testingLinksRadioElem = document.querySelector("#testing-links");
+
+          if (originalLinksRadioElem.checked) return {writeOriginalLinks: true, useRelativePathForOriginalLinks: true};
+          if (originalLinksFullRadioElem.checked) return {writeOriginalLinks: true, useRelativePathForOriginalLinks: false};
+          if (testingLinksRadioElem.checked) return {writeOriginalLinks: false, useRelativePathForOriginalLinks: false};
+
+          alert(`No radio with links appears to be checked. Not doing anything.`);
+
+          return false;
+        })();
+
+        if (result)
+        {
+          const {writeOriginalLinks, useRelativePathForOriginalLinks} = result;
+
+          insertLinksToPage({pointcloudPathsToUse: ALL_POINTCLOUD_PATHS_WITH_INFO, writeOriginalLinks, useRelativePathForOriginalLinks});
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", (ev) =>
+      {
+        updatePage();
+      });
+    </script>
+
+    <ol id="pointcloud-links-list">
+     <!-- content will be inserted dynamically by `insertLinksToPage` -->
+    </ol>
+  </body>
+</html>

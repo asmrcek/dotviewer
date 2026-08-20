@@ -37,6 +37,7 @@ export type IAuxilliaryPointCloudMaterialOpts =
  */
 class DepthPointCloudMaterial extends PointCloudMaterial
 {
+  private readonly __name = "DepthPointCloudMaterial";
 
 ////////////////////////////////////////////////////////////////////////////////
 // --- CONSTRUCTOR ---

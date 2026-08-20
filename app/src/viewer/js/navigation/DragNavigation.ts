@@ -41,7 +41,11 @@ import {
  * main action - earth drag. But 1 finger is normally used for rotation, using
  * more fingers is awkward. Thus rotation isn't supported. We have decided not
  * to support pan in the mobile version for now.
-
+ *
+ * These controls are supported only for perspective camera, since
+ * they don't work as one would expect in orthographic view (they kinda don't
+ * make sense in that case).
+ *
  * --- Desktop ---
  * (Action : Control)
  * Earth drag: drag with LMB
@@ -574,11 +578,11 @@ class DragNavigation extends OrbitNavigation
         this._raycaster.ray.direction.clone().multiplyScalar(distanceToPlane)
       );
 
-      // Note: When changing from Earth to Orbit view, the view will "jump".
-      // That's because in Earth control, the target doesn't need to be
+      // Note: When changing from Drag to Orbit navigation, the view will "jump".
+      // That's because in Drag navigation, the target doesn't need to be
       // at the center of the screen and usually isn't; however,
-      // in Orbit view, it is at the center, so when the view changes from
-      // Earth to Orbit, the view is automatically changed so the target
+      // in Orbit navigation, it is at the center, so when the view changes from
+      // Drag to Orbit, the view is automatically changed so the target
       // is at the center of the screen.
 
       return this._tmp_newCurrentCameraPosition;

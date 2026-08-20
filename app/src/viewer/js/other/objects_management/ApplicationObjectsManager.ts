@@ -473,7 +473,7 @@ class ApplicationObjectsManager
    *
    * Called each frame in the main loop of the application.
    */
-  updateAllObjects()
+  updateAllObjects(force = false)
   {
     const allManagers =
       [
@@ -486,7 +486,7 @@ class ApplicationObjectsManager
         // TODO others
       ].filter (manager => Boolean(manager) === true); // throw out nulls etc.
 
-    allManagers.forEach (manager => manager.updateAllInstances());
+    allManagers.forEach (manager => manager.updateAllInstances(force));
   }
 }
 

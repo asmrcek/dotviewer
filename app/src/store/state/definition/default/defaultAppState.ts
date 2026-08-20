@@ -1,14 +1,18 @@
 import {
   ClipMode,
   DisplayQualityPresets,
+  EdlPassType,
   GlyphScaleMode,
   NavigationType,
+  OrthoCameraNearType,
   PointColorType,
   PointShape,
   PointSizeType
 } from "../../../../types/enums";
 import {AppState} from "../AppState";
-import {USE_DEFAULT_CAMERA_NAVIGATION_VIEW_STATE} from "../../types/camera/cameraTypes";
+import {
+  USE_DEFAULT_CAMERA_NAVIGATION_VIEW_STATE
+} from "../../types/camera/cameraTypes";
 import {USE_DEFAULT_LIMITBOX} from "../../types/volumes/boxVolumeTypes";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -49,13 +53,18 @@ export const defaultAppState: AppState =
           {
             general:
               {
+                cameraTargetVisible: true,
                 cameraIsFlipYZ: true,
                 cameraWarnAboutTargetNear: true,
+                cameraOrthoNearType: OrthoCameraNearType.NEAR_SET_TO_NEGATIVE_POINTCLOUD_SIZE,
               },
 
             currentCameraNavigation: USE_DEFAULT_CAMERA_NAVIGATION_VIEW_STATE,
           },
 
+        // ! the limitbox settings are weird, the visible and active status
+        // is tracked correctly in it (fortunately!), but matrix is always
+        // identity (the initial matrix of the default limitbox)...
         limitboxSettings: USE_DEFAULT_LIMITBOX,
 
         // [DEV] just for testing, works!
@@ -109,8 +118,15 @@ export const defaultAppState: AppState =
             renderWindowWidth: 1024,
             renderWindowHeight: 768,
 
-            displayQuality: DisplayQualityPresets.HIGH_QUALITY,
-
+            // This `window.dotconverter_edl_turned_on` variable may be available
+            // and set when the app has been bootstrapped ("produced by") by
+            // dotconverter. If it's set, we use different high quality settings
+            // as the default. Just a reminder: these settings are only used
+            // if the user, or to be more precise the author of the bootstrapped
+            // app, has not overridden app config and the app is not accessed
+            // via "share link URL" (which contains app config override in
+            // the URL).
+            displayQuality: window.dotconverter_edl_turned_on ? DisplayQualityPresets.HIGH_QUALITY_EDL_ON_IN_CONVERTER : DisplayQualityPresets.HIGH_QUALITY,
             displayResolutionCoeff: [1,1],
             displayBackgroundColor: [0.039, 0.039, 0.039, 1.0],
 
@@ -131,10 +147,18 @@ export const defaultAppState: AppState =
         // Watch out, setting stuff like point shape and size type will have
         // no effect if .displayQuality preset is set to something other than
         // custom preset.
+        // ! actually, watch out for changing anything at all - for example
+        // settings point shape to splats causes the app, for some reason,
+        // to not render correctly (regardless of `displayQuality` preset used)
+        // (note: strangely and fortunately, changing the point shape runtime to
+        // splats works...)
         materialSettings:
           {
-            pointShape: PointShape.PARABOLOID,
+            //pointShape: PointShape.PARABOLOID,
+            pointShape: PointShape.SQUARE,
+
             pointSizeType: PointSizeType.ADAPTIVE,
+            //pointSizeType: PointSizeType.FIXED,
 
             useLogarithmicDepthBuffer: false,
 
@@ -153,10 +177,13 @@ export const defaultAppState: AppState =
             // TODO move to limitbox?
             clipMode: ClipMode.OUTSIDE,
 
-            useEDL: false,
+            useEDL: !true,
+            edlPassType: EdlPassType.STANDARD,
 
             // 0.01-0.2 is reasonable, 0.1 looks nice
             edlStrength: 0.05,
+
+            edlStrengthAmplified: false,
 
             // 1-5 range seems reasonable; 2 is nice
             edlRadius: 3.2,

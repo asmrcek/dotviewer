@@ -9,15 +9,22 @@ import {ViewerInterfaceForUi} from "../../other/CommunicationInterfaces/ViewerIn
 
 import {localization} from "../../other/Localization/Localization";
 import {reduxActionsUiOld} from "../../../../store/StateManager";
-import {NavigationType} from "../../../../types/enums";
+import {CameraTypes, NavigationType} from "../../../../types/enums";
 import {
-  flyNavPanSpeedMouseSelector, navigationTypeSelector
+  flyNavPanSpeedMouseSelector, navigationTypeSelector, displayBackgroundColorSelector
 } from "../../../../store/selectors";
 import {changeLimitboxActive} from "../../../../store/actions/volumes/boxVolumesActions";
 import {
   limitboxActiveSelector,
   limitboxVisibleSelector
 } from "../../../../store/selectors/volumes/boxVolumesSelectors";
+import {
+  currentCameraNavigationCameraActiveTypeSelector
+} from "../../../../store/selectors/cameraSelectors";
+import {SColor} from "../../../../types/types";
+import {
+  convertColorMapRgbaArrayToCss
+} from "../../../../viewer/js/utils/MiscUtils";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -42,11 +49,31 @@ class StatusIndicator extends Component
   {
     super (props);
 
+    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
+    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
 
     this.state =
       {
+        // Background color of the status indicator element holding all
+        // the buttons. Intended to be the same as the background color of
+        // the scene (except for the alpha) so that indicator element normally
+        // appears to have no background, but when the pointcloud is underneath
+        // the indicator, it will be a bit shaded so it's still discernible (useful
+        // especially for point clouds without colors and EDL on).
+        // Synced with background color stored in the app state.
+        statusIndicatorsBgCssColor:
+          this._computeCssBgColorForStatusIndicatorElemFromSceneDisplayBgColor(
+            displayBackgroundColorSelector(reduxStoreUiOld.getState())
+          ),
+
         indicatorButton:
           {
+            statusIndicatorShareLinkButton:
+              {
+                visible: true,
+              },
+
+
             statusIndicatorNavigationButtonOrbit:
               {
                 visible: true,
@@ -78,11 +105,18 @@ class StatusIndicator extends Component
               {
                 visible: false,
               },
+
+            statusIndicatorPerspectiveCameraButton:
+              {
+                visible: true,
+              },
+
+            statusIndicatorOrthographicCameraButton:
+              {
+                visible: false,
+              },
           },
       };
-
-    const reduxStoreUiOld = this.props.viewerInterfaceForUi.getStore();
-    const reduxWatchUiOld = this.props.viewerInterfaceForUi.getStoreWatcher();
 
     this._indicatorDefinitions =
       {
@@ -119,7 +153,19 @@ class StatusIndicator extends Component
                     {
                       //this._navigationSettings.navigationType = Enums.NavigationSettings.navigationType.DRAG_NAVIGATION;
 
-                      reduxActionsUiOld.changeNavigationType (NavigationType.DRAG_NAVIGATION);
+                      const curCamType =
+                        currentCameraNavigationCameraActiveTypeSelector(reduxStoreUiOld.getState());
+
+                      if (curCamType === CameraTypes.PERSPECTIVE_CAMERA)
+                      {
+                        reduxActionsUiOld.changeNavigationType (NavigationType.DRAG_NAVIGATION);
+                      }
+                      else
+                      {
+                        // (Drag navigation not supported for ortho camera)
+
+                        reduxActionsUiOld.changeNavigationType (NavigationType.ORBIT_NAVIGATION);
+                      }
                     },
                   },
 
@@ -200,6 +246,80 @@ class StatusIndicator extends Component
               },
           },
 
+        statusIndicatorGroupCamera:
+          {
+            idName: "statusIndicatorGroupCamera",
+            cssClass: "camera",
+
+            indicatorButtons:
+              {
+                statusIndicatorPerspectiveCameraButton:
+                  {
+                    idName: "statusIndicatorPerspectiveCameraButton",
+                    cssClass: "camera-perspective",
+
+                    explanationNew: localization.statusIndicator__cameraPerspective,
+
+                    actionCallback: () =>
+                    {
+                      window.app.masterCamera.changeCameraTypePublic(CameraTypes.ORTHO_CAMERA);
+
+                      // note: changing via store doesn't work, we have to change via
+                      // master camera (yeah, it's messed up..)
+
+                      // reduxWatchUiOld.dispatchNoGuard (
+                      //   currentCameraNavigationCameraActiveTypeSelector,
+                      //   changeCurrentCameraNavigationCameraActiveType (CameraTypes.ORTHO_CAMERA)
+                      // );
+
+                      //reduxActionsUiOld.changeCurrentCameraNavigationCameraActiveType (CameraTypes.ORTHO_CAMERA);
+                    },
+                  },
+
+                statusIndicatorOrthographicCameraButton:
+                  {
+                    idName: "statusIndicatorOrthographicCameraButton",
+                    cssClass: "camera-orthographic",
+
+                    explanationNew: localization.statusIndicator__cameraOrthographic,
+
+                    actionCallback: () =>
+                    {
+                      window.app.masterCamera.changeCameraTypePublic(CameraTypes.PERSPECTIVE_CAMERA);
+
+                      // reduxActionsUiOld.changeCurrentCameraNavigationCameraActiveType (CameraTypes.PERSPECTIVE_CAMERA);
+
+                      // reduxWatchUiOld.dispatchNoGuard (
+                      //   currentCameraNavigationCameraActiveTypeSelector,
+                      //   changeCurrentCameraNavigationCameraActiveType (CameraTypes.PERSPECTIVE_CAMERA)
+                      // );
+                    },
+                  },
+              },
+          },
+
+        statusIndicatorGroupShareLink:
+          {
+            idName: "statusIndicatorGroupShareLink",
+            cssClass: "share-link",
+
+            indicatorButtons:
+              {
+                statusIndicatorShareLinkButton:
+                  {
+                    idName: "statusIndicatorShareLinkButton",
+                    cssClass: "share-link",
+
+                    explanationNew: localization.statusIndicator__shareLink,
+
+                    actionCallback: () =>
+                    {
+                      window.dotviewer_addons?.generateAndDisplayShareLink();
+                    },
+                  },
+              },
+          },
+
         // statusIndicatorGroupCadRenderingStyle:
         //   {
         //     idName: "statusIndicatorGroupCadRenderingStyle",
@@ -269,6 +389,14 @@ class StatusIndicator extends Component
 
     reduxWatchUiOld.watchChange(
       {
+        selector: currentCameraNavigationCameraActiveTypeSelector,
+        changeCallback: (value) => {this._updateCameraIndicator(); this.forceUpdate(); },
+        fireOnInit: false,
+        propertyName: "camera type selector ui",
+      });
+
+    reduxWatchUiOld.watchChange(
+      {
         selector: limitboxActiveSelector,
         changeCallback: (value) => {this._updateLimitboxIndicator(); this.forceUpdate(); },
         fireOnInit: false,
@@ -283,12 +411,21 @@ class StatusIndicator extends Component
         propertyName: "limitboxVisibleSelector ui",
       });
 
+    reduxWatchUiOld.watchChange (
+      {
+        selector      : displayBackgroundColorSelector,
+        changeCallback: this._displayBackgroundColorChangeCallback,
+        fireOnInit    : true,
+        propertyName  : "displayBackgroundColor in ui (status indicator)",
+      });
+
     // FIXME this is ugly and we shouldn't do it like this, but since ui will be refactored, fuck that :)
     // The problem is that using _updateLimitboxIndicator() in constructor doesn't update definition, probably calling .setState()
     // in ctor doesn't work, so we defer change callbacks a little bit.
     setTimeout (() =>
     {
       this._updateNavigationIndicator();
+      this._updateCameraIndicator();
       this._updateLimitboxIndicator();
       this.forceUpdate();
     }, 200);
@@ -297,12 +434,29 @@ class StatusIndicator extends Component
     this._indicatorPanelDefinition =
       [
         {
+          indicatorGroup: indicators.statusIndicatorGroupShareLink,
+          indicatorButtons:
+            [
+              indicators.statusIndicatorGroupShareLink.indicatorButtons.statusIndicatorShareLinkButton,
+            ],
+        },
+
+        {
           indicatorGroup: indicators.statusIndicatorGroupLimitbox,
           indicatorButtons:
             [
               indicators.statusIndicatorGroupLimitbox.indicatorButtons.statusIndicatorLimitboxButtonDeactivated,
               indicators.statusIndicatorGroupLimitbox.indicatorButtons.statusIndicatorLimitboxButtonActivated,
               indicators.statusIndicatorGroupLimitbox.indicatorButtons.statusIndicatorLimitboxButtonHidden,
+            ],
+        },
+
+        {
+          indicatorGroup: indicators.statusIndicatorGroupCamera,
+          indicatorButtons:
+            [
+              indicators.statusIndicatorGroupCamera.indicatorButtons.statusIndicatorPerspectiveCameraButton,
+              indicators.statusIndicatorGroupCamera.indicatorButtons.statusIndicatorOrthographicCameraButton,
             ],
         },
 
@@ -365,6 +519,26 @@ class StatusIndicator extends Component
     //   });
   }
 
+  _computeCssBgColorForStatusIndicatorElemFromSceneDisplayBgColor = (value: SColor) =>
+  {
+    const bgColorForStatusIndicatorElem: SColor = [...value];
+    // we want alpha of CSS background to be always 0.45 (so the element with
+    // status indicators is discernible against pointcloud, but appears as if
+    // no bg when pointcloud is not underneath)
+    bgColorForStatusIndicatorElem[3] = 0.45;
+
+    const cssColor = convertColorMapRgbaArrayToCss (bgColorForStatusIndicatorElem);
+
+    return cssColor;
+  }
+
+  _displayBackgroundColorChangeCallback = (value: SColor) =>
+  {
+    this.setState({
+      statusIndicatorsBgCssColor: this._computeCssBgColorForStatusIndicatorElemFromSceneDisplayBgColor(value),
+    });
+  };
+
   _updateNavigationIndicator = () =>
   {
     //const navigationType = navigationSettings.navigationType;
@@ -388,6 +562,35 @@ class StatusIndicator extends Component
       case NavigationType.DRAG_NAVIGATION:
       {
         this._showSingleButtonFromGroup (this._indicatorDefinitions.statusIndicatorGroupNavigation, this._indicatorDefinitions.statusIndicatorGroupNavigation.indicatorButtons.statusIndicatorNavigationButtonDrag);
+      }
+        break;
+    }
+  };
+
+  _updateCameraIndicator = () =>
+  {
+    const curCameraType =
+      currentCameraNavigationCameraActiveTypeSelector (
+        this.props.viewerInterfaceForUi.getStore().getState()
+      );
+
+    switch (curCameraType)
+    {
+      case CameraTypes.PERSPECTIVE_CAMERA:
+      {
+        this._showSingleButtonFromGroup (
+          this._indicatorDefinitions.statusIndicatorGroupCamera,
+          this._indicatorDefinitions.statusIndicatorGroupCamera.indicatorButtons.statusIndicatorPerspectiveCameraButton
+        );
+      }
+        break;
+
+      case CameraTypes.ORTHO_CAMERA:
+      {
+        this._showSingleButtonFromGroup (
+          this._indicatorDefinitions.statusIndicatorGroupCamera,
+          this._indicatorDefinitions.statusIndicatorGroupCamera.indicatorButtons.statusIndicatorOrthographicCameraButton
+        );
       }
         break;
     }
@@ -418,6 +621,9 @@ class StatusIndicator extends Component
       console.error("_updateLimitboxIndicator: should not happen")
     }
   };
+
+  // no update for share link - it's actually not an indicator, just a simple button
+  // which is always visible
 
   _showSingleButtonFromGroup (indicatorGroup, buttonToShow)
   {
@@ -456,7 +662,10 @@ class StatusIndicator extends Component
     }
 
     const markup = (
-      <div className={this.props.cssClassStatusIndicator}>
+      <div
+        className={this.props.cssClassStatusIndicator}
+        style={{backgroundColor: this.state.statusIndicatorsBgCssColor}}
+      >
         {
           this._indicatorPanelDefinition.map (({indicatorGroup, indicatorButtons}) =>
           {

@@ -1,6 +1,6 @@
 {
   "name": "dotviewer",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "description": "3D web viewer of point clouds",
   "main": "index.js",
   "private": true,
@@ -9,14 +9,14 @@
     "build": "cross-env TS_NODE_PROJECT='tsconfig-for-webpack-config.json' NODE_OPTIONS=--openssl-legacy-provider webpack --mode development --env development --progress",
     "deploy": "cross-env TS_NODE_PROJECT='tsconfig-for-webpack-config.json' NODE_OPTIONS=--openssl-legacy-provider webpack --mode production --env production",
     "watch": "cross-env TS_NODE_PROJECT='tsconfig-for-webpack-config.json' NODE_OPTIONS=--openssl-legacy-provider webpack --watch --mode development --env development --info-verbosity verbose",
-    "start-dev-server": "http-server -c-1 ./"
+    "start-dev-server": "node ./utils/scripts/print-dev-app-url-on-dev-server.js && http-server -c-1 --port 8090 ./",
+    "update-app-in-dotconverter": "node ./utils/scripts/update-app-in-dotconverter.js"
   },
   "keywords": [
     "pointcloud",
-    "cad",
-    "webgl"
+    "cad"
   ],
-  "author": "Pointcloud s.r.o.",
+  "author": "G4D s.r.o.",
   "license": "UNLICENSED",
   "jest": {
     "moduleNameMapper": {

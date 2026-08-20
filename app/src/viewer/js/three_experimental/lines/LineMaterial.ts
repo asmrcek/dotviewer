@@ -1,6 +1,5 @@
 // [smrceant]
-
-import * as THREE from "three";
+import {Vector2, UniformsLib, ShaderLib, UniformsUtils, ShaderMaterial} from "three";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -18,22 +17,22 @@ import * as THREE from "three";
  * }
  */
 
-THREE.UniformsLib.line = {
+UniformsLib.line = {
 
 	linewidth: { value: 1 },
-	resolution: { value: new THREE.Vector2( 1, 1 ) },
+	resolution: { value: new Vector2( 1, 1 ) },
 	dashScale: { value: 1 },
 	dashSize: { value: 1 },
 	gapSize: { value: 1 } // todo FIX - maybe change to totalSize
 
 };
 
-THREE.ShaderLib[ 'line' ] = {
+ShaderLib[ 'line' ] = {
 
-	uniforms: THREE.UniformsUtils.merge( [
-		THREE.UniformsLib.common,
-		THREE.UniformsLib.fog,
-		THREE.UniformsLib.line
+	uniforms: UniformsUtils.merge( [
+		UniformsLib.common,
+		UniformsLib.fog,
+		UniformsLib.line
 	] ),
 
 	vertexShader:
@@ -243,16 +242,17 @@ THREE.ShaderLib[ 'line' ] = {
 		`
 };
 
-THREE.LineMaterial = function ( parameters ) {
+// [smrceant]
+const LineMaterial = function ( parameters ) {
 
-	THREE.ShaderMaterial.call( this, {
+	ShaderMaterial.call( this, {
 
 		type: 'LineMaterial',
 
-		uniforms: THREE.UniformsUtils.clone( THREE.ShaderLib[ 'line' ].uniforms ),
+		uniforms: UniformsUtils.clone( ShaderLib[ 'line' ].uniforms ),
 
-		vertexShader: THREE.ShaderLib[ 'line' ].vertexShader,
-		fragmentShader: THREE.ShaderLib[ 'line' ].fragmentShader
+		vertexShader: ShaderLib[ 'line' ].vertexShader,
+		fragmentShader: ShaderLib[ 'line' ].fragmentShader
 
 	} );
 
@@ -374,14 +374,15 @@ THREE.LineMaterial = function ( parameters ) {
 
 };
 
-THREE.LineMaterial.prototype = Object.create( THREE.ShaderMaterial.prototype );
-THREE.LineMaterial.prototype.constructor = THREE.LineMaterial;
+// [smrceant]
+LineMaterial.prototype = Object.create( ShaderMaterial.prototype );
+LineMaterial.prototype.constructor = LineMaterial;
 
-THREE.LineMaterial.prototype.isLineMaterial = true;
+LineMaterial.prototype.isLineMaterial = true;
 
-THREE.LineMaterial.prototype.copy = function ( source ) {
+LineMaterial.prototype.copy = function ( source ) {
 
-	THREE.ShaderMaterial.prototype.copy.call( this, source );
+	ShaderMaterial.prototype.copy.call( this, source );
 
 	this.color.copy( source.color );
 
@@ -397,13 +398,11 @@ THREE.LineMaterial.prototype.copy = function ( source ) {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-THREE.LineMaterial.prototype.clone = function()
+LineMaterial.prototype.clone = function()
 {
-	const cloned = new THREE.LineMaterial().copy (this);
+	const cloned = new LineMaterial().copy (this);
 
 	return cloned;
 };
-
-const LineMaterial = THREE.LineMaterial;
 
 export {LineMaterial};

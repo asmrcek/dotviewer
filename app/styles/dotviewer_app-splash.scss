@@ -2,6 +2,11 @@
 // when the viewer application is being loaded. It will be actually inlined into
 // the HTML file and won't be present as CSS file when compiled.
 
+// (current root is where this SCSS file resides)
+$pathToRoot: "../";
+
+@import "partials/variables";
+
 ////////////////////////////////////////////////////////////////////////////////
 // BODY, MAIN CLASS, MIXINS
 ////////////////////////////////////////////////////////////////////////////////
@@ -368,7 +373,7 @@ a background set.
 {
   position: absolute;
   left: 0;
-  bottom: 0;
+  bottom: $help-bar-height;
   width: 100%;
 
   margin-bottom: 5px;

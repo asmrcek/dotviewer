@@ -117,7 +117,9 @@ export const singlePointColorSelector: StateSelector = (state) => state.options.
 export const clipModeSelector: Selector<AppState, AppState["options"]["materialSettings"]["clipMode"]> = (state) => state.options.materialSettings.clipMode;
 
 export const useEDLSelector: StateSelector = (state) => state.options.materialSettings.useEDL;
+export const edlPassTypeSelector: StateSelector = (state) => state.options.materialSettings.edlPassType;
 export const edlStrengthSelector: StateSelector = (state) => state.options.materialSettings.edlStrength;
+export const edlStrengthAmplifiedSelector: StateSelector = (state) => state.options.materialSettings.edlStrengthAmplified;
 export const edlRadiusSelector: StateSelector = (state) => state.options.materialSettings.edlRadius;
 export const edlNeighborCountSelector: StateSelector = (state) => state.options.materialSettings.edlNeighborCount;
 

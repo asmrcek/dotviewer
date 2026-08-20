@@ -12,6 +12,7 @@ export const screenHeightUniformSelector = (pointCloudMaterial: PointCloudMateri
 
 export const fovUniformSelector = (pointCloudMaterial) => pointCloudMaterial.uniforms.uFov;
 export const nearUniformSelector = (pointCloudMaterial) => pointCloudMaterial.uniforms.uNear;
+export const nearOrthoCameraNotClippedUniformSelector = (pointCloudMaterial) => pointCloudMaterial.uniforms.uNearOrthoCameraNotClipped;
 export const farUniformSelector = (pointCloudMaterial) => pointCloudMaterial.uniforms.uFar;
 
 export const opacityUniformSelector = (pointCloudMaterial: PointCloudMaterial | EdlAndSplatPassMaterial) => pointCloudMaterial.uniforms.uOpacity as Uniform;

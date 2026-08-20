@@ -35,12 +35,13 @@ import {
 import {areVectorsQuiteEqual} from "../utils/MathUtils";
 import {PointUnderInputDeviceCoordinates} from "./PointUnderInputDeviceCoordinates";
 import {isRenderableObject} from "../renderer/types";
-import {computeIdFromColor, createPickInfoConfiguration} from "./pickingUtils";
+import {computeIdFromColor, createPickInfoConfiguration, getSceneOfObject} from "./pickingUtils";
 import {DEFAULT_PICKING_RAYCASTER_LINE_PRECISION} from "../app/constants/PickingSettings";
 import {
   findIndexInSortedArrayForValue,
   insertObjectToSortedArray
 } from "../utils/ArrayUtils";
+import {DrawnOverScene} from "../../../types/types";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -64,6 +65,7 @@ class Picking
   private readonly _applicationWindow: ApplicationWindow;
   private readonly _referenceFrame: Object3D;
   private readonly _pointCloudInfo: PointCloudInfo;
+  private readonly _sceneDrawnOver: DrawnOverScene;
 
   // the following will be set using setter injections:
   private _pointCloud: PointCloud;
@@ -207,11 +209,13 @@ class Picking
                  applicationWindow,
                  referenceFrame,
                  pointCloudInfo,
+                 sceneDrawnOver,
                }:
                  {
                    applicationWindow: ApplicationWindow,
                    referenceFrame: Object3D,
                    pointCloudInfo: PointCloudInfo,
+                   sceneDrawnOver: DrawnOverScene,
                  }
   )
   {
@@ -222,6 +226,7 @@ class Picking
     this._applicationWindow = applicationWindow;
     this._referenceFrame = referenceFrame;
     this._pointCloudInfo = pointCloudInfo;
+    this._sceneDrawnOver = sceneDrawnOver;
 
     // [DEV]
     Picking._instance = this;
@@ -484,10 +489,23 @@ class Picking
       // POINTCLOUD OCCLUDES APPLICATION OBJECTS FIX
       ////////////////////////////////////////////////
 
-      // if the intersected object has depth test active, then it can be
-      // occluded by the point cloud
-      // (otherwise it's drawn over it and we don't need to do anything)
-      if (isRenderableObject(closestIntersectionObject) && (closestIntersectionObject.material as Material).depthTest)
+      const closestObjIsRenderableWithDepthTestOn =
+        isRenderableObject(closestIntersectionObject) &&
+        (closestIntersectionObject.material as Material).depthTest;
+
+      // If the intersected object has depth test active, then it can be
+      // occluded by the point cloud, so we need to check for such occlusion.
+      // If it doesn't have depth test active, it's drawn over the point cloud,
+      // so we don't need to do anything.
+      //
+      // However, we check for occlusion only for objects which are NOT in
+      // the drawn over scene - because objects in the drawn over scene may
+      // have depth test on, but since it's the drawn over scene,
+      // then by its very definition they should never be occluded by
+      // the pointcloud.
+      if (closestObjIsRenderableWithDepthTestOn &&
+        (getSceneOfObject(closestIntersectionObject) !== this._sceneDrawnOver)
+      )
       {
         if (pointPickingCoordinates)
         {
@@ -541,7 +559,7 @@ class Picking
             if (pointToCamDistance < objectToCamDistance)
             {
               // [DEV]
-              console.log ("point closer than raycasted object, forgetting collision", closestIntersectionObject);
+              console.log (`Point closer to the camera (${pointToCamDistance}) than raycasted object (${objectToCamDistance}), forgetting collision`, closestIntersectionObject);
 
               return null;
             }
@@ -753,6 +771,39 @@ class Picking
     return pickedPoint;
   }
 
+  /**
+   * Note: Even though we force updating picking info through `_prepareForPointPick`,
+   * seems like it takes some time for stuff to be updated/read because of
+   * `gl.readPixels` or something, so this doesn't really guarantee anything.
+   * This means that if you depend on the result of this function in some
+   * critical calculation, **beware that you may NOT get results which are correct
+   * for the current view because the picking buffer has not yet been updated**.
+   * This situation may typically happen if you move around the camera a lot
+   * and then you execute this function.
+   *
+   * @returns picked point from the pointcloud which is under the pixel at the center of the screen; `null` if no such point exists
+   */
+  pickPointAtTheWindowCenter ()
+  {
+    // force up-to-date picking info
+    // ! seems like it takes some time for stuff to be updated/read because of
+    // `gl.readPixels` or something, so this doesn't really guarantee anything...
+    this._prepareForPointPick();
+
+    const glCoordWindowCenter = new Vector2();
+
+    [glCoordWindowCenter.x, glCoordWindowCenter.y] =
+      this._applicationWindow.transformCoordinatesFromDisplayToRenderWindow (
+        Math.round(this._applicationWindow.getDisplayWindowSize().width / 2),
+        Math.round(this._applicationWindow.getDisplayWindowSize().height / 2)
+      );
+
+    const pointAtCenter =
+      this.pickPointUnderCoordinates(glCoordWindowCenter);
+
+    return pointAtCenter;
+  }
+
   //////////////////////////////////////////////////////////////////////////////
   // MAKING/INVALIDATING PICKING MAP
   //////////////////////////////////////////////////////////////////////////////
@@ -867,6 +918,11 @@ class Picking
       pointIndex,
       (node) => node.getFirstPointIndex()
     );
+
+    if (foundNodePos === -1)
+    {
+      return null;
+    }
 
     return this._nodesSortedByStartIndices[foundNodePos];
   }

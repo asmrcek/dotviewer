@@ -132,6 +132,8 @@ class MeasurementGraph extends GlyphManagerMixin(EventfulMixin()) implements Eve
      */
     this._objectManager = objectManager;
 
+    this._applicationWindow = applicationWindow;
+
     ///////////////////////////////////////////////
     // GENERAL
     ///////////////////////////////////////////////
@@ -503,16 +505,16 @@ class MeasurementGraph extends GlyphManagerMixin(EventfulMixin()) implements Eve
   /**
    * Performs update computations for the graph. (called every frame)
    */
-  update()
+  update(force = false)
   {
     // TODO look to other classes if we also do this kind of check.
     // TODO However, watch out: maybe it would be better to test if object is hidden, rather than if it can receive events?
-    if (!this.canReceiveEvents)
+    if (!force && !this.canReceiveEvents)
     {
       return;
     }
 
-    this._forEachNodeAndEdge (nodeOrEdge => nodeOrEdge.update());
+    this._forEachNodeAndEdge (nodeOrEdge => nodeOrEdge.update(force));
   }
 
   //////////////////////////////////////////////////////////////////////////////
@@ -1593,6 +1595,7 @@ class MeasurementNode extends GlyphManagerMixin(EventfulMixin()) implements Even
         endNode: connectedNode,
         masterCamera: this._masterCamera,
         appControl: this._appControl,
+        applicationWindow: this._applicationWindow,
         uiInterfaceForViewer: this._uiInterfaceForViewer,
         store: this._store,
       });
@@ -1766,14 +1769,14 @@ class MeasurementNode extends GlyphManagerMixin(EventfulMixin()) implements Even
    * It is called each frame and performs computations related to the node if
    * necessary.
    */
-  update ()
+  update (force = false)
   {
-    if (!this.canReceiveEvents)
+    if (!force && !this.canReceiveEvents)
     {
       return;
     }
 
-    this.glyphs.forEach (glyph => glyph.update());
+    this.glyphs.forEach (glyph => glyph.update(force));
   }
 
   /**
@@ -2973,9 +2976,9 @@ class MeasurementEdge extends GlyphManagerMixin(EventfulMixin())
    * computations related to the Edge if necessary.
    *
    */
-  update ()
+  update (force = false)
   {
-    this.glyphs.forEach (glyph => glyph.update());
+    this.glyphs.forEach (glyph => glyph.update(force));
   }
 
   //////////////////////////////////////////////////////////////////////////////

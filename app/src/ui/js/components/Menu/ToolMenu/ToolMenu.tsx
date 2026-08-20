@@ -25,7 +25,7 @@ import {reduxActionsUiOld} from "../../../../../store/StateManager";
 import {
   changeNavigationType
 } from "../../../../../store/actions";
-import {NavigationType} from "../../../../../types/enums";
+import {CameraTypes, NavigationType} from "../../../../../types/enums";
 import {
   navigationTypeSelector
 } from "../../../../../store/selectors";
@@ -36,6 +36,9 @@ import {
   limitboxVisibleSelector
 } from "../../../../../store/selectors/volumes/boxVolumesSelectors";
 import {changeLimitboxActive} from "../../../../../store/actions/volumes/boxVolumesActions";
+import {
+  currentCameraNavigationCameraActiveTypeSelector
+} from "../../../../../store/selectors/cameraSelectors";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -628,6 +631,11 @@ class ToolMenu extends Component
                     actionCallback()
                     {
                       console.log ("cameraPerspective action!");
+
+                      // doesn't work - change callback in MasterCamera don't fire
+                      //reduxActionsUiOld.changeCurrentCameraNavigationCameraActiveType (CameraTypes.PERSPECTIVE_CAMERA);
+
+                      _this._viewer.appControl._masterCamera.changeCameraTypePublic(CameraTypes.PERSPECTIVE_CAMERA);
                     },
                   },
 
@@ -636,19 +644,17 @@ class ToolMenu extends Component
                     idName: "cameraOrtho",
                     caption: "Orthographic",
 
-                    cssClass: "camera-ortho not-yet-implemented",
+                    cssClass: "camera-ortho",
                     explanation: localization.toolMenu__subMenu_cameraOrtho,
 
                     actionCallback()
                     {
                       console.log ("cameraOrtho action!");
 
-                      Notification.displayNotification (localization.notYetImplementedNotification,
-                        {
-                          timeUntilVisible: 300,
-                          timeBeingVisible: 2000,
-                          timeUntilHidden: 1000,
-                        });
+                      // doesn't work - change callback in MasterCamera don't fire
+                      //reduxActionsUiOld.changeCurrentCameraNavigationCameraActiveType (CameraTypes.ORTHO_CAMERA);
+
+                      _this._viewer.appControl._masterCamera.changeCameraTypePublic(CameraTypes.ORTHO_CAMERA);
                     },
                   },
               },
@@ -716,6 +722,21 @@ class ToolMenu extends Component
                     actionCallback()
                     {
                       console.log ("navigationDrag action!");
+
+                      const curCameraType = currentCameraNavigationCameraActiveTypeSelector(reduxStoreUiOld.getState());
+
+                      if (curCameraType === CameraTypes.ORTHO_CAMERA)
+                      {
+                        Notification.displayNotification (
+                          "Drag navigation is not available for orthographic camera.",
+                          {
+                            timeUntilVisible: 300,
+                            timeBeingVisible: 3000,
+                            timeUntilHidden: 600,
+                          });
+
+                        return;
+                      }
 
                       //navigationSettings.navigationType = Enums.NavigationSettings.navigationType.DRAG_NAVIGATION;
 
@@ -923,15 +944,14 @@ class ToolMenu extends Component
             ],
         },
 
-        // TODO currently hidden since not ortho cam isn't implemented
-        // {
-        //   button: buttons.camera,
-        //   subMenu:
-        //     [
-        //       subMenus.cameraPerspective,
-        //       subMenus.cameraOrtho,
-        //     ],
-        // },
+        {
+          button: buttons.camera,
+          subMenu:
+            [
+              subMenus.cameraPerspective,
+              subMenus.cameraOrtho,
+            ],
+        },
 
         {
           button: buttons.navigation,
@@ -1144,6 +1164,39 @@ class ToolMenu extends Component
         changeCallback: (value) => {limitboxPropertyChangeCallbackUi(); this.forceUpdate(); },
         fireOnInit: !true,
         propertyName: "limitboxVisibleSelector ui",
+      });
+
+    reduxWatchUiOld.watchChange(
+      {
+        selector: currentCameraNavigationCameraActiveTypeSelector,
+        changeCallback: (value) => {
+
+          _this.setState(update (_this.state,
+            {
+              buttons:
+                {
+                  cameraPerspective:
+                    {
+                      highlightAsActive:
+                        {
+                          $set: (currentCameraNavigationCameraActiveTypeSelector(reduxStoreUiOld.getState()) === CameraTypes.PERSPECTIVE_CAMERA),
+                        },
+                    },
+
+                  cameraOrtho:
+                    {
+                      highlightAsActive:
+                        {
+                          $set: (currentCameraNavigationCameraActiveTypeSelector(reduxStoreUiOld.getState()) === CameraTypes.ORTHO_CAMERA),
+                        },
+                    },
+                },
+            }));
+
+          this.forceUpdate();
+          },
+        fireOnInit: !true,
+        propertyName: "currentCameraNavigationCameraActiveTypeSelector ui",
       });
 
     ////////////////////////////////////////////////////////////

@@ -144,17 +144,28 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 /**
- * Finds out appropriate point (vertex) size depending on shader settings.
+ * Finds out appropriate point (vertex) size depending on shader settings and
+ * type of the camera (perspective vs orthographic).
  *
  * @param   {number}    vRadius output parameter
  * @returns {number}            computed point size
  */
 float resolvePointSize (inout float vRadius)
 {
-    float slope = tan(uFov / 2.0);
-    float projFactor = 1.0 / slope;
-    projFactor /= vViewPosition.z;
-    projFactor *= uScreenHeight / 2.0;
+    float projFactor = 0.0;
+
+    if (uUseOrthoCamera)
+    {
+       projFactor = uScreenWidth / uWidthOrthoCamera;
+    }
+    else
+    {
+       float slope = tan(uFov / 2.0);
+
+       projFactor = 1.0 / slope;
+       projFactor /= vViewPosition.z;
+       projFactor *= uScreenHeight / 2.0;
+    }
 
     float finalPointSize = 1.0;
 
@@ -166,15 +177,7 @@ float resolvePointSize (inout float vRadius)
         float r = uSpacing * 1.7; // 1.5
         float worldSpaceSize = uPointSize * r / getPointSizeAttenuation();
 
-        if (uUseOrthoCamera)
-        {
-            finalPointSize = (worldSpaceSize / uWidthOrthoCamera) * uScreenWidth;
-        }
-        // perspective camera
-        else
-        {
-            finalPointSize = worldSpaceSize * projFactor;
-        }
+        finalPointSize = worldSpaceSize * projFactor;
     #endif
 
     // ensure the point isn't smaller/bigger than it could be based on the

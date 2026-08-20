@@ -98,6 +98,38 @@ const DisplayQualitySettingsUtils =
             resolution: 1.0,
           },
 
+        [DisplayQualityPresets.HIGH_QUALITY_EDL_ON_IN_CONVERTER]:
+          {
+            // This entire preset is used only when the user (actually author
+            // of the bootstrapped visualization app produced by dotconveter)
+            // sets "EDL on" option in dotconverter. The option is typically set
+            // for pointclouds which contain no colors (for pointclouds with
+            // colors, EDL doesn't provide many benefits, although you can
+            // do that - EDL will work). Often, these pointclouds represent
+            // some kind of factories and are very dense.
+            //
+            // When these pointclouds are rendered with EDL on and ortho camera,
+            // then using paraboloid point shape (which we normally use
+            // in high preset) degrades performance quite noticeably when
+            // the camera is "inside" the pointcloud (e.g. inside the factory).
+            // Ideally, we should find the reason why that happens in ortho and
+            // fix that, but until then, we decrease the point shape quality
+            // one level down to the circle shape which brings the performance up
+            // to the usual levels.
+            //
+            // This isn't such a bad fix as it may seem,
+            // since pointclouds without colors don't benefit visually that much
+            // from paraboloid shape.
+            pointQuality: PointShape.CIRCLE,
+
+            pointSizeType: PointSizeType.ADAPTIVE,
+            levelOfDetail: 0.55,
+            maxVisiblePoints: 3.0,
+            // !
+            shading: true,
+            resolution: 1.0,
+          },
+
         [DisplayQualityPresets.VERY_HIGH_QUALITY]:
           {
             pointQuality: PointShape.PARABOLOID,

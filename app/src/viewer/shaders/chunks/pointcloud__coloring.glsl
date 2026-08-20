@@ -167,7 +167,8 @@ vec4 computeColor_pointIndex (const float pointIndex)
   return pack_depth (pointIndex);
 }
 
-// used for some point shapes (I think for paraboloid and splat), maybe also for EDL, and for [dev]
+// used for [dev] (note that this kind of depth map is visually not very
+// discernible, i.e. it's almost a single color, except for VERY near points)
 vec3 computeColor_depth (const float linearDepth)
 {
     float expDepth = (gl_Position.z / gl_Position.w) * 0.5 + 0.5;

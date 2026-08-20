@@ -137,9 +137,11 @@ class DebugText
 
       if (typeof cssOptions.top === "undefined")
       {
+        const defaultTop = DebugText.defaultCssOptions.top;
+
         // 10% vertical space between records
         // (TODO maybe it would be better to make a single parent div positioned at the top right corner and then just add divs to it and they would stack automatically, but whatever)
-        passedOptions.top = (0 + DebugText.instances.size * 10) + "%";
+        passedOptions.top = `calc(${defaultTop} + ${DebugText.instances.size * 10}%`;
       }
 
       instance = new DebugText (instanceId, text, passedOptions);
@@ -189,11 +191,14 @@ class DebugText
   static defaultCssOptions =
   {
     position: "absolute",
-    left: "75%",
-    top: "2%",
+    left: "55%",
+    top: "4px",
 
     fontFamily: "Verdana",
     fontSize: "20px",
+
+    padding: "2px 4px",
+    borderRadius: "4px",
 
     color: "red",
     backgroundColor: "blue",

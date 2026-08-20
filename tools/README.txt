@@ -1,1 +1,0 @@
-Dotconverter v teto sloze je novy, ale je rozdelany a neni zcela funkcni!

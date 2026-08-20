@@ -19,6 +19,7 @@ import {IAuxilliaryPointCloudMaterialOpts} from "./DepthPointCloudMaterial";
  */
 class PointCloudDummyColorMaterial extends PointCloudMaterial
 {
+  private readonly __name = "PointCloudDummyColorMaterial";
 
 ////////////////////////////////////////////////////////////////////////////////
 // --- CONSTRUCTOR ---
@@ -47,6 +48,9 @@ class PointCloudDummyColorMaterial extends PointCloudMaterial
       }
     );
 
+    // Don't forget to correctly set uniforms from the main point cloud material
+    // if you need them in the shader invocation of this material!
+
     /////////////////////////////////////
     // SHARE VISIBLE NODES INFO
     /////////////////////////////////////
@@ -58,6 +62,8 @@ class PointCloudDummyColorMaterial extends PointCloudMaterial
     /////////////////////////////////////
     // MISC
     /////////////////////////////////////
+
+    this.uniforms.uUseOrthoCamera = mainPointCloudMaterial.uniforms.uUseOrthoCamera;
 
     // will make the material render dummy colors (i.e. no colors)
     this.uniforms.uDummyColorPass.value = true;

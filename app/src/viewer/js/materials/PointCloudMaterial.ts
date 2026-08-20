@@ -16,7 +16,7 @@ import {ShaderPrograms} from "../../shaders/ShaderPrograms";
 import {
   classificationFilterValuesDefSelector,
   classificationVisualizationPaletteSelector,
-  clipModeSelector,
+  clipModeSelector, edlPassTypeSelector,
   heightFilterRangeDefSelector,
   heightVisualizationPaletteSelector,
   intensityFilterRangeDefSelector,
@@ -207,6 +207,7 @@ abstract class PointCloudMaterial extends ShaderRecompilationMixin (RawShaderMat
 
         uFov : new Uniform (NO_UNIFORM_VALUE),
         uNear: new Uniform (NO_UNIFORM_VALUE),
+        uNearOrthoCameraNotClipped: new Uniform (NO_UNIFORM_VALUE),
         uFar : new Uniform (NO_UNIFORM_VALUE),
 
         ////////////////////////////////////
@@ -390,6 +391,7 @@ abstract class PointCloudMaterial extends ShaderRecompilationMixin (RawShaderMat
     this._selectorsWithShaderDefines =
       [
         useEDLSelector,
+        edlPassTypeSelector,
         pointSizeTypeSelector,
         pointColorTypeSelector,
         pointShapeSelector,
@@ -439,6 +441,7 @@ abstract class PointCloudMaterial extends ShaderRecompilationMixin (RawShaderMat
       propertyNames :
         [
           "useEDL flag shader in point cloud material",
+          "edlPassType flag shader in point cloud material",
           "pointSizeType flag shader in point cloud material",
           "pointColorType flag shader in point cloud material",
           "pointShape flag shader in point cloud material",
@@ -896,6 +899,7 @@ abstract class PointCloudMaterial extends ShaderRecompilationMixin (RawShaderMat
     /////////////////////////
 
     this.uniforms.uNear.value = this._masterCamera.getCameraThree().near;
+    this.uniforms.uNearOrthoCameraNotClipped.value = this._masterCamera.getOrthoCameraNearWhenNotClipped();
     this.uniforms.uFar.value = this._masterCamera.getCameraThree().far;
   }
 

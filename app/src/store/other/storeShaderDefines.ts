@@ -5,7 +5,7 @@ import {
   colorColoringWeightSelector,
   edgeOfFlightLineColoringWeightSelector,
   edgeOfFlightLineFilteringActiveSelector,
-  edlNeighborCountSelector,
+  edlNeighborCountSelector, edlPassTypeSelector,
   heightColoringWeightSelector,
   heightFilteringActiveSelector,
   intensityColoringWeightSelector,
@@ -32,7 +32,7 @@ import {
   userDataFilteringActiveSelector,
 } from "../selectors";
 import {
-  ClipMode,
+  ClipMode, EdlPassType,
   PointColorType,
   PointShape,
   PointSizeType
@@ -271,6 +271,13 @@ const shaderDefinesMap = new Map<StateSelector, EnumValuesToShaderDefinesDict | 
       {
         false: "",
         true: "use_edl",
+      }],
+
+    [edlPassTypeSelector,
+      {
+        [EdlPassType.ORIGINAL]: "edl_pass_type_original",
+        [EdlPassType.STANDARD]: "edl_pass_type_standard",
+        [EdlPassType.BALANCED]: "edl_pass_type_balanced",
       }],
 
     [useLogarithmicDepthBufferSelector,

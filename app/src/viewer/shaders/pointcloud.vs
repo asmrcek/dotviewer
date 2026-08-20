@@ -78,32 +78,33 @@ uniform mat4 viewMatrix;
 // Note: The following uniforms shall correspond to the .uniforms property
 // of the material which is using this shader.
 
-uniform float  uScreenWidth;          // rendering window width
-uniform float  uScreenHeight;         // rendering window height
+uniform float  uScreenWidth;               // rendering window width
+uniform float  uScreenHeight;              // rendering window height
 
 uniform float  uOctreeSize;
-uniform float  uSpacing;              // octree spacing
+uniform float  uSpacing;                   // octree spacing
 
-uniform float  uFov;                  // perspective camera's field of view (in radians)
-uniform float  uNear;                 // near plane of the camera
-uniform float  uFar;                  // far plane of the camera
+uniform float  uFov;                       // perspective camera's field of view (in radians)
+uniform float  uNear;                      // near plane of the camera
+uniform float  uNearOrthoCameraNotClipped; // near plane of the orthographic camera (no matter whether it's actually active or not) when it's NOT near-clipped (in app, it's possible to turn on "near clipping" for ortho camera, which means it will have positive near, i.e. same as the perspective camera; this value corresponds to the near value when "near clipping" is off, which is the usual setting by the way)
+uniform float  uFar;                       // far plane of the camera
 
-uniform bool   uUseOrthoCamera;       // boolean flag indicating whether the current camera is orthographic or not (i.e. perspective)
-uniform float  uWidthOrthoCamera;     // width of the orthographic camera (i.e. its right - left plane distance)
+uniform bool   uUseOrthoCamera;            // boolean flag indicating whether the current camera is orthographic or not (i.e. perspective)
+uniform float  uWidthOrthoCamera;          // width of the orthographic camera (i.e. its right - left plane distance)
 
-uniform float  uOpacity;              // opacity of the point (1.0 = fully visible, 0.5 = 50% visible, 0.0 = invisible)
+uniform float  uOpacity;                   // opacity of the point (1.0 = fully visible, 0.5 = 50% visible, 0.0 = invisible)
 
-uniform bool   uPickingPass;          // boolean flag indicating whether we shall make "picking pass" and render the point cloud in colors derived from point indices
+uniform bool   uPickingPass;               // boolean flag indicating whether we shall make "picking pass" and render the point cloud in colors derived from point indices
 
-uniform int    uUseSinglePointColor;  // whether we shall use custom color for points
-uniform vec4   uSinglePointColor;     // color used for coloring point cloud in a single color; it's vec4, but only from practical reasons, the 4-th component is never used in shaders -> treat as vec3!
-uniform bool   uDummyColorPass;       // used by PointCloudDummyColorMaterial, when set, the shader renders nothing and just fills the depth buffer
+uniform int    uUseSinglePointColor;       // whether we shall use custom color for points
+uniform vec4   uSinglePointColor;          // color used for coloring point cloud in a single color; it's vec4, but only from practical reasons, the 4-th component is never used in shaders -> treat as vec3!
+uniform bool   uDummyColorPass;            // used by PointCloudDummyColorMaterial, when set, the shader renders nothing and just fills the depth buffer
 
-uniform float  uPointSize;            // basis for point pixel size (fixed size points used this value, other modes take it into the account)
-uniform float  uMinPointSize;         // minimum allowed point pixel size
-uniform float  uMaxPointSize;         // maximum allowed point pixel size
+uniform float  uPointSize;                 // basis for point pixel size (fixed size points used this value, other modes take it into the account)
+uniform float  uMinPointSize;              // minimum allowed point pixel size
+uniform float  uMaxPointSize;              // maximum allowed point pixel size
 
-uniform float  uLimitboxCount;                  // number of active limit boxes
+uniform float  uLimitboxCount;                        // number of active limit boxes
 uniform mat4   uLimitboxMatrices[MAX_LIMITBOX_COUNT]; // inverse matrix of limitboxes
 
 uniform float uColorCorrectionGamma;      // gamma value for color correction

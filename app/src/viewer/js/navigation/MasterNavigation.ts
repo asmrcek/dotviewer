@@ -14,6 +14,8 @@ import {UiInterfaceForViewer} from "../../../ui/js/other/CommunicationInterfaces
 import {CameraNavigation} from "./CameraNavigation";
 import {CameraTarget} from "../other/CameraTarget";
 import {cameraWarnAboutTargetNearSelector} from "../../../store/selectors/cameraSelectors";
+import {PointCloudInfo} from "../point/PointCloudInfo";
+import {CameraViewState} from "../view/CameraViewState";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -32,10 +34,13 @@ class MasterNavigation
 
   private readonly _masterCamera: MasterCamera;
   private readonly _pointCloud: PointCloud;
+  private readonly _pointCloudInfo: PointCloudInfo;
   private readonly _uiInterfaceForViewer: UiInterfaceForViewer;
   private readonly _store: Store;
   private readonly _storeWatcher: StoreWatcher;
   private readonly _cameraTarget: CameraTarget;
+
+  private readonly _picking: Picking;
 
   /////////////////////////////////////////////////////////////
   // CAMERA TARGET
@@ -67,6 +72,14 @@ class MasterNavigation
   private readonly _flyNavigation: FlyNavigation;
   private readonly _dragNavigation: DragNavigation;
 
+  /////////////////////////////////////////////////////////////////
+
+  /**
+   * View state of the camera when the navigation was switched into the Fly
+   * navigation mode the last time.
+   */
+  private _cameraViewStateWhenLastEnteredFlyNavigation?: CameraViewState;
+
 ////////////////////////////////////////////////////////////////////////////////
 // --- CONSTRUCTOR ---
 ////////////////////////////////////////////////////////////////////////////////
@@ -78,6 +91,7 @@ class MasterNavigation
       appControl,
       picking,
       pointCloud,
+      pointCloudInfo,
       store,
       uiInterfaceForViewer,
       cameraTarget,
@@ -88,6 +102,7 @@ class MasterNavigation
         appControl: Controller,
         picking: Picking,
         pointCloud: PointCloud,
+        pointCloudInfo: PointCloudInfo,
         store: Store,
         uiInterfaceForViewer: UiInterfaceForViewer,
         cameraTarget: CameraTarget,
@@ -99,10 +114,12 @@ class MasterNavigation
 
     this._masterCamera = masterCamera;
     this._pointCloud = pointCloud;
+    this._pointCloudInfo = pointCloudInfo;
     this._uiInterfaceForViewer = uiInterfaceForViewer;
     this._store = store;
     this._storeWatcher = new StoreWatcher (store);
     this._cameraTarget = cameraTarget;
+    this._picking = picking;
 
     appControl.setMasterNavigation (this);
 
@@ -226,10 +243,30 @@ class MasterNavigation
   /**
    * Switches type of the current navigation.
    *
-   * @param navigationType   navigation type enum or directly the navigation instance that will became active
+   * When switching from Fly navigation, we update the camera target
+   * position so that the view will be similar when the user later switches to Orbit
+   * navigation:
+   * - We ensure that the new camera target will be always at least
+   * a certain amount away from the amount (this avoids the problem with cumbersome
+   * zooming if the target is too near the camera).
+   * - First, we try to set target's position to the position of the point which
+   * currently lies at the center of the screen. If no point is there, we just
+   * place the target a certain amount of units away from the camera (along
+   * the camera's view direction).
+   * - Note that the camera target is updated only if camera view state actually
+   * changed during Fly navigation - this prevents "losing" the current camera
+   * target when just switching between navigation modes and not doing anything
+   * (this is not an optimization - we do that so we won't lose e.g. a target
+   * which was obtained by panning the view in Orbit navigation; if we always
+   * update target when leaving Fly navigation, such target won't be preserved
+   * since it probably doesn't corespond to a point from the pointcloud /due to panning/).
+   *
+   * @param navigationType   navigation type enum or directly the navigation instance that will become active
    */
   switchToNavigation (navigationType: CameraNavigation | NavigationType)
   {
+    const prevNavigation = this.curNavigation;
+
     if (navigationType instanceof CameraNavigation)
     {
       this.curNavigation = navigationType as CameraNavigation;
@@ -263,6 +300,61 @@ class MasterNavigation
         }
       }
     }
+
+    // navigation hasn't actually changed
+    if (prevNavigation === this.curNavigation)
+    {
+      return;
+    }
+
+    // save camera state at the time when we enter Fly navigation
+    if (this.curNavigation === this._flyNavigation)
+    {
+      this._cameraViewStateWhenLastEnteredFlyNavigation = this._masterCamera.getLastViewState();
+    }
+
+    // when leaving Fly navigation, update camera target to the point from
+    // the pointcloud which lies at the center of the view (potentially
+    // shifted so it's not too near the camera), but only if the camera
+    // state changed during Fly navigation.
+    if (prevNavigation === this._flyNavigation)
+    {
+      const cameraStateChangedDuringFlyNavigation =
+        !this._cameraViewStateWhenLastEnteredFlyNavigation?.isMatrixWorldAndProjectionSameAsObjects(this._masterCamera, 0.001);
+
+      if (cameraStateChangedDuringFlyNavigation)
+      {
+        this._updateCameraTargetWhenLeavingFlyControls();
+      }
+      else
+      {
+        console.log("Camera view hasn't changed since the last time a navigation type has changed, not updating camera target for Fly navigation.");
+      }
+    }
+  }
+
+  private _updateCameraTargetWhenLeavingFlyControls()
+  {
+    // in order for the new target not to end too near the camera (which
+    // would make zooming cumbersome), we impose a minimal distance which
+    // the camera must be from the new target
+    const MIN_DISTANCE_FROM_TARGET = 70;
+
+    // adjustment for small point clouds (not tested, but should be fine...)
+    const minDistFromTargetToUse =
+      Math.min(MIN_DISTANCE_FROM_TARGET, this._pointCloudInfo.getPointCloudDiagonalLength());
+
+    const pointAtWindowCenter = this._picking.pickPointAtTheWindowCenter();
+
+    console.log(`Leaving Fly navigation and updating camera target position; ensuring it's at least ${minDistFromTargetToUse} away from the camera).`);
+
+    // use position of the picked point, otherwise use the current camera
+    // position (thanks to `minDistFromTargetToUse`, the target won't actually
+    // be set to the camera position, but will be `minDistFromTargetToUse` units
+    // away from it along the view direction)
+    this._cameraTarget.updateTargetPosition(
+      pointAtWindowCenter?.position ?? "CURRENT_CAMERA_POSITION", minDistFromTargetToUse
+    );
   }
 
 ////////////////////////////////////////////////////////////////////////////////

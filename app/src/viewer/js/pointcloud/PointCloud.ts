@@ -50,25 +50,30 @@ import {BoxVolume} from "../volume/BoxVolume";
 import {sortNodesByLevelAndIndex} from "./pointCloudUtils";
 import {AppState} from "../../../store/state/definition/AppState";
 import {DebugText} from "../other/DebugText";
-import {MIN_NODE_PIXEL_SIZE_FACTOR_FOR_ORTHO_CAMERA} from "../app/constants";
 import {MainPointCloudMaterial} from "../materials/MainPointCloudMaterial";
 import {ApplicationObjectsManager} from "../other/objects_management/ApplicationObjectsManager";
 import {computeFrustumInObjectSpace} from "../utils/RenderingUtils";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-// TODO Ok. PointCloud file is refactored quite alright. Continue with Picking.
-
 /**
  * @see PointCloud#_computeNodeVisibilityImportance
  */
 const NODE_VISIBILITY_IMPORTANCE_WEIGHT_DONT_DRAW = -1;
 
-////////////////////////////////////////////////////////////////////////////////
-
-// TODO [improvement] Make PointCloud a normal class that doesn't
-//      extend three.js Object3D, and just init an Object3D node in the class
-//      instead.
+/**
+ * Orthographic camera should modify minimum node pixel size value used in
+ * node visibility algorithm. This value multiplies the minimum node pixel
+ * size from store, and result value is used as min node pixel size for ortho
+ * camera.
+ *
+ * Update: Currently set to `1` so it actually doesn't modify anything,
+ * seems like it's working better.
+ *
+ * @see AppState.options.displaySettings.displayMinNodePixelSize
+ * @see PointCloud#updateVisibility
+ */
+const MIN_NODE_PIXEL_SIZE_FACTOR_FOR_ORTHO_CAMERA = 1;
 
 ////////////////////////////////////////////////////////////////////////////////
 

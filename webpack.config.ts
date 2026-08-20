@@ -31,7 +31,7 @@ import {AppInfo} from "./app/src/types/types";
 import {
   CompilationModes,
   CompilationTarget,
-  DotviewerBuildOptions
+  DotviewerBuildOptions, PackageJson
 } from "./utils/types";
 
 import webpack, {DefinePlugin} from "webpack";
@@ -51,7 +51,7 @@ import OptimizeCSSAssetsPlugin from "optimize-css-assets-webpack-plugin";
 import WebpackShellPluginNext from "webpack-shell-plugin-next";
 import fse from "fs-extra";
 import {
-  getCurrentLocalTimeString,
+  getCurrentLocalTimeString, getLastGitCommitShaHash,
   webpackPluginDeleteFileFactory,
 } from "./utils/WebpackUtils";
 
@@ -61,6 +61,8 @@ import {
   dotviewerConfigToUseName,
   dotviewerInitConfigs, getDestinationDir, getOutputHtmlFilename
 } from "./config/config_variables";
+
+const PACKAGE: PackageJson = require ("./package.json");
 
 ////////////////////////////////////////////////////////////////////////////////
 // WEBPACK CONFIG
@@ -261,6 +263,22 @@ module.exports = (env: any, opts: webpack.Configuration) =>
         },
     };
 
+  const SassLoader =
+    {
+      loader: "sass-loader",
+      options:
+        {
+          sassOptions:
+            {
+              // these will be removed in the future versions of `sass` package,
+              // but since we pinned the version in our package.json, we don't
+              // care about that now; silence those warning so they won't
+              // pollute compilation log
+              silenceDeprecations: ["legacy-js-api", "import", "global-builtin", "slash-div", "mixed-decls", "color-functions"],
+            },
+        },
+    };
+
   /////////////////////////////////////
 
   const appInfo: AppInfo =
@@ -275,6 +293,11 @@ module.exports = (env: any, opts: webpack.Configuration) =>
 
       isDevBuild       : (compilationModeEnv === "development"),
       isProductionBuild: (compilationModeEnv === "production"),
+
+      appVersion: PACKAGE.version as string,
+      lastCommitHash: (compilationModeEnv === "production") ? getLastGitCommitShaHash() : undefined,
+
+      compiledAt: new Date().toUTCString(),
     };
 
   /////////////////////////////////////
@@ -361,9 +384,12 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                             // compress: true,
                           },
 
-                        uglify:
+                        // Note that if you modify shaders a lot, it may be
+                        // wise to turn on uglification even for development
+                        // builds so you can catch potential errors early.
+                        uglify: ifProduction(
                           {
-                            mangleSafely: ifProduction (true, false),
+                            mangleSafely: true,
 
                             outputSourceMaps: OUTPUT_SHADER_BUILD_INFO ? path.join (outputPath, "_shaders_build_info/") : undefined,
                             outputReservedWords: OUTPUT_SHADER_BUILD_INFO ? path.join (outputPath, "_shaders_build_info/") : undefined,
@@ -371,7 +397,8 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                             whitelist: [
                               // (it's preferred you don't use this and define rather via @extern in shader code itself)
                             ],
-                          },
+                          }
+                          , false),
                       }
                   },
                 ]),
@@ -476,7 +503,7 @@ module.exports = (env: any, opts: webpack.Configuration) =>
             //       MiniCssExtractPluginLoader,
             //       //'css-loader',
             //       CSSLoader,
-            //       'sass-loader',
+            //       SassLoader,
             //     ],
             // },
             //
@@ -516,14 +543,7 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                   //   }
                   // },
 
-                  {
-                    loader: 'sass-loader',
-                    // options: {
-                    //   sourceMap: true,
-                    //   sourceMapContents: false
-                    // }
-                  }
-
+                  SassLoader,
                 ]
             },
 
@@ -542,7 +562,7 @@ module.exports = (env: any, opts: webpack.Configuration) =>
                   //   },
                   // },
 
-                  'sass-loader',
+                  SassLoader,
                 ]
             },
           ]),

@@ -13,7 +13,7 @@
 
 import * as THREE from "three";
 import {
-  Color, OrthographicCamera, Plane, Vector3
+  Color, OrthographicCamera, PerspectiveCamera, Plane, Vector3
 } from "three";
 //import {EventReceiver} from "../control/EventReceiver";
 import {DebugText} from "../other/DebugText";
@@ -1455,50 +1455,53 @@ const TransformControlsGizmo = function ({boxVolume, masterCamera}) {
         eyeDistance = cameraPlane.distanceToPoint (handle.position);
       }
 
-      //DebugText.print("eye dist: " + eyeDistance, "eyedistor");
-
       // original - controls have the same size regardless of the distance from
       // the camera
       // handle.scale.set( 1, 1, 1 ).multiplyScalar( eyeDistance * this.size / 7 );
 
       // [smrceant]
-      // Limit the transform controls size to the box volume size (prevents
-      // controls from appearing too big when the volume is far away)
+      // Limit the transform controls size to the 20% of the average box volume
+      // size (prevents controls from appearing too big when the volume is far away)
       const avgBoxScale = (boxVolume.getBox().scale.x + boxVolume.getBox().scale.y + boxVolume.getBox().scale.z) / 3;
-      let multiplicationFactor = Math.min (eyeDistance * this.size / 7, avgBoxScale);
+      let multiplicationFactor = Math.min (eyeDistance * this.size / 7, avgBoxScale * 0.2);
 
-      // problems when we rotate the view and the object is too near the cam,
-      // so we limit the multiplication factor to be max 1
-      // (seems like the plane fix is then not needed, but whatever)
+      // we need to handle multiplication factor in ortho camera differently,
+      // otherwise the control would have weird sizing depending on how
+      // we "rotate" the view
       if (masterCamera.getCameraThree() instanceof OrthographicCamera)
       {
-        multiplicationFactor = Math.max (multiplicationFactor, 1); // factor should be >= 1
-      }
+        const orthoViewHeight =
+          (masterCamera.getCameraThree().top - masterCamera.getCameraThree().bottom) / masterCamera.getCameraThree().zoom;
 
-      //DebugText.print ("mul fact: " + multiplicationFactor, "mulfact");
-      // DebugText.print("orig fact: " + (eyeDistance * this.size / 7), "origfact");
-      // DebugText.print("dist: " + (eyeDistance), "dist");
+        const constantScreenScale = orthoViewHeight * this.size / 7;
+
+        // constant screen-scale (okay, but when zoomed out a lot, it may
+        // completely cover the box)
+        //multiplicationFactor = constantScreenScale;
+
+        // adjustment so that the control won't be bigger than 20% of its box
+        multiplicationFactor = Math.min(constantScreenScale, avgBoxScale * 0.2);
+      }
 
       handle.scale.set (1, 1, 1).multiplyScalar (multiplicationFactor);
 
-      //window.rotControlsSize = multiplicationFactor;
-      //DebugText.print("rot size: " + window.rotControlsSize, "rotsize");
-
       // [smrceant] - make all rotation sphere smaller when box is too small
-      const minBoxScale = Math.min (boxVolume.getBox().scale.x, boxVolume.getBox().scale.y, boxVolume.getBox().scale.z);
-
-      const hidePickerThreshold = minBoxScale / 2;
-
-      if (multiplicationFactor > hidePickerThreshold)
+      if (masterCamera.getCameraThree() instanceof PerspectiveCamera)
       {
-        // don't hide all rotation sphere, instead make it appropriately smaller
-        this.picker["rotate"].getObjectByName("XYZE").scale.set (hidePickerThreshold, hidePickerThreshold, hidePickerThreshold);
+        const minBoxScale = Math.min (boxVolume.getBox().scale.x, boxVolume.getBox().scale.y, boxVolume.getBox().scale.z);
+        const hidePickerThreshold = minBoxScale / 2;
 
-        //this.picker["rotate"].getObjectByName("XYZE").visible = false;
-      }
-      else
-      {
-        this.picker["rotate"].getObjectByName("XYZE").visible = true;
+        if (multiplicationFactor > hidePickerThreshold)
+        {
+          // don't hide all rotation sphere, instead make it appropriately smaller
+          this.picker["rotate"].getObjectByName("XYZE").scale.set (hidePickerThreshold, hidePickerThreshold, hidePickerThreshold);
+
+          //this.picker["rotate"].getObjectByName("XYZE").visible = false;
+        }
+        else
+        {
+          this.picker["rotate"].getObjectByName("XYZE").visible = true;
+        }
       }
 
       // if (handle === window.gizmoRotateX)

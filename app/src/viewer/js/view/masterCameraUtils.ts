@@ -1,4 +1,4 @@
-import {Vector3} from "three";
+import {OrthographicCamera, Vector3} from "three";
 import {MasterCamera} from "./MasterCamera";
 import {ThreeCameras} from "../../../types/types";
 
@@ -136,3 +136,28 @@ export const CameraSideViews: { [sideViewName: string]: CameraSideView } =
         displacementVector: new Vector3 (1, 0, 0),
       },
   };
+
+////////////////////////////////////////////////////////////////////////////////
+// MISC
+////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * @returns `true` if the ortho camera has classic "dummy" values of frustum size (`left: -1, right: 1, top: 1, bottom: 1`); useful for finding out whether the camera was changed since it has been created (because in practice, no ortho camera used for rendering a real scene has these dummy values)
+ */
+export function isOrthographicCameraWithDummyValues(camera: OrthographicCamera)
+{
+  if (camera.left !== -1) return false;
+  if (camera.right !== 1) return false;
+  if (camera.top !== 1) return false;
+  if (camera.bottom !== -1) return false;
+
+  return true;
+}
+
+/**
+ * @returns a new instance of three.js orthographic camera initialized with classic "dummy" values of frustum size (`left: -1, right: 1, top: 1, bottom: 1`)
+ */
+export function createOrthographicCameraInitializedToDummyValues()
+{
+  return new OrthographicCamera(-1, 1, 1, -1);
+}

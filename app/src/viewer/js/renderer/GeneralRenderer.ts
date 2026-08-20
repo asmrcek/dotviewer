@@ -1,12 +1,15 @@
 import {WebGLRenderer, WebGLRenderTarget,} from "three";
 import {ScreenPassRenderer} from "./ScreenPassRenderer";
 import {MasterCamera} from "../view/MasterCamera";
-import {viewRenderTarget} from "../utils/RenderingUtils";
 import {GeneralRendererOpts, RenderIntoRenderTargetOpts} from "./types";
 
 ////////////////////////////////////////////////////////////////////////////////
 
-export type RendererRenderTargetNames = "rtDepthMapSplat" | "rtColorMapSplat" | "rtColorMapEdl";
+export type RendererRenderTargetNames =
+  "rtDepthMapSplat" |
+  "rtColorMapSplat" |
+  "rtColorAndDepthMapEdl" |
+  "rtDebugPointcloudOnly";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -138,14 +141,13 @@ abstract class GeneralRenderer
    * If no material is given, scene will render in its (standard) assigned
    * material.
    *
-   * @returns   when useDebugRenderTarget is TRUE, pixel array buffer of renderTarget is returned (and also an image is opened in a new tab)
+   * @returns   the same render target passed inside the function
    */
   renderIntoRenderTarget ({
                             materialOverride,
                             renderTarget,
                             scene,
                             clearColorAndDepthAndStencil = false,
-                            useDebugRenderTarget = false,
                           } : RenderIntoRenderTargetOpts)
   {
     const origSceneOverrideMaterial = scene.overrideMaterial;
@@ -171,30 +173,13 @@ abstract class GeneralRenderer
 
     this._renderer.render (scene, this._masterCamera.getCameraThree());
 
-    if (useDebugRenderTarget)
-    {
-      // IMPORTANT: render target for inspection shall have same dimensions
-      //            and passed options as the original renderTarget!
-      //            (usually, it suffices if we set same dimensions)
-
-      // note: ... we cannot use .clone() or .copy(), since they don't
-      //       produce deep copies, it just somehow doesn't work, we need to use
-      //       a brand new render target (the render target can also be reused, i.e.
-      //       it's not necessary to create a new one each time, but it's more convenient)
-
-      const _debugRenderTarget = new WebGLRenderTarget (renderTarget.width, renderTarget.height);
-
-      this._renderer.setRenderTarget (_debugRenderTarget);
-
-      this._renderer.render (scene, this._masterCamera.getCameraThree());
-
-      return viewRenderTarget (_debugRenderTarget);
-    }
-
-    // important to unset the render target
+    // important to unset the render target and restore the original scene
+    // override material
     this._renderer.setRenderTarget (null);
 
     scene.overrideMaterial = origSceneOverrideMaterial;
+
+    return renderTarget;
   }
 
   //////////////////////////////////////////////////////////////////////////////

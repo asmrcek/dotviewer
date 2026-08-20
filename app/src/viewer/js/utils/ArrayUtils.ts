@@ -138,11 +138,16 @@ export function insertObjectToSortedArray<T> (arr: T[], obj: T, valueFunction: (
  * @param arr             array with objects sorted by their values
  * @param objValue        value of object which we want to insert into the sorted array (e.g. global point index for which we search the node where it belongs)
  * @param valueFunction   function for computing object value
- * @returns               in case of example with sorted array of OctreeGeometryNode: position/index (!!!) of the node in the sorted array where the given pointIndex belongs to
+ * @returns               `-1` if the array is empty; in case of example with sorted array of OctreeGeometryNode: position/index (!!!) of the node in the sorted array where the given pointIndex belongs to
  */
 export function findIndexInSortedArrayForValue<T> (arr: T[], objValue: number, valueFunction: (T) => number)
 {
   // Note: The comments refer to the example where sorted array contain OctreeGeometryNodes.
+
+  if (arr.length === 0)
+  {
+    return -1;
+  }
 
   let low = 0;
   let high = arr.length - 1;

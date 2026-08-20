@@ -14,6 +14,10 @@ import {ModelInfo} from "./ModelInfo";
 import {Store} from "redux";
 import path from "path";
 import {
+  applyConfigFromUrlOrInlineVariablePart2,
+  initAddonLogo
+} from "../adhoc/addons";
+import {
   DisplayQualitySettingsUtils
 } from "../ui/js/other/Settings/DisplayQualitySettings";
 
@@ -236,6 +240,13 @@ export function initApplication()
       }
 
       //////////////////////////////////////////////////////
+      // ADDONS (LOGO, SHARE LINK AND URL/HARDCODED INLINE CONFIG)
+      //////////////////////////////////////////////////////
+
+      initAddonLogo();
+      applyConfigFromUrlOrInlineVariablePart2();
+
+      //////////////////////////////////////////////////////
       // START THE APPLICATION
       //////////////////////////////////////////////////////
 
@@ -243,7 +254,6 @@ export function initApplication()
       // to preset are initialized correctly
       DisplayQualitySettingsUtils.setDisplayQualityFromPreset (
         store.getState().options.displaySettings.displayQuality, store.getState());
-
 
       if (!__APP_INFO__._dev_uiOnly)
       {

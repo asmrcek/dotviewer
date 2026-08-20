@@ -2,7 +2,7 @@ import {Vector2,} from "three";
 
 import {
   ClipMode,
-  DisplayQualityPresets,
+  DisplayQualityPresets, EdlPassType,
   PointShape,
   PointSizeType
 } from "../../../../types/enums";
@@ -93,6 +93,21 @@ const ValueAndNameConvertors =
               },
           },
 
+        edlPassType:
+          {
+            nameConversion:
+              {
+                _enumToNameDict:
+                  {
+                    [EdlPassType.ORIGINAL]: "Original",
+                    [EdlPassType.STANDARD]: "Standard",
+                    [EdlPassType.BALANCED]: "Balanced",
+                  },
+
+                viewerToUiName: convertEnumValueToName,
+              },
+          },
+
         // actually a min node pixel size
         levelOfDetail:
           {
@@ -177,7 +192,10 @@ const ValueAndNameConvertors =
                     [DisplayQualityPresets.VERY_LOW_QUALITY]: "Very Low",
                     [DisplayQualityPresets.LOW_QUALITY]: "Low",
                     [DisplayQualityPresets.MEDIUM_QUALITY]: "Medium",
+                    // (deliberately use the same name for both HIGH_QUALITY* presets,
+                    // since only one will be present at runtime)
                     [DisplayQualityPresets.HIGH_QUALITY]: "High",
+                    [DisplayQualityPresets.HIGH_QUALITY_EDL_ON_IN_CONVERTER]: "High",
                     [DisplayQualityPresets.VERY_HIGH_QUALITY]: "Very High",
                     [DisplayQualityPresets.BEAUTIFUL_QUALITY]: "Beautiful",
                     [DisplayQualityPresets.CUSTOM_QUALITY]: "Custom",

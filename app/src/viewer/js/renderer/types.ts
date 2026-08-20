@@ -58,12 +58,6 @@ export type RenderIntoRenderTargetOpts =
      * before rendering into it.
      */
     clearColorAndDepthAndStencil?: boolean,
-
-    /**
-     * TRUE if we want to see the rendered contents of renderTarget; useful for
-     * debugging.
-     */
-    useDebugRenderTarget?: boolean,
   };
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -55,6 +55,22 @@ require('html-loader!../splash-screen/splash-screen.html')
 %>
 
 <%
+// when EDL option is turned on in the dotconverter, then the line in the script
+// is replaced such that the assigned value is true
+%>
+<script type="text/javascript">
+  window.dotconverter_edl_turned_on = false;
+</script>
+
+<script type="text/javascript">
+  // You can copy sharelink into the variable (between the "") to hardcode it as an initial app state.
+  window.config_override = "";
+
+  // Example below - note that the link is between the "" and it all ends with ;
+  // window.config_override = "https://g4d2.masterinter.net/NPU/Horsovsky_Tyn/Dotviewer/dotviewer.html?config=eyJjb25maWdUeXBlIjoiU0lNUExFX1NUQVRFX1NFVFVQX1YxIiwiY2FtZXJhUG9zaXRpb24iOlstMTYuOTI1NTQ1ODA4NjkyOTUyLDI0Ljc0MTk4MTc5ODg0MjE3LC01Mi40ODE1NTYwNDMzMDQ2MzZdLCJjYW1lcmFRdWF0ZXJuaW9uIjpbMC4wMTc0MDY3NDgxMTQxODM1MTYsMC45Nzg5NTc3MTEwMzA3ODczLDAuMDk0NzE2NzI3NjM0OTg4MTYsLTAuMTc5OTA5ODI5MTkxMDk5XSwiY2FtZXJhVGFyZ2V0IjpbLTAuMDEwODEwMDk3OTQ4Nzg1MDQsMTUuNDQ5MTY4NjI1ODc0NzgyLC04LjAxNjA3NDM4Njc1OTgxXSwiY2FtZXJhTmVhciI6MC4xLCJjYW1lcmFGYXIiOjEwMDAwMDAsImNhbWVyYUZvdiI6NzUsImxpbWl0Ym94UG9zaXRpb24iOlswLDIxLjMzMzQ5OTk5OTk5OTk5Nyw3LjEwNTQyNzM1NzYwMTAwMmUtMTVdLCJsaW1pdGJveFF1YXRlcm5pb24iOlswLDAsMCwxXSwibGltaXRib3hTY2FsZSI6WzExNS45MzEwMzYxMjA0NTczNiwxMTUuOTMxMDM2MTIwNDU3MzYsMTE1LjkzMTAzNjEyMDQ1NzM2XSwibGltaXRib3hBY3RpdmUiOmZhbHNlLCJsaW1pdGJveFZpc2libGUiOnRydWUsImRpc3BsYXlSZXNvbHV0aW9uQ29lZmYiOlsxLDFdLCJkaXNwbGF5TWluTm9kZVBpeGVsU2l6ZSI6NzAsImRpc3BsYXlNYXhWaXNpYmxlUG9pbnRzIjo2MDAwMDAwLCJkaXNwbGF5QmFja2dyb3VuZENvbG9yIjpbMC43MjE1Njg2Mjc0NTA5ODA0LDAuNzAxOTYwNzg0MzEzNzI1NCwwLjcwMTk2MDc4NDMxMzcyNTQsMV0sImRpc3BsYXlRdWFsaXR5Ijo3LCJjbGlwTW9kZSI6Ik9VVFNJREUiLCJlZGxOZWlnaGJvckNvdW50Ijo4LCJlZGxSYWRpdXMiOjMsImVkbFN0cmVuZ3RoIjoxLjcsIm1heFNpemUiOjUwLCJtaW5TaXplIjoxLCJvcGFjaXR5IjoxLCJwb2ludENvbG9yVHlwZSI6IkNPTVBPU0lURSIsInBvaW50U2hhcGUiOiJQQVJBQk9MT0lEIiwicG9pbnRTaXplIjoxLCJwb2ludFNpemVUeXBlIjoiQURBUFRJVkUiLCJzaW5nbGVQb2ludENvbG9yIjpbMSwxLDBdLCJ1c2VFREwiOnRydWUsInVzZUxvZ2FyaXRobWljRGVwdGhCdWZmZXIiOmZhbHNlLCJ1c2VTaW5nbGVQb2ludENvbG9yIjpmYWxzZX0%3D";
+</script>
+
+<%
 // inject scripts for all chunks except the JS chunk that was generated for
 // the splashscreen CSS - we don't need and we don't want that JS!
 

@@ -9,10 +9,20 @@
  * This is where the screen pass happens.
  *
  * The shader is modified version of EDL shader from Potree, which is modified
- * version of EDL shader from CloudCompare. The CloudCompare shader can be found
- * at their github, at CloudCompare/plugins/core/qEDL/shaders/EDL/.
+ * version of EDL shader from CloudCompare.
  *
- * @see https://github.com/CloudCompare/CloudCompare/blob/b726c0026cb9dc00f18cc5ae78ed46cf18567629/plugins/core/qEDL/shaders/EDL/edl_shade.frag
+ * An important function related to EDL rendering is `edlColorPass`, which is
+ * used to produce pointcloud color and depth map for EDL (depth encoded into
+ * alpha) which we get hold of through `uColorAndDepthMapEdl`. It's defined in
+ * `pointcloud__edl_and_splat_passes.glsl` and called through `resolveFragmentColor`
+ * (in `pointcloud__fragment_coloring.glsl`) from the main fragment shader (`pointcloud.fs`).
+ *
+ * Unlike Potree EDL shader (not sure about the CloudCompare one), this one works
+ * also for points behind the camera (which may happen if you use an orthographic
+ * camera with a negative near plane value).
+ *
+ * @see docs/text/edl-orthographic/edl.md
+ * @see CloudCompare EDL shader on github - https://github.com/CloudCompare/CloudCompare/blob/b726c0026cb9dc00f18cc5ae78ed46cf18567629/plugins/core/qEDL/shaders/EDL/edl_shade.frag
  */
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -58,7 +68,9 @@ uniform vec2      uEdlNeighbors[edlNeighborCount]; // coordinates of neighbors i
 uniform float     uEdlStrength;                    // how much the EDL will affect the entire image (larger = more EDL lines, but also more "rough" look)
 uniform float     uEdlRadius;                      // how thick the EDL lines will be
 
-uniform sampler2D uColorMapEdl;                    // image from EDL regular (color) pass, alpha used for EDL info
+uniform sampler2D uColorAndDepthMapEdl;            // image from EDL regular (color) pass, alpha used for EDL info (= actually an encoded depth)
+
+uniform float     uNearOrthoCameraNotClipped;      // near plane of the orthographic camera (no matter whether it's actually active or not) when it's NOT near-clipped (in app, it's possible to turn on "near clipping" for ortho camera, which means it will have positive near, i.e. same as the perspective camera; this value corresponds to the near value when "near clipping" is off, which is the usual setting by the way)
 #endif
 
 #ifdef point_shape_splat
@@ -94,7 +106,7 @@ varying vec2      vUv;                             // coordinates of the current
             // the main app, but we wanted to have all computations in one place
             vec2 uvNeighbor = vUv + uvRadius * uEdlNeighbors[i];
 
-            float neighbourDepth = texture2D (uColorMapEdl, uvNeighbor).a;
+            float neighbourDepth = texture2D (uColorAndDepthMapEdl, uvNeighbor).a;
 
             if (neighbourDepth != 0.0)
             {
@@ -124,18 +136,32 @@ varying vec2      vUv;                             // coordinates of the current
 void main()
 {
     #ifdef use_edl
-        vec4 colorEdl = texture2D (uColorMapEdl, vUv);
+        vec4 colorEdl = texture2D (uColorAndDepthMapEdl, vUv);
         float depth = colorEdl.a;
 
-    	float res = response (depth);
-    	float edlShade = exp (-res * 300.0 * uEdlStrength);
+        float res = response (depth);
 
-        // this condition is true for background pixels - discard them, there
-        // is no color for them anyway
-    	if ((colorEdl.a == 0.0) && (res == 0.0))
-    	{
-    		discard;
-    	}
+        // those background pixels whose neighbors didn't end up adding anything
+        // to EDL response (which means the pixel is not part of
+        // the "outline highlight" against the background) - discard them,
+        // we don't need them
+        if ((depth == 0.0) && (res == 0.0))
+        {
+            discard;
+        }
+
+        float edlGainScale = 1.0;
+
+        #if defined(edl_pass_type_balanced)
+        {
+            // Empirically found that the scale should be always at least 5,
+            // for large pointclouds it's better to increase a bit. It's not
+            // a very sophisticated formula, but it kinda works.
+            edlGainScale = max(5.0, 5.0 * (-uNearOrthoCameraNotClipped / 1500.0));
+        }
+        #endif
+
+        float edlShade = exp (-res * 300.0 * edlGainScale * uEdlStrength);
 
         // if we're NOT rendering splats, we can use color from EDL pass
         // as the final color

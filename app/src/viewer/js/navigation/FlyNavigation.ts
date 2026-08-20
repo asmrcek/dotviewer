@@ -1,4 +1,4 @@
-import {Matrix4, Object3D} from "three";
+import {Matrix4, Object3D, OrthographicCamera, Vector3} from "three";
 import {
   OrbitNavigation
 } from "./OrbitNavigation";
@@ -29,6 +29,13 @@ import {
  * On desktop, it can be fully controlled via mouse. I recommend pressing the middle
  * mouse button to move forward or left+right buttons to move backwards; while moving
  * in this way, it's also possible to rotate the view by dragging the mouse around.
+ * 
+ * **When these controls are used and the scene is rendered by the orthographic
+ * camera, and later we switch to perspective camera, the view may not be preserved 
+ * exactly, but approximately**. Most of the time it's okay, but could be a bit off
+ * in cases when the center of the view is far from the camera target (note that 
+ * target is not normally used in fly controls, but it is used in 
+ * the approximation) and/or we have changed the speed of moving significantly.
  *
  * --- Desktop ---
  * (Action : Control)
@@ -261,7 +268,17 @@ class FlyNavigation extends OrbitNavigation
     // apply the vertical rotation
     tmpCamera.setRotationFromMatrix (cameraMatrixRotatedVertically);
 
-    // TODO maybe tmpCamera.updateMatrix () necessary if some other actions would follow
+    // TODO maybe `tmpCamera.updateMatrix()` necessary if some other actions 
+    //  involving matrices would follow
+
+    ////////////////////////////////////////////////
+    // ENCODING ZOOM INTO POSITION OF ORTHO CAMERA
+    ////////////////////////////////////////////////
+
+    if ((camera instanceof OrthographicCamera) && (this._curDollyScale !== 1))
+    {
+      this.encodeZoomIntoPositionOfTmpCamera(tmpCamera);
+    }
 
     /////////////////////////////////////////////
     // APPLYING THE CHANGES FROM TEMP TO CAMERA
@@ -277,6 +294,113 @@ class FlyNavigation extends OrbitNavigation
     this._sphericalDelta.set (0, 0, 0);
     this._curDollyScale = 1;
     this._panOffset.set (0, 0, 0);
+  }
+
+  /**
+   * When using ortho camera, we need to "encode" zoom into the camera's
+   * position so that when we later switch to perspective camera again,
+   * the same view onto the scene is preserved.
+   * 
+   * **Should be called only when the current camera is orthographic.**
+   * 
+   * Long version:
+   * 
+   * In Orbit controls (which is, by the way, superclass of these controls),
+   * encoding of zoom happens kinda automatically for both camera types
+   * because controls computation use `_curDollyScale`, which represents
+   * the zoom in the conceptual sense - ortho camera has also `zoom` property
+   * which is affected by the `_curDollyScale` (actually by delta changes,
+   * but that doesn't matter), however note that we're not talking about
+   * that `zoom` now.
+   *
+   * In Fly controls (this controls), for perspective camera, zoom is encoded
+   * into position change (pan offset) and that's enough - to perform zoom in
+   * perspective, we can just move the camera closer/further (while taking into
+   * the account the camera's rotation, of course).
+   *
+   * However, in orthographic projection, moving camera closes/further
+   * does not produce zoom effect (that's just how it works). So in Fly controls,
+   * when we pan in depth (aka zooming; i.e. by pressing the forward arrow on
+   * a keyboard) while using orthographic camera, we don't pan, but instead
+   * dolly (see `CameraNavigation.panInDirection`, which handles
+   * the panning in depth - which actually in practice happens only in
+   * FlyNavigation). This produces the desired zoom effect in orthographic camera,
+   * so everything looks as it should.
+   *
+   * Unfortunately, since we don't pan for zoom, but instead perform a dolly,
+   * this means that we don't have a zoom info encoded into a position. But
+   * we need it there so that when we later switch to perspective camera,
+   * the same view onto the scene is preserved.
+   *
+   * The code in this method attempts to encode zoom into the position.
+   *
+   * Unfortunately, `_curDollyScale` is unitless and we need something to
+   * "use it against" to produce usable world unit length. In OrbitNavigation,
+   * we can use the camera target (its distance to the camera), but that
+   * concept is not directly transferable to FlyNavigation, since the camera
+   * is not focused on a specific 3D point (like camera target in OrbitNavigation),
+   * but just looks in whatever direction/orientation it wants.
+   *
+   * The solution is approximate. We still use the camera target's distance to
+   * the camera - or more precisely, it's "depth" (along the camera's forward
+   * vector). Like we mentioned, `_curDollyScale` is unitless and we need
+   * something to "use it against" to produce usable world unit length.
+   *
+   * So, in our solution, we perform a manual dolly (note that we don't call
+   * any of our available methods dealing with dolly - we must not do that,
+   * because this dolly must affect only position, we're doing that only so that
+   * camera position is affected). The dolly is performed simply by taking
+   * the camera's position and adding the camera's forward vector scaled
+   * by an approximate factor. The factor involves the `_curDollyScale`
+   * multiplied by the "depth" which produces usable world unit length.
+   * This effectively moves the camera a bit closer/further along its forward
+   * vector.
+   * 
+   * @param tmpCamera `Object3D` initialized from the camera rendering the scene; used as a "temporary" camera used for computations (note that it should already have pan, horizontal rotation and vertical rotation applied); modified by the method in-place
+   * @private
+   */
+  private encodeZoomIntoPositionOfTmpCamera(tmpCamera: Object3D)
+  {
+    // We have to negate because `getWorldDirection` on temporary camera (which
+    // is actually NOT a camera, but Object3D) gives us direction
+    // along +Z, but forward camera direction is -Z.
+    // An alternative would be something like
+    // `new Vector3(0, 0, -1).applyEuler(tmpCamera.rotation).normalize()`,
+    // but this is clearer.
+    const forward = tmpCamera.getWorldDirection(new Vector3()).negate();
+
+    const target = this._cameraTarget.getTargetReadonly();
+
+    // Dot product here performs a scalar projection. If the camera is looking
+    // directly at the camera target (like it does in e.g. OrbitNavigation),
+    // the result is equal to the camera target's distance to the camera.
+    //
+    // But FlyNavigation generally don't look directly at the camera target.
+    // We want the information "how far in front of the camera the target is",
+    // not "how far away the target is", because the zoom "equivalence" we're
+    // trying to achieve is about depth along view direction.
+    let depth = forward.dot(target.clone().sub(tmpCamera.position));
+
+    // for degenerate/weird cases, just use the regular distance from target
+    // to camera
+    if (depth <= this._EPS)
+    {
+      const cameraToTargetDist = tmpCamera.position.distanceTo(target);
+
+      depth = cameraToTargetDist;
+    }
+
+    depth = Math.max(this._EPS, depth);
+
+    // We need to "flip" the `this._curDollyScale` since value e.g. like `0.95`
+    // should produce small change.
+    // To convert (the flipped) dolly scale into usable real world length, we
+    // multiply by the `depth`.
+    const approximateScaleFactor = depth * (1 - this._curDollyScale);
+
+    // move the camera a bit along its forward vector - this is our desired
+    // manual dolly
+    tmpCamera.position.addScaledVector(forward, approximateScaleFactor);
   }
 
   //////////////////////////////////////////////////////////////////////////////

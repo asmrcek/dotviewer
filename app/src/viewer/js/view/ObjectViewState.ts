@@ -28,20 +28,23 @@ abstract class ObjectViewState
     this._matrixWorld.copy (matrixWorld);
   }
 
-  abstract updateMatrixWorldFromObject (obj: any);
+  abstract updateMatrixWorldFromObject (obj: any): void;
 
-
-  // FIXME docs
   /**
-   * Checks whether object pose of the configuration is the same as pose of
-   * the supplied camera.
+   * Checks whether the world matrix of the configuration (i.e. pose) is
+   * the same as the given world matrix.
+   *
+   * @param matrixWorld world matrix
+   * @param eps         optional epsilon threshold for considering values in pose matrices to be equal
    */
-  isMatrixWorldSame (matrixWorld: Matrix4): boolean
+  isMatrixWorldSame (matrixWorld: Matrix4, eps?: number): boolean
   {
-    return areArraysEqual (this._matrixWorld.elements, matrixWorld.elements);
+    return areArraysEqual (this._matrixWorld.elements, matrixWorld.elements, eps);
   }
 
   abstract isMatrixWorldSameAsObjects (obj: any): boolean;
+
+  abstract clone(): ObjectViewState;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -21,6 +21,8 @@ import {GlyphScaleMode} from "../../../types/enums";
  */
 class LineSegmentGlyph extends Glyph
 {
+  protected CLASS_NAME = "[LineSegmentGlyph]";
+
   /**
    *
    * @param {Vector3}   positionFirstVertex   the first vertex's position of the line segment

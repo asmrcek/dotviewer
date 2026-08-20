@@ -194,10 +194,10 @@ class ObjectManager<T extends ManagedApplicationObjects>
   /**
    * Calls .update() method of all instance from the list.
    */
-  updateAllInstances ()
+  updateAllInstances (force = false)
   {
     // FIXME add interface with .update() to all ManagedApplicationObjects
-    this._instances.forEach (instance => instance.update ());
+    this._instances.forEach (instance => instance.update (force));
   }
 }
 

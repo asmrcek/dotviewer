@@ -29,27 +29,36 @@
 // for more info see StyledScrollbar.js
 .scrollbar-wrapper
 {
-  pointer-events: none;
-  //height: inherit;
-  height: 100%;
+  // UPDATE: commented out - we currently use the scrollbar wrapper only on
+  // one menu (content menu with help) and that has fixed width so there's no
+  // need to fiddle with pointer-events
 
-  // react-custom-scrollbar wrapper element
-  & > *
-  {
-    // turn on pointer events for everything (= scrollbar tracks) except the
-    // first child, which is another wrapper element
-    & > *:not(:first-child)
-    {
-      pointer-events: all;
-    }
+  // for some reason, the scrollbar doesn't touch the bottom edge, so make it
+  // a bit taller
+  height: calc(100% + 10px);
 
-    // turn on pointer events for everything inside the first child
-    // (this is our content wrapped in react-custom-scrollbar)
-    & > *:first-child > *
-    {
-      pointer-events: all;
-    }
-  }
+  //pointer-events: none;
+  //
+  ////height: inherit;
+  //height: 100%;
+  //
+  //// react-custom-scrollbar wrapper element
+  //& > *
+  //{
+  //  // turn on pointer events for everything (= scrollbar tracks) except the
+  //  // first child, which is another wrapper element
+  //  & > *:not(:first-child)
+  //  {
+  //    pointer-events: all;
+  //  }
+  //
+  //  // turn on pointer events for everything inside the first child
+  //  // (this is our content wrapped in react-custom-scrollbar)
+  //  & > *:first-child > *
+  //  {
+  //    pointer-events: all;
+  //  }
+  //}
 }
 
 .scrollbar-track-vertical

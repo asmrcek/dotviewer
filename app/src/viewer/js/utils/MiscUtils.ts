@@ -230,21 +230,53 @@ export function areDeepEqual (firstValue: Primitive | Array<Primitive>, secondVa
 /**
  * Checks whether the given array contents are equal.
  *
- * IMPORTANT: Arrays with no ordering (i.e. sets) should be sorted,
- * otherwise the method could give wrong results, since we compare just
- * by simple for-loop.
+ * The function expects flat arrays of the same type. Epsilon threshold works
+ * only for all-numeric arrays.
  *
- * @returns   TRUE if arrays have same content
+ * IMPORTANT: Arrays with "no ordering", i.e. coming from sets or something like
+ * that, should be sorted so that a deterministic ordering is
+ * established - otherwise you'll likely get wrong result, since contents are
+ * compared element-by-element in the order of appearance in the array.
+ *
+ * @param firstArr
+ * @param secondArr
+ * @param eps       optional epsilon threshold to be used when checking for value equality (only for all-numeric arrays); if the difference between two values is smaller than this threshold, they are considered equal (passing small threshold like `1e-6` is useful for float values)
+ * @returns         `true` if arrays are considered to have same content
  */
-export function areArraysEqual (firstArr: any[] | TypedArray, secondArr: any[] | TypedArray)
+export function areArraysEqual (firstArr: any[] | TypedArray, secondArr: any[] | TypedArray, eps?: number)
 {
   if (firstArr.length !== secondArr.length)
   {
     return false;
   }
+
+  if ((firstArr.length === 0) && (secondArr.length === 0))
+  {
+    return true;
+  }
+
+  const bothNumericArraysProbably =
+    (typeof firstArr[0] === "number") && (typeof secondArr[0] === "number");
+
+  if ((eps != null) && !bothNumericArraysProbably)
+  {
+    console.warn(`[areArraysEqual] - epsilon given, but seems like one or both arrays are not numeric. Epsilon will NOT be used.`);
+  }
+
+  const shouldUseEps = (eps != null) && bothNumericArraysProbably;
+
+  if (shouldUseEps)
+  {
+    for (let i = 0; i < firstArr.length; i++)
+    {
+      if (Math.abs(firstArr[i] - secondArr[i]) > eps)
+      {
+        return false;
+      }
+    }
+  }
   else
   {
-    // compare elem by elem
     for (let i = 0; i < firstArr.length; i++)
     {
       if (firstArr[i] !== secondArr[i])

@@ -12,6 +12,7 @@ import {ApplicationWindow} from "../renderer/ApplicationWindow";
 import {NOTHING_PICKED_COLOR_RGBA} from "../app/constants/PickingSettings";
 import {SColor} from "../../../types/types";
 import {SVector4} from "../../../types/types";
+import {FloatType, UnsignedByteType} from "three/src/constants";
 
 ////////////////////////////////////////////////////////////////////////////////
 // FRUSTUM
@@ -96,9 +97,25 @@ export function isUsedANGLE (renderer: WebGLRenderer)
  * [DEV] Displays content of the render target. Useful for inspecting e.g.
  * render targets for picking ("Did we manage to draw something, or is it
  * still fucked up?").
+ *
+ * Note that alpha values are not preserved in the image
+ * (see {@link createImageFromRgbaOrFloatData} used internally).
+ *
+ * @returns buffer ({@link Uint8Array}) containing pixels of the image stored in the render target
  */
-export function viewRenderTarget (renderTarget: WebGLRenderTarget, renderer: WebGLRenderer = MasterRenderer._instance.getRendererThree())
+export function viewRenderTarget (
+  renderTarget: WebGLRenderTarget,
+  createImageFromRgbaOrFloatDataOpts?: CreateImageFromRgbaOrFloatDataOpts,
+  renderer: WebGLRenderer = MasterRenderer._instance.getRendererThree()
+)
 {
+  if (!renderTarget)
+  {
+    console.error(`Cannot view render target - none passed.`);
+
+    return;
+  }
+
   // if height or width is 0, it usually means that something is fucked up
   if ((renderTarget.width === 0) || (renderTarget.height === 0))
   {
@@ -106,13 +123,38 @@ export function viewRenderTarget (renderTarget: WebGLRenderTarget, renderer: Web
         just so you know. Dimensions: `, renderTarget.width, renderTarget.height);
   }
 
-  // 4 because it's RGBA
-  const pixelBuffer = new Uint8Array (renderTarget.width * renderTarget.height * 4);
+  const dataBuffer = (() =>
+  {
+    // 4 because render target is (regardless of its type) always an image with
+    // pixels, and each pixel have 4 channels (RGBA)
+    const cntValues = renderTarget.width * renderTarget.height * 4;
 
-  saveRenderTargetDataToBuffer (renderTarget, pixelBuffer, renderer);
-  createImageFromRGBdata (pixelBuffer, renderTarget.width, renderTarget.height);
+    const textureType = renderTarget.texture.type;
 
-  return pixelBuffer;
+    switch (textureType)
+    {
+      case UnsignedByteType:
+      {
+        // TODO or Uint8ClampedArray?
+        return new Uint8Array (cntValues * 4);
+      }
+
+      case FloatType:
+      {
+        return new Float32Array (cntValues * 4);
+      }
+
+      default:
+      {
+        throw new Error(`Unsupported render target texture type (${textureType}). Only 'UnsignedByteType' (${UnsignedByteType}) and 'FloatType' (${FloatType}) are supported.`);
+      }
+    }
+  })();
+
+  saveRenderTargetDataToBuffer (renderTarget, dataBuffer, renderer);
+  createImageFromRgbaOrFloatData (dataBuffer, renderTarget.width, renderTarget.height, createImageFromRgbaOrFloatDataOpts);
+
+  return dataBuffer;
 }
 
 /**
@@ -167,74 +209,235 @@ export function viewTexture (threeTexture: DataTexture | any)
     throw new Error("Cannot view texture - unable to detect texture dimensions. Please provide them manually.");
   }
 
-  createImageFromRGBdata (threeTexture.image.data, threeTexture.image.width, threeTexture.image.height);
+  createImageFromRgbaOrFloatData (threeTexture.image.data, threeTexture.image.width, threeTexture.image.height);
 }
 
 /**
- * Creates an image from given RGBA pixel data. Useful for inspecting
- * contents of buffers which, for example, contain pixels retrieved
- * by gl.readPixels().
- *
- * @link https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/readPixels
- *
- * @param rgbaData    buffer with pixel data
- * @param width       width of the image (should be known, usually screen width or something like that)
- * @param height      height of the image (should be known, usually screen height)
+ * Possible types of images created by {@link createImageFromRgbaOrFloatData}:
+ * - `"rgb"`: RGB set to RGB of source data (classic RGB colored image is produced)
+ * - `"rrr"`: RGB set to R of source data (so grayscale image is produced)
+ * - `"ggg"`: RGB set to G of source data (so grayscale image is produced)
+ * - `"bbb"`: RGB set to B of source data (so grayscale image is produced)
+ * - `"aaa"`: RGB set to A of source data (so grayscale image is produced)
  */
-export function createImageFromRGBdata (rgbaData: Uint8Array, width: number, height: number)
-{
-  if ((typeof width === "undefined") || (typeof height === "undefined"))
+type CreateImageFromRgbaOrFloatDataImageType = "rgb" | "rrr" | "ggg" | "bbb" | "aaa";
+
+/**
+ * Options for {@link createImageFromRgbaOrFloatData}.
+ *
+ * @property imageTypes               array of image types that will be created; `"rgb"` creates a classic RGB image with RGB values from source (note that alpha is NOT included), `"rrr"` creates a grayscale image where R, G and B values are all set to values of R from the source; for other options see {@link CreateImageFromRgbaOrFloatDataImageType}
+ * @property includeImageTypeCaption  if set, each created image will include a caption denoting the image type (useful so we know which type of image we're looking at)
+ */
+type CreateImageFromRgbaOrFloatDataOpts =
   {
-    throw new Error ("You need to provide width and height.");
+    imageTypes?: CreateImageFromRgbaOrFloatDataImageType[] | "RGB_IMAGE_NO_ALPHA" | "SEPARATE_RGBA_CHANNELS_AS_GRAYSCALE",
+    includeImageTypeCaption?: boolean,
+  };
+
+/**
+ * Creates (and possibly opens) an image from the given
+ * RGBA data ({@link Uint8Array}) or float data ({@link Float32Array}).
+ * Useful for inspecting contents of buffers which, for example, contain pixels
+ * retrieved by {@link https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/readPixels gl.readPixels()}.
+ *
+ * As default, if you pass no options, RGB image will be created and opened.
+ * **Beware that the image will not contain values from the A (alpha) channel of
+ * the buffer**. If you need to display also values from A, you can pass `"aaa"`
+ * image type into options (will display grayscale image where R, G and B are all
+ * set to A values). When you want to display both RGB and A image,
+ * pass `["rgb", "aaa"]` – 2 images will be opened.
+ *
+ * There are also aliases for 2 most common options:
+ * - `"RGB_IMAGE_NO_ALPHA"` = default, i.e. single RGB image – `["rgb"]`
+ * - `"SEPARATE_RGBA_CHANNELS_AS_GRAYSCALE"` = 4 grayscale RGB images,
+ * each visualizing one channel in the data – `["rrr", "ggg", "bbb", "aaa']`
+ *
+ * All created and displayed images are RGB only, A is always set to `255`.
+ * We do that because when `A=0` is written as the alpha of a pixel, then
+ * because of how PNG image format (PNG is used for creating the images)
+ * is specified/implemented, RGB values of that pixel will ultimately end up
+ * as `0` in the final image, i.e. we lose their values (I think it's because of
+ * "premultiplied alpha" thing). This is okay for normal images, but for buffers
+ * coming from render targets, we often just write to RGB portions and leave A
+ * portion on `0`. So, to avoid confusion "why is the image empty?", we
+ * explicitly always generate RGB images.
+ *
+ * Float data is converted from `0-1` range to `0-255`. Beware that often, floats
+ * stored in textures (from which we typically obtain buffers passed into this
+ * function) are very small, so the image will not look very meaningful. If that's
+ * the case, it's up to you to potentially transform the float values
+ * (in the buffer) before passing it inside this function so they can display
+ * meaningfully.
+ *
+ * @param rgbaOrFloatData   buffer with either pixel data (for RGBA sources) or float data
+ * @param width             width of the image (should be known, usually screen width or something like that)
+ * @param height            height of the image (should be known, usually screen height)
+ * @param opts              optional options for creating the image (see {@link CreateImageFromRgbaOrFloatDataOpts}); defaults to a single RGB image with RGB from the source (alpha from the source not included!), and the image will be opened in a new window/tab
+ */
+export function createImageFromRgbaOrFloatData (
+  rgbaOrFloatData: Uint8Array | Float32Array,
+  width: number,
+  height: number,
+  opts?: CreateImageFromRgbaOrFloatDataOpts,
+)
+{
+  const {
+    imageTypes = "RGB_IMAGE_NO_ALPHA",
+    includeImageTypeCaption = true,
+  } = opts ?? {};
+
+  if (!width || !height)
+  {
+    throw new Error ("You need to provide a non-zero width and height.");
   }
 
   // create <canvas> where we will output pixels from the buffer
   const ctx2d = createCanvas2d (width, height);
   const canvasForImage = ctx2d.canvas;
 
-  // init empty data for pixels on <canvas>
-  const outputImageData = ctx2d.createImageData (width, height);
+  const drawImageTypeCaption = (() =>
+  {
+    if (!includeImageTypeCaption)
+    {
+      return;
+    }
+
+    // setup font properties on canvas
+
+    const FONT_SIZE_PX = 16;
+
+    ctx2d["font"] = `${FONT_SIZE_PX}px sans-serif`;
+
+    // text outline
+    ctx2d.lineWidth = 2;
+    ctx2d["strokeStyle"] = "rgba(0,0,0,1)";
+
+    // actual color
+    ctx2d["fillStyle"] = "rgba(255,255,255,1)";
+
+    ctx2d["letterSpacing"] = "1px";
+
+    return function drawCaption(caption: string)
+    {
+      const CAPTION_COORDS = [4, 0 + FONT_SIZE_PX] as const;
+
+      ctx2d.strokeText (caption, ...CAPTION_COORDS);
+      ctx2d.fillText (caption, ...CAPTION_COORDS);
+    }
+  })();
 
   // conversion from IMAGE COORDINATE SYSTEM <-> WEBGL COORDINATE SYSTEM
-  function getOtherCoordinateSystemCoord (x, y, width, height)
+  function getOtherCoordinateSystemCoord (x: number, y: number, width: number, height: number)
   {
     return (height - 1 - y) * 4 * width + x * 4;
   }
 
   // retrieves first address (contains Red portion) of the pixel at (x,y),
   // we need width information for that (pixels are stored row-by-row)
-  function getCoord (x, y, width, height)
+  function getCoord (x: number, y: number, width: number)
   {
     return y * 4 * width + x * 4;
   }
 
-  // copy pixel data from buffer to the pixels on <canvas>, the trick is we
-  // need to flip the Y coordinate when writing to the output image, since
-  // buffer pixels are in WebGL coordinate system and image output
-  // pixels (i.e. <canvas>) works in image coordinate system
-  for (let x = 0; x < width; x++)
+  const imageTypesToGenerate: CreateImageFromRgbaOrFloatDataImageType[] = (() =>
   {
-    for (let y = 0; y < height; y++)
+    if (Array.isArray(imageTypes))
     {
-      const firstBufferImageAddress = getCoord (x, y, width, height);
-      const firstOutputImageAddress = getOtherCoordinateSystemCoord (x, y, width, height);
-
-      outputImageData.data[firstOutputImageAddress + 0] = rgbaData[firstBufferImageAddress + 0];
-      outputImageData.data[firstOutputImageAddress + 1] = rgbaData[firstBufferImageAddress + 1];
-      outputImageData.data[firstOutputImageAddress + 2] = rgbaData[firstBufferImageAddress + 2];
-      // alpha always same, otherwise it's fucked up
-      outputImageData.data[firstOutputImageAddress + 3] = 255;
+      return imageTypes;
     }
-  }
 
-  ctx2d.putImageData (outputImageData, 0, 0);
+    switch (imageTypes)
+    {
+      case "RGB_IMAGE_NO_ALPHA": return ["rgb"];
+      case "SEPARATE_RGBA_CHANNELS_AS_GRAYSCALE": return ["rrr", "ggg", "bbb", "aaa"];
+    }
+  })();
 
-  //canvasForImage.setAttribute('style', "width:"+width+"px; height:"+height+"px; border:solid 1px black");
+  // alpha in our images will be always set to 255
+  const NO_ALPHA = 255;
 
-  // make a base64 string of the image data (the array above)
-  const imgDataUrl = canvasForImage.toDataURL ();
+  const imageDataUrls = imageTypesToGenerate.map(curImageType =>
+  {
+    // init empty data for pixels on <canvas>
+    const outputImageData = ctx2d.createImageData (width, height);
 
-  window.open (imgDataUrl);
+    // copy pixel data from buffer to the pixels on <canvas>, the trick is we
+    // need to flip the Y coordinate when writing to the output image, since
+    // buffer pixels are in WebGL coordinate system and image output
+    // pixels (i.e. <canvas>) works in image coordinate system
+    for (let x = 0; x < width; x++)
+    {
+      for (let y = 0; y < height; y++)
+      {
+        const firstBufferImageAddress = getCoord (x, y, width);
+        const firstOutputImageAddress = getOtherCoordinateSystemCoord (x, y, width, height);
+
+        const R_data = rgbaOrFloatData[firstBufferImageAddress + 0];
+        const G_data = rgbaOrFloatData[firstBufferImageAddress + 1];
+        const B_data = rgbaOrFloatData[firstBufferImageAddress + 2];
+        const A_data = rgbaOrFloatData[firstBufferImageAddress + 3];
+
+        const [R_img, G_img, B_img, A_img] =
+          rgbaOrFloatData instanceof Uint8Array
+            ? [R_data, G_data, B_data, A_data]
+            : [
+              Math.round(R_data * 255),
+              Math.round(G_data * 255),
+              Math.round(B_data * 255),
+              Math.round(A_data * 255)
+            ];
+
+        switch (curImageType)
+        {
+          case "rrr":
+          {
+            outputImageData.data.set([R_img, R_img, R_img, NO_ALPHA], firstOutputImageAddress);
+          }
+          break;
+
+          case "ggg":
+          {
+            outputImageData.data.set([G_img, G_img, G_img, NO_ALPHA], firstOutputImageAddress);
+          }
+            break;
+
+          case "bbb":
+          {
+            outputImageData.data.set([B_img, B_img, B_img, NO_ALPHA], firstOutputImageAddress);
+          }
+            break;
+
+          case "aaa":
+          {
+            outputImageData.data.set([A_img, A_img, A_img, NO_ALPHA], firstOutputImageAddress);
+          }
+            break;
+
+          case "rgb":
+          {
+            outputImageData.data.set([R_img, G_img, B_img, NO_ALPHA], firstOutputImageAddress);
+          }
+            break;
+        }
+      }
+    }
+
+    ctx2d.putImageData (outputImageData, 0, 0);
+
+    if (includeImageTypeCaption)
+    {
+      const caption = `Image type = ${curImageType}`;
+
+      drawImageTypeCaption?.(caption);
+    }
+
+    // make a base64 string of the image data (the array above)
+    const imgDataUrl = canvasForImage.toDataURL ();
+
+    return imgDataUrl;
+  });
+
+  imageDataUrls.forEach(imgDataUrl => window.open (imgDataUrl));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -606,8 +809,9 @@ export function loadImageAsData (image: HTMLImageElement, outObject: object, out
  * @param   renderTarget  captured image whose pixels we want to save into the buffer
  * @param   buffer        buffer where pixels of render target will be stored; output parameter
  * @param   renderer      three.js renderer
+ * @returns               object passed as `buffer` (it's still the same object, we're returning it only for DX reasons)
  */
-export function saveRenderTargetDataToBuffer (renderTarget: WebGLRenderTarget, buffer: Uint8Array, renderer: WebGLRenderer): void
+export function saveRenderTargetDataToBuffer (renderTarget: WebGLRenderTarget, buffer: Uint8Array | Float32Array, renderer: WebGLRenderer)
 {
   if (renderTarget.width * renderTarget.height * 4 > buffer.length)
   {
@@ -621,6 +825,8 @@ export function saveRenderTargetDataToBuffer (renderTarget: WebGLRenderTarget, b
   }
 
   renderer.readRenderTargetPixels (renderTarget, 0, 0, renderTarget.width, renderTarget.height, buffer);
+
+  return buffer;
 }
 
 /**

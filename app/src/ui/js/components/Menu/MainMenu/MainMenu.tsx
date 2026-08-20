@@ -729,6 +729,12 @@ class MainMenu extends Component
         stateMenu={this.state}
         updateStateMenu={this.updateStateMenu}
 
+        // for some reason, the wrapper around our scrollbar component extends
+        // full-width which is problematic because of pointer-events... since we
+        // don't need scrollbar or main menu anyway (not a lot of content there),
+        // just don't display it
+        displayScrollbar={false}
+
         ref={this._showHideSlideComponentRef}
       />
     );

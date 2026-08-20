@@ -62,6 +62,8 @@ class SettingOption extends Component
       // TODO later change to SettingOptions type
       subOptions: PropTypes.node,
 
+      style: PropTypes.object,
+
       //cssClass: PropTypes.string,
     };
 
@@ -72,6 +74,7 @@ class SettingOption extends Component
       visible: true,
       subOptionsOpened: false,
       isHeader: false,
+      style: {},
     };
 
   constructor (props)
@@ -99,7 +102,9 @@ class SettingOption extends Component
             "setting-option-header": this.props.isHeader,
           }
         )
-      }>
+      }
+      style={this.props.style}
+      >
         {
           React.Children.map (this.props.children, (child, index) =>
           {

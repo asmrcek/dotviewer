@@ -27,7 +27,10 @@ import { SketchPicker, PhotoshopPicker  } from "react-color";
 import ColorPicker from 'rc-color-picker';
 import { Panel as ColorPickerPanel } from 'rc-color-picker';
 
-import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
+import {
+  isProductionMode,
+  MiscUtils
+} from "../../../../../../../../viewer/js/utils/MiscUtils";
 
 import {
   formatNormalizedValueToPercentString,
@@ -45,8 +48,8 @@ import {
   displayMinNodePixelSizeSelector,
   displayQualitySelector,
   displayResolutionCoeffSelector,
-  edlNeighborCountSelector,
-  edlRadiusSelector,
+  edlNeighborCountSelector, edlPassTypeSelector,
+  edlRadiusSelector, edlStrengthAmplifiedSelector,
   edlStrengthSelector,
   pointShapeSelector,
   pointSizeSelector,
@@ -63,14 +66,14 @@ import {
   changeDisplayResolutionCoeff,
   changeEdlNeighborCount,
   changeEdlRadius,
-  changeEdlStrength,
+  changeEdlStrength, changeEdlStrengthAmplified,
   changePointShape,
   changePointSize,
   changePointSizeType,
   changeUseEdl
 } from "../../../../../../../../store/actions";
 import {
-  DisplayQualityPresets, PointShape,
+  DisplayQualityPresets, EdlPassType, PointShape,
   PointSizeType
 } from "../../../../../../../../types/enums";
 
@@ -276,12 +279,32 @@ class SettingsDisplayWindow extends Component
 
     reduxWatchUiOld.watchChange(
       {
+        selector: edlPassTypeSelector,
+        changeCallback: (value) => {
+          this.forceUpdate();
+        },
+        fireOnInit: true,
+        propertyName: "edlPassTypeSelector ui",
+      });
+
+    reduxWatchUiOld.watchChange(
+      {
         selector: edlStrengthSelector,
         changeCallback: (value) => {
           this.forceUpdate();
         },
         fireOnInit: true,
         propertyName: "edlStrengthSelector ui",
+      });
+
+    reduxWatchUiOld.watchChange(
+      {
+        selector: edlStrengthAmplifiedSelector,
+        changeCallback: (value) => {
+          this.forceUpdate();
+        },
+        fireOnInit: true,
+        propertyName: "edlStrengthAmplifiedSelector ui",
       });
 
     reduxWatchUiOld.watchChange(
@@ -425,8 +448,8 @@ class SettingsDisplayWindow extends Component
 
     this._shadingStrengthSliderLimit =
       {
-        min: 0.01,
-        max: 0.20,
+        min: 0.001,
+        max: 0.350,
       };
 
     this._shadingStrengthSliderTipFormatter =
@@ -619,6 +642,13 @@ class SettingsDisplayWindow extends Component
     reduxActionsUiOld.changePointShape (selectedOption.value);
   };
 
+  _edlPassTypeOnChange = (selectedOption) =>
+  {
+    //this._materialSettings.pointShape = selectedOption.value;
+
+    reduxActionsUiOld.changeEdlPassType (selectedOption.value);
+  };
+
   /**
    * @function {SelectOnChangeCallback}
    */
@@ -688,6 +718,18 @@ class SettingsDisplayWindow extends Component
     //this._materialSettings.useEDL = value;
     
     reduxActionsUiOld.changeUseEdl (value);
+  };
+
+  /**
+   * @function {ToggleOnChangeCallback}
+   */
+  _shadingStrengthAmplifiedOnChange = (event) =>
+  {
+    const value = event.target.checked;
+
+    console.log("_shadingStrengthAmplifiedOnChange", value);
+
+    reduxActionsUiOld.changeEdlStrengthAmplified (value);
   };
 
   /**
@@ -808,13 +850,26 @@ class SettingsDisplayWindow extends Component
         }
       });
 
+    const edlPassTypeOptions =
+      [
+        isProductionMode() ? null : EdlPassType.ORIGINAL,
+        EdlPassType.STANDARD,
+        EdlPassType.BALANCED,
+      ].filter(edlPassType => edlPassType != null).map (edlPassTypeEnumValue =>
+      {
+        return {
+          value: edlPassTypeEnumValue,
+          label: converter.edlPassType.nameConversion.viewerToUiName (edlPassTypeEnumValue),
+        }
+      });
+
     const qualityPresetOptions =
       [
         DisplayQualityPresets.HIDEOUS_QUALITY,
         DisplayQualityPresets.VERY_LOW_QUALITY,
         DisplayQualityPresets.LOW_QUALITY,
         DisplayQualityPresets.MEDIUM_QUALITY,
-        DisplayQualityPresets.HIGH_QUALITY,
+        window.dotconverter_edl_turned_on ? DisplayQualityPresets.HIGH_QUALITY_EDL_ON_IN_CONVERTER : DisplayQualityPresets.HIGH_QUALITY,
         DisplayQualityPresets.VERY_HIGH_QUALITY,
         DisplayQualityPresets.BEAUTIFUL_QUALITY,
         DisplayQualityPresets.CUSTOM_QUALITY,
@@ -988,6 +1043,21 @@ class SettingsDisplayWindow extends Component
             {useEDLSelector(this.props.viewerInterfaceForUi.getStore().getState()) &&
             <React.Fragment>
               <SettingOption
+                explanationNew={localization.settingsDisplayWindow__shadingType}>
+                <div>EDL type</div>
+                <div>
+                  <Select
+                    className="select-input"
+                    value={edlPassTypeSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    onChange={this._edlPassTypeOnChange}
+                    options={edlPassTypeOptions}
+                    clearable={false}
+                    searchable={false}
+                  />
+                </div>
+              </SettingOption>
+
+              <SettingOption
                 explanationNew={localization.settingsDisplayWindow__shadingStrength}>
                 <div>Shading Strength</div>
                 <div>
@@ -996,7 +1066,7 @@ class SettingsDisplayWindow extends Component
                     onChange={this._shadingStrengthOnChange}
                     min={this._shadingStrengthSliderLimit.min}
                     max={this._shadingStrengthSliderLimit.max}
-                    step={0.01}
+                    step={0.005}
                     marks={
                       {
                         [this._shadingStrengthSliderLimit.min]: "low",
@@ -1004,6 +1074,18 @@ class SettingsDisplayWindow extends Component
                       }
                     }
                     tipFormatter={this._shadingStrengthSliderTipFormatter}
+                  />
+                </div>
+              </SettingOption>
+
+              <SettingOption
+                explanationNew={localization.settingsDisplayWindow__shadingStrengthAmplify}>
+                <div>Amplify Shading Strength</div>
+                <div>
+                  <Toggle
+                    className="toggle-input"
+                    checked={edlStrengthAmplifiedSelector(this.props.viewerInterfaceForUi.getStore().getState())}
+                    onChange={this._shadingStrengthAmplifiedOnChange}
                   />
                 </div>
               </SettingOption>

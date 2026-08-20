@@ -233,6 +233,14 @@ class PointCloudInfo
 // --- MEMBER METHODS ---
 ////////////////////////////////////////////////////////////////////////////////
 
+  /**
+   * @returns size of the pointcloud's tight bounding box diagonal; you can treat this as an approximate size of the pointcloud for various computations/approximations
+   */
+  getPointCloudDiagonalLength()
+  {
+    return this.tightBoundingBox.max.distanceTo (this.tightBoundingBox.min);
+  }
+
   //////////////////////////////////////////////////////////////////////////////
   // VERIFICATION OF HW CAPABILITIES
   //////////////////////////////////////////////////////////////////////////////

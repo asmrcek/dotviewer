@@ -78,66 +78,40 @@ export function computeRadiusOfProjectedSphereNormalized (node: OctreeGeometryNo
 
 var dbgXXX = 0;
 
-export function computeRadiusOfProjectedSphereScreenOrtho (radius, camera, screenWidth, screenHeight)
+/**
+ * Computes radius of node's bounding sphere after it is projected (rendered)
+ * on the screen using an orthographic camera (i.e. the length is in image space).
+ *
+ * @param   radius        radius of the bounding sphere of the octree node
+ * @param   camera        three.js ortho camera used for rendering
+ * @param   screenWidth   width of the rendering area (px)
+ * @param   screenHeight  height of the rendering area (px)
+ * @returns               radius in pixels
+ */
+export function computeRadiusOfProjectedSphereScreenOrtho (radius: number, camera: OrthographicCamera, screenWidth: number, screenHeight: number)
 {
-  // let p1 = new Vector4(0, 0, 0, 1);
-  // let p2 = new Vector4(radius, 0, 0, 1);
-  //
-  // p1.applyMatrix4 (projectionMatrix);
-  // p2.applyMatrix4 (projectionMatrix);
-  //
-  // // p1 = new Vector3 (p1.x, p1.y, p1.z);
-  // // p2 = new Vector3 (p2.x, p2.y, p2.z);
-  //
-  // const p1_ = new Vector2 (p1.x, p1.y);
-  // const p2_ = new Vector2 (p2.x, p2.y);
-  //
-  // const p1_NDC = new Vector2 (p1.x, p1.y);
-  // const p2_NDC = new Vector2 (p2.x, p2.y);
-  //
-  // // p1.x = (p1.x + 1.0) * 0.5 * screenWidth;
-  // // p1.y = (p1.y + 1.0) * 0.5 * screenHeight;
-  // // p2.x = (p2.x + 1.0) * 0.5 * screenWidth;
-  // // p2.y = (p2.y + 1.0) * 0.5 * screenHeight;
-  //
-  // p1_.x = (p1_.x + 1.0) * 0.5 * screenWidth;
-  // p1_.y = (p1_.y + 1.0) * 0.5 * screenHeight;
-  // p2_.x = (p2_.x + 1.0) * 0.5 * screenWidth;
-  // p2_.y = (p2_.y + 1.0) * 0.5 * screenHeight;
-  //
-  // const __p1NDC = projectPointToNDC (new Vector3(0,0,0));
-  // const __p2NDC = projectPointToNDC (new Vector3(radius,0,0));
-  //
-  // const __p1 = projectPointToScreen(new Vector3(0,0,0));
-  // const __p2 = projectPointToScreen(new Vector3(radius,0,0));
-  //
-  // const dst = __p1.distanceTo(__p2);
-  //
-  // //return dst;
-  //
-  // if (dst !== p1_.distanceTo(p2_))
-  // {
-  //   //console.error("DIFF!", dst, p1_.distanceTo(p2_))
-  //
-  //   if (dbgXXX++ <= 50)
-  //   {
-  //     console.log("proj: ", __p1, __p2, ApplicationWindow._instance.displayWindowWidth, ApplicationWindow._instance.displayWindowHeight);
-  //     console.log("long: ", p1_, p2_, screenWidth, screenHeight);
-  //
-  //     console.log("proj p1_NDC: ", p1_NDC, "proj p2_NDC", p2_NDC);
-  //     console.log("long p1_NDC: ", __p1NDC, "long p2_NDC", __p2NDC);
-  //
-  //   }
-  //
-  // }
-  //
-  // //return p1.distanceTo(p2);
-  // return p1_.distanceTo(p2_);
+  // in ortho, the distance from camera doesn't matter, projected size in
+  // world space is just the radius multiplied by the zoom
+  const projectedRadiusWorld = radius * camera.zoom;
 
-  const originProjected = projectPointToScreen(new Vector3(0,0,0), camera, screenWidth, screenHeight);
-  const radiusProjected = projectPointToScreen(new Vector3(radius,0,0), camera, screenWidth, screenHeight);
+  const worldToScreenScaleX = screenWidth / (camera.right - camera.left);
+  const worldToScreenScaleY = screenHeight / (camera.top - camera.bottom);
 
-  return originProjected.distanceTo (radiusProjected);
+  // The circle may actually end up on the screen as en ellipse (because of
+  // non-square viewports and/or asymmetric frustum). Ellipse has 2 "radii" - one
+  // in X direction, the other one in Y direction (we could say that circle
+  // technically has also these, but they're both the same). But we need to
+  // return radius of a circle. So we take the larger radius of the ellipse,
+  // because a circle using that radius for "covers" our original sphere.
+  const largerWorldToScreenScale = Math.max(worldToScreenScaleX, worldToScreenScaleY);
+
+  // note: this will be either X or Y radii of the mentioned ellipse (we could
+  // have computed both projected radii and return the larger one, but computing
+  // just one with either `worldToScreenScaleX` or `worldToScreenScaleY` is
+  // equivalent and faster
+  const projectedRadius = projectedRadiusWorld * largerWorldToScreenScale;
+
+  return projectedRadius;
 }
 
 

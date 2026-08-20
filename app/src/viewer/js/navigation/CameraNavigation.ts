@@ -864,13 +864,24 @@ abstract class CameraNavigation extends EventfulMixin()
 
     // When the camera is orthographic and we're panning in depth, we must perform
     // dollying instead of panning. Panning would only change camera position
-    // to be nearer/further, which has "no" effect in ortho, apart from the
+    // to be nearer/further, which has "no" zoom effect in ortho, apart from the
     // fact that soon the image will be fucked up because we either get past
     // the point cloud (i.e. near plane will be past the point cloud), or
-    // the point cloud will be past far plane
-    if ((panDirectionType === Directions.DEPTH) && (this._masterCamera.getCameraThree() instanceof OrthographicCamera))
+    // the point cloud will be past far plane).
+    //
+    // Note that panning in depth effectively happens only in `FlyNavigation`
+    // when moving forward/backwards (i.e. pressing Up arrow on a keyboard).
+    // Unfortunately, not doing panning (i.e. not setting `_panOffset`) have
+    // consequences related to keeping the same view onto the model when
+    // switching from ortho camera to perspective camera. See `update` method
+    // of `FlyNavigation` where we try to address the issue.
+    if (
+      (panDirectionType === Directions.DEPTH) &&
+      (this._masterCamera.getCameraThree() instanceof OrthographicCamera)
+    )
     {
-      // FIXME Attempt to somehow recalculate values of distance that we obtain to dolly scale. Not great, but works somehow..
+      // Attempt to somehow recalculate values of distance that we obtain to
+      // dolly scale. Not great, but works somehow..
       let dollyScale = 1;
       let dist = Math.abs (distance);
 
@@ -891,15 +902,19 @@ abstract class CameraNavigation extends EventfulMixin()
         dollyScale = 0.85;
       }
 
-      //DebugText.print("dolly: " + dollyScale, "dolly scale");
+      const dollyDirection = distance > 0
+        ? DollyDirections.DOLLY_OUT
+        : DollyDirections.DOLLY_IN;
 
-      const dollyDirection = distance > 0 ? DollyDirections.DOLLY_OUT : DollyDirections.DOLLY_IN;
       this.dolly (dollyDirection, dollyScale);
     }
     else
     {
       // get the correct column (X, Y or Z) of object matrix
-      this.__tmpPan.setFromMatrixColumn (this._masterCamera.getCameraThree().matrix, matrixColumnToRetrieve);
+      this.__tmpPan.setFromMatrixColumn (
+        this._masterCamera.getCameraThree().matrix, matrixColumnToRetrieve
+      );
+
       this.__tmpPan.multiplyScalar (distance);
 
       // add pan operation contribution to the current pan offset

@@ -152,6 +152,11 @@ const LocalizationTexts =
     // STATUS INDICATOR
     ////////////////////////////////////////////////////////////////////////////
 
+    statusIndicator__shareLink:
+      {
+        mouseDevice: "Generate a link for sharing the current view.",
+      },
+
     statusIndicator__navigationOrbit:
       {
         mouseDevice: "Current navigation type is Orbit. Click to switch to Fly navigation.",
@@ -165,6 +170,17 @@ const LocalizationTexts =
     statusIndicator__navigationDrag:
       {
         mouseDevice: "Current navigation type is Drag. Click to switch to Orbit navigation.",
+      },
+
+
+    statusIndicator__cameraPerspective:
+      {
+        mouseDevice: "Camera currently uses perspective projection. Click to switch to orthographic projection.",
+      },
+
+    statusIndicator__cameraOrthographic:
+      {
+        mouseDevice: "Camera currently uses orthographic projection. Click to switch to perspective projection.",
       },
 
 
@@ -588,14 +604,24 @@ const LocalizationTexts =
         mouseDevice: "Turn on/off approximate shading. Note that this is a hardware-demanding feature.",
       },
 
+    settingsDisplayWindow__shadingType:
+      {
+        mouseDevice: "Standard shading may better accentuate close features at the expense of distant ones. Balanced accentuates more uniformly, but certain closer features may not be accentuated as well.",
+      },
+
     settingsDisplayWindow__shadingStrength:
       {
-        mouseDevice: "Set strength of shading.",
+        mouseDevice: "Set strength of shading. Larger values produce darker contours and more surface accentuation.",
+      },
+
+    settingsDisplayWindow__shadingStrengthAmplify:
+      {
+        mouseDevice: "Toggle amplification of the shading strength. Useful for specific views where contours and surface accentuation is too subtle.",
       },
 
     settingsDisplayWindow__shadingThickness:
       {
-        mouseDevice: "Set thickness of shading.",
+        mouseDevice: "Set thickness of shading. Larger values produce thicker contours.",
       },
 
     settingsDisplayWindow__shadingQuality:
@@ -614,7 +640,12 @@ const LocalizationTexts =
 
     settingsCameraWindow__fieldOfView:
       {
-        mouseDevice: "Change the extent of observable 3D world. Typical value is between 40° - 100°. Beware that larger values lead to the image distortion.",
+        mouseDevice: "Extent of the observable 3D world. Typical value is between 40° - 100°. Beware that larger values lead to the image distortion.",
+      },
+
+    settingsCameraWindow__orthoCameraNearType:
+      {
+        mouseDevice: "Near clipping prevents projection of points behind the camera. When turned off, all points are projected (matches behavior of CAD software).",
       },
 
     settingsCameraWindow__zoom:
@@ -624,12 +655,12 @@ const LocalizationTexts =
 
     settingsCameraWindow__near:
       {
-        mouseDevice: "Adjust position of the camera's near plane. Points that are nearer won't be visible.",
+        mouseDevice: "Position of the camera's near plane. Points behind this plane won't be visible.",
       },
 
     settingsCameraWindow__far:
       {
-        mouseDevice: "Adjust position of the camera's far plane. Points that are further from the camera won't be visible.",
+        mouseDevice: "Position of the camera's far plane. Points beyond this plane won't be visible.",
       },
 
     settingsCameraWindow__targetProximityWarning:

@@ -1,24 +1,18 @@
-import {
-  Vector2,
-  Vector3,
-  Sprite,
-  Mesh,
-  Group,
-  Math as _Math,
-} from "three";
+import {Group, Math as _Math, Mesh, Sprite, Vector2, Vector3,} from "three";
 import {EventfulEvents, EventTypes} from "../control/EventTypes";
 //import {EventReceiver} from "../control/EventReceiver";
 import {projectPointToNDC} from "../utils/RenderingUtils";
 import {FOV_LIMIT_DEGREES} from "../view/MasterCamera";
 import {ApplicationWindow} from "../renderer/ApplicationWindow";
+import {glyphScaleModeSelector, displayResolutionCoeffSelector} from "../../../store/selectors";
 import {
-  glyphScaleModeSelector,
-  minSizeSelector
-} from "../../../store/selectors";
-import {GlyphScaleMode} from "../../../types/enums";
+  CameraTypes,
+  GlyphScaleMode
+} from "../../../types/enums";
 import {StoreWatcher} from "../../../store/StoreWatcher";
 import {EventfulMixin} from "../control/EventfulMixin";
 import {EventInfo} from "../control/EventInfo";
+import {SVector2} from "../../../types/types";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -42,15 +36,17 @@ import {EventInfo} from "../control/EventInfo";
  * - position of these glyphs is computed automatically by
  *   overloaded method _computeStickedPosition()
  *
- * The class is intended to be abstract. Although you could
+ * The class is intended to be abstract.
  *
  * @abstract
  *
  * @mixes {EventReceiver}
  *
  */
-class Glyph extends EventfulMixin() implements EventfulEvents
+abstract class Glyph extends EventfulMixin() implements EventfulEvents
 {
+  protected CLASS_NAME = "[Glyph]";
+
   /**
    * .ownerObject shall contain references to variables which are assigned
    * in the constructor (see HandleGlyph.js for an example)
@@ -135,10 +131,22 @@ class Glyph extends EventfulMixin() implements EventfulEvents
     /**
      * [DEV] Internal name of the object. Useful for debugging.
      *
+     * Note: Unfortunately, due to how we set up things technically, this will
+     * report glyphs of all types as being something `"[Glyph] 1"`.
+     *
+     * Use `___nameResolved` to inspect the resolved name.
+     *
      * @type {string}
      * @private
      */
-    this.___name = `${this.constructor.name} (${this.id})`;
+    this.___name = `${this.CLASS_NAME ?? this.constructor.name} (${this.id})`;
+
+    // resolves the correct class name of the glyph (we have to defer the call
+    // using a timeout so it executes once the class hierarchy finishes initializing)
+    setTimeout(() =>
+    {
+      this.___nameResolved = `${this.CLASS_NAME ?? this.constructor.name} (global glyph id: ${this.id})`
+    }, 0);
 
     /////////////////////////////////////////////////
     // APP REFERENCES
@@ -330,7 +338,11 @@ class Glyph extends EventfulMixin() implements EventfulEvents
     this.meshScale = new Vector3 (1, 1, 1);
 
     /**
-     * The original size (i.e. scale) of the glyph mesh.
+     * The original size (i.e. scale) of the glyph mesh as defined in its
+     * options object (defaults to unit vector if not specified).
+     *
+     * Note that in case of sprite glyphs and rendering with an ortho camera,
+     * this scale does not participate in the scaling computations.
      *
      * @type {Vector3}
      * @protected
@@ -400,16 +412,20 @@ class Glyph extends EventfulMixin() implements EventfulEvents
      * the size which we want.
      *
      * For example, often we want the size of glyph to
-     * appear same regardless of the zoom (distance from the camera), i.e. we
-     * want to have number of pixels covered by the glyph mesh fixed. That's
-     * what glyph scale mode that keeps sizes does. In that case, the value
+     * appear same regardless of the perspective "zoom" (distance from the camera),
+     * i.e. we want to have number of pixels covered by the glyph mesh fixed. That's
+     * what glyph scale mode which keeps sizes does. In that case, the value
      * of this variable equals distance to the camera.
      *
-     * Other times, we want to set it so that the
-     * mesh size isn't the same, but just "quite the same", i.e. when zoomed
-     * far out, it will became gradually smaller. In that case, the value of
-     * this variable receives a value which was magically computed (see methods
-     * .computeAndSetScale(), .computeAdaptiveScale() )
+     * Other times, we want to set it so that the mesh size isn't the same, but
+     * just "quite the same", i.e. when zoomed far out, it will became gradually
+     * smaller. In that case, the value of this variable receives a value which
+     * was magically computed (see methods `.computeAndSetScale()`,
+     * `.computeAdaptiveScale()`).
+     *
+     * We mentioned perspective camera, but the modifier is also used in case
+     * of orthographic camera (with a special case being a sprite glyph rendered
+     * with orthographic camera).
      *
      * @type {number}
      * @protected
@@ -732,8 +748,18 @@ class Glyph extends EventfulMixin() implements EventfulEvents
    *
    * @param {boolean} [force]
    */
-  update (force)
+  update (force = false)
   {
+    // since switching camera type don't adjust camera position,
+    // the `_computeDistanceToCamera` wouldn't be allowed recompute distance,
+    // which means `_computeAndSetScale` wouldn't run, which we need to because
+    // it internally calls `_composeMeshScale` which is needed because it
+    // compensates for sizes in ortho projection
+    if (this._masterCamera.cameraTypesSwitchedInCurrentFrame)
+    {
+      force = true;
+    }
+
     if (this.isVisible() || force)
     {
       if (this._computeDistanceToCamera (force))
@@ -744,18 +770,82 @@ class Glyph extends EventfulMixin() implements EventfulEvents
   }
 
   /**
+   * Computes scale for a sprite glyph (rendered with an orthographic camera)
+   * which, when applied, achieves that the sprite will cover exactly
+   * the desired size in pixels.
+   *
+   * Note: Beware that often, the actual drawn content of images (which are used
+   * for sprites) doesn't span across whole images, i.e. there are often
+   * spaces around image edges. This means that after the computed scale is
+   * applied, the sprite may **seem** smaller than the desired pixel size, but
+   * in reality it's not and everything works as it shold.
+   */
+  private _computeSpriteScaleToAchieveDesiredSizeInPixelsForOrthoCamera(
+    desiredSpriteWidthPx = 24,
+    desiredSpriteHeightPx = 24,
+  )
+  {
+    const renderWindowWidth = this._applicationWindow.renderWindowWidth;
+    const renderWindowHeight = this._applicationWindow.renderWindowHeight;
+
+    const orthoCamera = this._masterCamera.getOrthoCameraThree();
+
+    // CSS pixels
+    const worldPerPixelX =
+      (orthoCamera.right - orthoCamera.left) / (renderWindowWidth * orthoCamera.zoom);
+
+    const worldPerPixelY =
+      (orthoCamera.top - orthoCamera.bottom) / (renderWindowHeight * orthoCamera.zoom);
+
+    return new Vector3(
+      desiredSpriteWidthPx * worldPerPixelX,
+      desiredSpriteHeightPx * worldPerPixelY,
+      1
+    );
+  }
+
+  /**
    * Composes the final scale used for displaying the glyph of the mesh.
    *
    * @private
    */
   _composeMeshScale ()
   {
-    this.glyphMesh.scale
-        .copy (this.meshScale)
-        .multiply (this._meshBaseScale)
-        .multiplyScalar (this._glyphScaleModifier);
+    this.glyphMesh.scale.copy (this.meshScale);
 
-    if (this._masterCamera.getCameraThree().isPerspectiveCamera && (this.glyphMesh.constructor === Sprite))
+    if (this.isSpriteGlyphAndOrthoCamIsActive)
+    {
+      // Note: in case of sprite glyphs and ortho camera, `_meshBaseScale` does
+      // not participate in the scaling computations since it's not
+      // relevant (scaling in this case depends just on the potential scale
+      // modifier, the desired sprite size, and of course `this.meshScale`,
+      // though that is often a unit vector).
+
+      // (in case of no scaling mode, we don't run the sprite special case,
+      // because the math inside actually yields results corresponding to
+      // `KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` - but we don't want to scale
+      // at all if no scaling mode is active)
+      if (this.glyphScaleMode !== GlyphScaleMode.NO_SCALING)
+      {
+        const desiredSpriteWidthPx = this._options?.orthoSpriteDesiredGlyphSizeInPx.x;
+        const desiredSpriteHeightPx = this._options?.orthoSpriteDesiredGlyphSizeInPx.y;
+
+        const spriteScaleForOrthoCam =
+          this._computeSpriteScaleToAchieveDesiredSizeInPixelsForOrthoCamera(desiredSpriteWidthPx, desiredSpriteHeightPx);
+
+        this.glyphMesh.scale
+        .multiply(spriteScaleForOrthoCam)
+        .multiplyScalar(this._glyphScaleModifier);
+      }
+    }
+    else
+    {
+      this.glyphMesh.scale
+      .multiply(this._meshBaseScale)
+      .multiplyScalar(this._glyphScaleModifier);
+    }
+
+    if (this.isSpriteGlyphAndPerspectiveCamIsActive)
     {
       this._applySpritePerspectiveAdjustment();
     }
@@ -825,54 +915,124 @@ class Glyph extends EventfulMixin() implements EventfulEvents
     }
   }
 
+  private get isSpriteGlyphAndOrthoCamIsActive()
+  {
+    return (
+      (this._masterCamera.getCurCameraType() === CameraTypes.ORTHO_CAMERA) &&
+      (this.glyphMesh.constructor === Sprite)
+    );
+  }
+
+  private get isSpriteGlyphAndPerspectiveCamIsActive()
+  {
+    return (
+      (this._masterCamera.getCurCameraType() === CameraTypes.PERSPECTIVE_CAMERA) &&
+      (this.glyphMesh.constructor === Sprite)
+    );
+  }
+
   /**
-   * Computes and sets scale for the glyph's mesh, based on the active glyph
-   * scale mode, and distance to the camera.
+   * Computes and sets scale for the glyph's mesh based on the active glyph
+   * scale mode and camera type (computations differ for perspective camera
+   * vs orthographic camera and glyphs which are sprites).
+   *
+   * Actually, the scale is set by `_composeMeshScale` method (which is called
+   * internally) - this method just computes `_glyphScaleModifier` used
+   * by `_composeMeshScale`.
    *
    * @private
    */
   _computeAndSetScale ()
   {
+    const isOrthoCameraAndSpriteGlyph =
+      this.isSpriteGlyphAndOrthoCamIsActive;
+
     switch (this.glyphScaleMode)
     {
       case GlyphScaleMode.ADAPT_TO_CAMERA_DISTANCE:
       {
-        const maxAdaptiveScaleForComputation =
-          this._maxScaleLimit * Math.pow (this._distanceToCamera, this._adaptiveScaleDistanceExponent);
+        if (isOrthoCameraAndSpriteGlyph)
+        {
+          // TODO would be nice to find out/come up with an appropriate formula,
+          //  but it's tricky in ortho, so for the time being, let it behave
+          //  as `KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` (see below)
+          this._glyphScaleModifier = 1;
+        }
+        else
+        {
+          const maxAdaptiveScaleForComputation =
+            this._maxScaleLimit * Math.pow (this._distanceToCamera, this._adaptiveScaleDistanceExponent);
 
-        this._glyphScaleModifier = this._computeAdaptiveScale (this._distanceToCamera, this._minScaleLimit, maxAdaptiveScaleForComputation, this._adaptiveScaleMultiplier);
+          this._glyphScaleModifier = this._computeAdaptiveScale (this._distanceToCamera, this._minScaleLimit, maxAdaptiveScaleForComputation, this._adaptiveScaleMultiplier);
+        }
       }
       break;
 
       case GlyphScaleMode.KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION:
       {
-        // TODO on dynamic resolution change (e.g. by window resizing), we must move with the camera for new scale to take effect; not that much of a problem though, but something to keep in mind
-
-        const coeffWidth = this._applicationWindow.renderWindowWidth / Glyph.REFERENCE_RESOLUTION.x;
-        const coeffHeight = this._applicationWindow.renderWindowHeight / Glyph.REFERENCE_RESOLUTION.y;
-
-        let modifier = 1;
-
-        // make the glyph bigger if the resolution is smaller than reference
-        // (useful for sprite glyphs)
-
-        if (coeffWidth < 0.75 || coeffHeight < 0.75)
+        if (isOrthoCameraAndSpriteGlyph)
         {
-          modifier = 1.5;
+          // no need to compute any modifier - the special case in
+          // the `_composeMeshScale` which handles ortho camera and sprite glyphs
+          // already produce results corresponding to expected result of
+          // `KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION` mode (i.e. size is same
+          // in all resolutions)
+          this._glyphScaleModifier = 1;
         }
-
-        if (coeffWidth < 0.5 || coeffHeight < 0.5)
+        else
         {
-          modifier = 2;
-        }
+          // render area is "determined" by height (you can observe that by resizing
+          // the browser window - the aspect of render area changes only when
+          // browser height changes; when width changes, it remains the same), so
+          // we look only on heights
+          const heightRatio
+            = Glyph.REFERENCE_RESOLUTION.y / this._applicationWindow.renderWindowHeight;
 
-        this._glyphScaleModifier = modifier * this._distanceToCamera;
+          const [displayResolutionCoeffX, displayResolutionCoeffY]: SVector2
+            = displayResolutionCoeffSelector(this._store.getState());
+
+          // the internal render resolution may be smaller than the actual
+          // resolution of the window, so we have to account for that as well
+          const heightRatioAdjustedForDisplayResolutionCoeff
+            = displayResolutionCoeffY * heightRatio;
+
+          this._glyphScaleModifier = heightRatioAdjustedForDisplayResolutionCoeff * this._distanceToCamera;
+        }
       }
       break;
 
+      case GlyphScaleMode.NO_SCALING:
+      {
+        this._glyphScaleModifier = 1;
+      }
+      break;
+
+      // Note that even though we treat `KEEP_SAME_SIZE` same as default, this
+      // does not mean that options that can be found throughout the app (e.g.
+      // `SpriteGlyph.Options.GraphNodeOptions`) which not specify scaling mode
+      // will use `KEEP_SAME_SIZE` - that's because we often augment these
+      // options with some feature-specific defaults, so watch out.
+      case GlyphScaleMode.KEEP_SAME_SIZE:
       default:
       {
-        this._glyphScaleModifier = this._distanceToCamera;
+        if (isOrthoCameraAndSpriteGlyph)
+        {
+          // in case of ortho camera and sprite glyphs, the math (which can be
+          // found in special case inside `_composeMeshScale`) actually produces
+          // a size which is same in all resolutions, and that's a behavior
+          // which corresponds to the `KEEP_SAME_SIZE_ACCOUNT_FOR_RESOLUTION`
+          // mode, so we need to make a modifier which alters it so that our
+          // `KEEP_SAME_SIZE` will produce an expected result (size which is not
+          // same in all resolutions - stays same relative to pointcloud etc.)
+          const inverseHeightRatio
+            = this._applicationWindow.renderWindowHeight / Glyph.REFERENCE_RESOLUTION.y;
+
+          this._glyphScaleModifier = inverseHeightRatio;
+        }
+        else
+        {
+          this._glyphScaleModifier = this._distanceToCamera;
+        }
       }
       break;
     }

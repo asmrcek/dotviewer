@@ -58,9 +58,7 @@ class OrbitNavigation extends CameraNavigation
   /**
    * Epsilon value for internal purposes.
    */
-  private readonly _EPS = 0.000001;
-
-  _dbg_orthoPositionZoomOne = new Vector3();
+  protected readonly _EPS = 0.000001;
 
 ////////////////////////////////////////////////////////////////////////////////
 // --- CONSTRUCTOR ---
@@ -210,48 +208,38 @@ class OrbitNavigation extends CameraNavigation
     // APPLYING CURRENT CAMERA CONTROLS STATE
     /////////////////////////////////////////////
 
-    // move target to the panned location
-    if (!this._panOffset.equals (ZERO_VECTOR))
+    // Move target to the panned location.
+    //
+    // Note that we could have changed the camera target by calling
+    // `this._cameraTarget.updateTargetPosition` here already, but it seems
+    // that for safety reasons, it's better to do it as the very last thing
+    // in this function, specifically after `_panOffset` is cleared. The reason
+    // is that if somebody is watching for camera target position change and
+    // decides to call THIS function as a reaction, it would trigger infinite
+    // recursion.
+    const newTarget = (() =>
     {
+      if (this._panOffset.equals (ZERO_VECTOR))
+      {
+        return null;
+      }
+
       const newTarget = this._cameraTarget.getTargetReadonly().clone();
       newTarget.add (this._panOffset);
 
-      // note: by calling this method, .getTargetReadonly() will get updated
-      // as well, i.e. it will return newTarget on next invocation
-      this._cameraTarget.updateTargetPosition (newTarget);
-    }
+      return newTarget;
+    })();
+
+    const targetToUse = newTarget ?? this._cameraTarget.getTargetReadonly();
 
     this._offset.setFromSpherical (this._spherical);
 
     // rotate offset back to "camera-up-vector-is-up" space
     this._offset.applyQuaternion (this._quaternionInv);
 
-    camera.position.copy (this._cameraTarget.getTargetReadonly()).add (this._offset);
+    camera.position.copy (targetToUse).add (this._offset);
 
-    if (camera instanceof OrthographicCamera)
-    {
-      if (camera.zoom === 1)
-      {
-        this._dbg_orthoPositionZoomOne.copy (camera.position);
-      }
-
-      const targetToCam = new Vector3().copy (camera.position).sub (this._cameraTarget.getTargetReadonly());
-
-      let diff = 1 - this._curDollyScale;
-
-      // if (diff < 0)
-      // {
-      //   diff = -diff;
-      // }
-
-      const shift = targetToCam.clone().multiplyScalar(-diff);
-
-      // [CAM_PROBLEM]
-      // uncommented: ortho -> persp OK, persp -> ortho bad
-      camera.position.sub (shift);
-    }
-
-    camera.lookAt (this._cameraTarget.getTargetReadonly());
+    camera.lookAt (targetToUse);
 
     // TODO I don't know whether the if branch below is useful for something.
     // Maybe for orthographic camera update? There used to be return true
@@ -284,6 +272,11 @@ class OrbitNavigation extends CameraNavigation
 
     this._curDollyScale = 1;
     this._panOffset.set (0, 0, 0);
+
+    if (newTarget)
+    {
+      this._cameraTarget.updateTargetPosition (newTarget);
+    }
   }
 
   //////////////////////////////////////////////////////////////////////////////

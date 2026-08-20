@@ -23,8 +23,10 @@ export const CURRENT_CAMERA_NAVIGATION_CAMERA_FAR_PERSPECTIVE_CHANGE = "CURRENT_
 export const CURRENT_CAMERA_NAVIGATION_CAMERA_NEAR_ORTHO_CHANGE = "CURRENT_CAMERA_NAVIGATION_CAMERA_NEAR_ORTHO_CHANGE";
 export const CURRENT_CAMERA_NAVIGATION_CAMERA_FAR_ORTHO_CHANGE = "CURRENT_CAMERA_NAVIGATION_CAMERA_FAR_ORTHO_CHANGE";
 
+export const CAMERA_ORTHO_NEAR_TYPE_CHANGE = "CAMERA_ORTHO_NEAR_TYPE_CHANGE";
 export const CAMERA_WARN_ABOUT_TARGET_NEAR_CHANGE = "CAMERA_WARN_ABOUT_TARGET_NEAR_CHANGE";
 export const CAMERA_IS_FLIP_YZ_CHANGE = "CAMERA_IS_FLIP_YZ_CHANGE";
+export const CAMERA_TARGET_VISIBLE_CHANGE = "CAMERA_TARGET_VISIBLE_CHANGE";
 
 ////////////////////////////////////////////////////////////////////////////////
 // ACTION CREATORS
@@ -147,8 +149,24 @@ export const changeCameraIsFlipYz = (value: AppState["options"]["cameraSettings"
     },
 });
 
+export const changeCameraOrthoNearType = (value: AppState["options"]["cameraSettings"]["general"]["cameraOrthoNearType"]) => ({
+  type   : CAMERA_ORTHO_NEAR_TYPE_CHANGE,
+  payload:
+    {
+      value,
+    },
+});
+
 export const changeCameraWarnAboutTargetNear = (value: AppState["options"]["cameraSettings"]["general"]["cameraWarnAboutTargetNear"]) => ({
   type   : CAMERA_WARN_ABOUT_TARGET_NEAR_CHANGE,
+  payload:
+    {
+      value,
+    },
+});
+
+export const changeCameraTargetVisible = (value: AppState["options"]["cameraSettings"]["general"]["cameraTargetVisible"]) => ({
+  type   : CAMERA_TARGET_VISIBLE_CHANGE,
   payload:
     {
       value,

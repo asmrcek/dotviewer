@@ -1,6 +1,4 @@
 // [smrceant]
-
-import * as THREE from "three";
 import {LineSegmentsGeometry} from "./LineSegmentsGeometry";
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -9,18 +7,19 @@ import {LineSegmentsGeometry} from "./LineSegmentsGeometry";
  * @author WestLangley / http://github.com/WestLangley
  *
  */
+// [smrceant]
+const LineGeometry = function () {
 
-THREE.LineGeometry = function () {
-
-	THREE.LineSegmentsGeometry.call( this );
+	// [smrceant]
+	LineSegmentsGeometry.call( this );
 
 	this.type = 'LineGeometry';
 
 };
-
-THREE.LineGeometry.prototype = Object.assign( Object.create( LineSegmentsGeometry.prototype ), {
-
-	constructor: THREE.LineGeometry,
+// [smrceant]
+LineGeometry.prototype = Object.assign( Object.create( LineSegmentsGeometry.prototype ), {
+// [smrceant]
+	constructor: LineGeometry,
 
 	isLineGeometry: true,
 
@@ -106,8 +105,6 @@ THREE.LineGeometry.prototype = Object.assign( Object.create( LineSegmentsGeometr
 
 ////////////////////////////////////////////////////////////////////////////////
 // [smrceant]
-
-const LineGeometry = THREE.LineGeometry;
 
 // workaround for three.js transform controls which use geometry.clone()
 // in setupGizmo(), but actually they don't need to make a clone, so we just

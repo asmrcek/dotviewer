@@ -1,53 +1,30 @@
 import React, {Component} from "react";
-import ReactDOM from "react-dom";
-import PropTypes from "prop-types";
-import update from "immutability-helper";
-import classNames from "classnames";
-
-import {
-  Color,
-  Vector2,
-} from "three";
-
 import {ContentWindow} from "../../ContentWindow";
 import {ContentSection} from "../../ContentSection";
 import {SettingsOptions} from "../../ContentWidgets/SettingOptions";
 import {SettingOption} from "../../ContentWidgets/SettingOption";
 import {ContentWindowSubClassMixin} from "../../ContentWindowSubClassMixin";
-
 import NumericInput from "react-numeric-input";
-import Select from "react-select";
-import Slider, { createSliderWithTooltip } from "rc-slider";
+import Slider, {createSliderWithTooltip} from "rc-slider";
 const SliderWithTooltip = createSliderWithTooltip (Slider);
 import Toggle from "react-toggle";
-
-import {MiscUtils} from "../../../../../../../../viewer/js/utils/MiscUtils";
-
 import {
-  formatNormalizedValueToPercentString, formatValueToAngleInDegreesString,
-  generateConverterAbsoluteRangeValueToNormalized,
-  ValueAndNameConvertors,
+  formatNormalizedValueToPercentString,
+  formatValueToAngleInDegreesString,
 } from "../../../../../../other/Settings/ValueAndNameConvertors";
-
 import {localization} from "../../../../../../other/Localization/Localization";
 import {reduxActionsUiOld} from "../../../../../../../../store/StateManager";
 import {
-  orbitNavPanSpeedMouseSelector
-} from "../../../../../../../../store/selectors";
-import {
-  changeCameraWarnAboutTargetNear} from "../../../../../../../../store/actions/cameraActions";
-import {
-  changeCurrentCameraNavigationCameraFarPerspective,
-  changeCurrentCameraNavigationCameraFovPerspective, changeCurrentCameraNavigationCameraNearPerspective,
-  changeCurrentCameraNavigationCameraZoomOrtho
-} from "../../../../../../../../store/actions/cameraActions";
-import {
+  cameraOrthoNearTypeSelector,
+  cameraWarnAboutTargetNearSelector,
   currentCameraNavigationCameraFarPerspectiveSelector,
   currentCameraNavigationCameraFovPerspectiveSelector,
-  currentCameraNavigationCameraNearPerspectiveSelector,
-  cameraWarnAboutTargetNearSelector,
-  currentCameraNavigationCameraZoomOrthoSelector
+  currentCameraNavigationCameraNearPerspectiveSelector
 } from "../../../../../../../../store/selectors/cameraSelectors";
+import {OrthoCameraNearType} from "../../../../../../../../types/enums";
+import {
+  MasterCamera
+} from "../../../../../../../../viewer/js/view/MasterCamera";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -91,6 +68,14 @@ class SettingsCameraWindow extends Component
     ////////////////////////////////////////////////
     //
     ////////////////////////////////////////////////
+
+    reduxWatchUiOld.watchChange(
+      {
+        selector: cameraOrthoNearTypeSelector,
+        changeCallback: (value) => this.forceUpdate(),
+        fireOnInit: true,
+        propertyName: "cameraOrthoNearTypeSelector ui",
+      });
 
     reduxWatchUiOld.watchChange(
       {
@@ -235,9 +220,34 @@ class SettingsCameraWindow extends Component
     reduxActionsUiOld.changeCameraWarnAboutTargetNear(value);
   };
 
+  /**
+   * @function {ToggleOnChangeCallback}
+   */
+  _cameraOrthoNearTypeOnChange = (event) =>
+  {
+    const checked: boolean = event.target.checked;
+
+    // We have a boolean value coming from checkbox which represents "Near clipping on/off",
+    // and "Near clipping" = SAME_NEAR_AS_PERSPECTIVE_CAMERA.
+    // We now have to convert the boolean to the appropriate enum.
+    const orthoCameraNearType: OrthoCameraNearType =
+      checked
+        ? OrthoCameraNearType.SAME_NEAR_AS_PERSPECTIVE_CAMERA
+        : MasterCamera.ORTHO_CAMERA_NEAR_TYPE_WHEN_NOT_CLIPPED;
+
+    reduxActionsUiOld.changeCameraOrthoNearType(orthoCameraNearType);
+  };
+
   //////////////////////////////////////////////////////////////////////////////
   // RENDER
   //////////////////////////////////////////////////////////////////////////////
+
+  private formatNum(numOrNumAsStr: number | string, cntDecimalPlaces = 3)
+  {
+    const num = typeof numOrNumAsStr === "number" ? numOrNumAsStr : Number(numOrNumAsStr);
+
+    return num.toFixed(cntDecimalPlaces);
+  }
 
   render()
   {
@@ -258,7 +268,9 @@ class SettingsCameraWindow extends Component
         <ContentSection caption="Perspective Camera">
           <SettingsOptions>
             <SettingOption
-              explanationNew={localization.settingsCameraWindow__fieldOfView}>
+              explanationNew={localization.settingsCameraWindow__fieldOfView}
+              style={{marginBottom: "0.25rem"}}
+            >
               <div>Field of view</div>
               <div>
                 <SliderWithTooltip
@@ -280,31 +292,21 @@ class SettingsCameraWindow extends Component
           </SettingsOptions>
         </ContentSection>
 
-        {/*TODO currently hidden, ortho cam not implemented yet*/}
-        {/*<ContentSection caption="Orthographic Camera">*/}
-          {/*<SettingsOptions>*/}
-            {/*<SettingOption*/}
-              {/*explanationNew={localization.settingsCameraWindow__zoom}>*/}
-              {/*<div>Zoom</div>*/}
-              {/*<div>*/}
-                {/*<SliderWithTooltip*/}
-                  {/*value={this._cameraSettings.cameraZoomOrtho}*/}
-                  {/*onChange={this._cameraZoomOrthoOnChange}*/}
-                  {/*min={this._cameraZoomOrthoSliderLimit.min}*/}
-                  {/*max={this._cameraZoomOrthoSliderLimit.max}*/}
-                  {/*step={0.01}*/}
-                  {/*marks={*/}
-                    {/*{*/}
-                      {/*[this._cameraZoomOrthoSliderLimit.min]: "small",*/}
-                      {/*[this._cameraZoomOrthoSliderLimit.max]: "large",*/}
-                    {/*}*/}
-                  {/*}*/}
-                  {/*tipFormatter={this._cameraZoomOrthoSliderTipFormatter}*/}
-                {/*/>*/}
-              {/*</div>*/}
-            {/*</SettingOption>*/}
-          {/*</SettingsOptions>*/}
-        {/*</ContentSection>*/}
+        <ContentSection caption="Orthographic Camera">
+          <SettingsOptions>
+            <SettingOption
+              explanationNew={localization.settingsCameraWindow__orthoCameraNearType}>
+              <div>Near clipping</div>
+              <div>
+                <Toggle
+                  className="toggle-input"
+                  checked={cameraOrthoNearTypeSelector(this.props.viewerInterfaceForUi.getStore().getState()) === OrthoCameraNearType.SAME_NEAR_AS_PERSPECTIVE_CAMERA}
+                  onChange={this._cameraOrthoNearTypeOnChange}
+                />
+              </div>
+            </SettingOption>
+          </SettingsOptions>
+        </ContentSection>
 
         <ContentSection caption="General Settings">
           <SettingsOptions>
@@ -317,6 +319,7 @@ class SettingsCameraWindow extends Component
                   className="numeric-input"
                   min={0.01}
                   max={10000}
+                  format={this.formatNum}
                   value={currentCameraNavigationCameraNearPerspectiveSelector(this.props.viewerInterfaceForUi.getStore().getState())}
                   step={0.1}
                   precision={2}
@@ -334,6 +337,15 @@ class SettingsCameraWindow extends Component
                   className="numeric-input"
                   min={1}
                   max={1000000000}
+                  format={this.formatNum}
+                  // Note that because of using the `formatNum`, the value will
+                  // be in practice always "rounded" to 3 decimals (e.g. `1240.068`).
+                  // Beware that if the value is something like `2795.936910335157`,
+                  // and you change the value (or just click into the input!), it
+                  // will fire onChange with something like `2795.936` (actually
+                  // `2795.936` due to the way how `toFixed` performs "rounding").
+                  // Shouldn't be an issue, but it's something to keep in mind.
+                  // This applies to all places where `formatNum` is used.
                   value={currentCameraNavigationCameraFarPerspectiveSelector(this.props.viewerInterfaceForUi.getStore().getState())}
                   step={1000}
                   onChange={this._cameraFarOnChange}

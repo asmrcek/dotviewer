@@ -1,6 +1,6 @@
-// [smrceant]
-
-import * as THREE from "three";
+import {LineSegmentsGeometry} from "./LineSegmentsGeometry";
+import {LineMaterial} from "./LineMaterial";
+import {Color, Mesh, Vector3, InstancedInterleavedBuffer, InterleavedBufferAttribute, } from "three";
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -8,30 +8,29 @@ import * as THREE from "three";
  * @author WestLangley / http://github.com/WestLangley
  *
  */
+const LineSegments2 = function ( geometry, material ) {
 
-THREE.LineSegments2 = function ( geometry, material ) {
-
-	THREE.Mesh.call( this );
+	Mesh.call( this );
 
 	this.type = 'LineSegments2';
 
-	this.geometry = geometry !== undefined ? geometry : new THREE.LineSegmentsGeometry();
+	this.geometry = geometry !== undefined ? geometry : new LineSegmentsGeometry();
 	//this.material = material !== undefined ? material : new THREE.LineMaterial( { color: Math.random() * 0xffffff } );
 	// [smrceant]
-  this.material = material !== undefined ? material : new THREE.LineMaterial( { color: new THREE.Color(0xffffff) } );
+  this.material = material !== undefined ? material : new LineMaterial( { color: new Color(0xffffff) } );
 
 };
 
-THREE.LineSegments2.prototype = Object.assign( Object.create( THREE.Mesh.prototype ), {
+LineSegments2.prototype = Object.assign( Object.create( Mesh.prototype ), {
 
-	constructor: THREE.LineSegments2,
+	constructor: LineSegments2,
 
 	isLineSegments2: true,
 
 	computeLineDistances: ( function () { // for backwards-compatability, but could be a method of LineSegmentsGeometry...
 
-		var start = new THREE.Vector3();
-		var end = new THREE.Vector3();
+		var start = new Vector3();
+		var end = new Vector3();
 
 		return function computeLineDistances() {
 
@@ -51,10 +50,10 @@ THREE.LineSegments2.prototype = Object.assign( Object.create( THREE.Mesh.prototy
 
 			}
 
-			var instanceDistanceBuffer = new THREE.InstancedInterleavedBuffer( lineDistances, 2, 1 ); // d0, d1
+			var instanceDistanceBuffer = new InstancedInterleavedBuffer( lineDistances, 2, 1 ); // d0, d1
 
-			geometry.addAttribute( 'instanceDistanceStart', new THREE.InterleavedBufferAttribute( instanceDistanceBuffer, 1, 0 ) ); // d0
-			geometry.addAttribute( 'instanceDistanceEnd', new THREE.InterleavedBufferAttribute( instanceDistanceBuffer, 1, 1 ) ); // d1
+			geometry.addAttribute( 'instanceDistanceStart', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 0 ) ); // d0
+			geometry.addAttribute( 'instanceDistanceEnd', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 1 ) ); // d1
 
 			return this;
 
@@ -73,8 +72,5 @@ THREE.LineSegments2.prototype = Object.assign( Object.create( THREE.Mesh.prototy
 } );
 
 ////////////////////////////////////////////////////////////////////////////////
-// [smrceant]
-
-const LineSegments2 = THREE.LineSegments2;
 
 export {LineSegments2};

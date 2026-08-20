@@ -4,7 +4,7 @@ import {
   LinearFilter,
   NearestFilter,
   RGBAFormat,
-  FloatType, SpriteMaterial, Vector3, Sprite, Matrix4, WebGLRenderer,
+  FloatType, Vector3, Sprite, WebGLRenderer, PerspectiveCamera, UnsignedByteType
 } from "three";
 import {GeneralRenderer} from "./GeneralRenderer";
 import {EdlAndSplatPassMaterial} from "../materials/EdlAndSplatPassMaterial";
@@ -25,7 +25,10 @@ import {
   SceneVisibilityModes,
   VisibilityStateMainScene
 } from "./VisibilityStateMainScene";
-import {saveRenderTargetDataToBuffer} from "../utils/RenderingUtils";
+import {
+  saveRenderTargetDataToBuffer,
+  viewRenderTarget
+} from "../utils/RenderingUtils";
 import {MainPointCloudMaterial} from "../materials/MainPointCloudMaterial";
 import {OctreeGeometryNode} from "../pointcloud/OctreeGeometryNode";
 import {BoxVolume} from "../volume/BoxVolume";
@@ -212,18 +215,35 @@ class UniversalRenderer extends GeneralRenderer
               type: FloatType,
             }),
 
-        rtColorMapEdl:
+        rtColorAndDepthMapEdl:
           new WebGLRenderTarget
           (
             WILL_BE_INITIALIZED_LATER,
             WILL_BE_INITIALIZED_LATER,
 
             {
-              minFilter: LinearFilter, // Nearest?
+              // even though sometimes I have read that for anything depth related,
+              // nearest filter should be used (and `.texture.generateMipmaps` set
+              // to false), it didn't proved out to be true in this case
+              minFilter: LinearFilter,
               magFilter: NearestFilter,
 
               format: RGBAFormat,
               type: FloatType,
+            }),
+
+        rtDebugPointcloudOnly:
+          new WebGLRenderTarget
+          (
+            WILL_BE_INITIALIZED_LATER,
+            WILL_BE_INITIALIZED_LATER,
+
+            {
+              minFilter: LinearFilter,
+              magFilter: NearestFilter,
+
+              format: RGBAFormat,
+              type: UnsignedByteType,
             }),
       };
 
@@ -235,8 +255,9 @@ class UniversalRenderer extends GeneralRenderer
       {
         store: store,
         masterCamera: masterCamera,
-        colorMapEdlRenderTarget: this._renderTargets.rtColorMapEdl,
+        colorAndDepthMapEdlRenderTarget: this._renderTargets.rtColorAndDepthMapEdl,
         colorMapSplatRenderTarget: this._renderTargets.rtColorMapSplat,
+        mainPointCloudMaterial: this._pointCloudMaterial,
       }
     );
 
@@ -437,11 +458,84 @@ class UniversalRenderer extends GeneralRenderer
     // for application objects to be rendered correctly, we need a depth map of
     // point cloud.
 
+    // Since an orthographic camera has been added now, we had to adjust
+    // the rendering with special cases (a strange thing is that if ortho camera's
+    // near is set to perspective's -far, these cases are not needed, but
+    // regretfully, for UX reasons, we need ortho camera's near to be the same
+    // as perspective's near).
+    //
+    // Unfortunately, splat rendering currently suffers from the following problems:
+    // 1) Rendering artifacts
+    //   - black (or more like background) pixels showing up on pointcloud,
+    //     often near bottom edge of the screen, but generally anywhere (depends
+    //     on a pointcloud used)
+    // 2) Limitbox artifacts
+    //   - edges behind the pointcloud don't "touch" the pointcloud directly
+    //
+    // Both issues are almost surely related to how we produce depth map using
+    // `_renderPointCloudDepthIntoCanvas` (uses special material for producing
+    // depth map; the special material invokes the same shader as when we
+    // render normally, but thanks to some uniforms, it does depth-only pass).
+    // Seems like the depths for ortho camera are wrong, and maybe something
+    // other is additionally at play.
+
+    // If only EDL is used (no splats), rendering is without artifacts.
+    // Unlike splat rendering, where we must use `_renderPointCloudDepthIntoCanvas`
+    // to produce depth map (otherwise limitbox would be always drawn over
+    // the pointcloud, not respecting its depth), in EDL-only case, we can also
+    // use regular render of the scene which only writes depth (i.e. no color write).
+    // The possible two ways of producing depth produce the following results:
+    // - `_renderPointCloudDepthIntoCanvas`: limitbox artifacts (like in splats case)
+    // - regular render (depth-only): entirely OK
+    //
+    // It's surprising to me that regular render seems to have
+    // better performance than using `_renderPointCloudDepthIntoCanvas`.
+    // (Probably because it's faster to render directly to canvas than to
+    // render to a render target which then must be rendered to canvas? I wonder
+    // if we should do regular render like this in perspective case to improve
+    // performance if this is true...).
+    // So, we use the regular render (depth-only).
+
+    const isPerspective =
+      this._masterCamera.getCameraThree() instanceof PerspectiveCamera;
+
+    // TODO: btw, even when not rendering anything, limitbox handles and gizmo are being rendered :o) where???
+
     ///////////////////////////////////
     // OBTAIN DEPTH OF POINT CLOUD
     ///////////////////////////////////
 
-    this._renderPointCloudDepthIntoCanvas();
+    if (isPerspective)
+    {
+      this._renderPointCloudDepthIntoCanvas();
+    }
+    else
+    {
+      if (splatsActive)
+      {
+        // works, but limitbox artifacts
+        this._renderPointCloudDepthIntoCanvas();
+
+        // note: we can render normally (depth only) like in the `else` branch
+        // below, but then limitbox is drawn over the pointcloud (not respecting
+        // the scene depth)
+      }
+      else
+      {
+        // works too, but limitbox artifacts (and seems to be slower!)
+        // this._renderPointCloudDepthIntoCanvas();
+
+        // regular render (depth only)
+        this._ensureMainSceneVisibilityState (SceneVisibilityModes.ALLOW_VISIBILITY_POINT_CLOUD_ONLY, () =>
+        {
+          const origColorWrite = this._pointCloudMaterial.colorWrite;
+
+          this._pointCloudMaterial.colorWrite = false;
+          this._renderer.render (this._scenePointCloud, this._masterCamera.getCameraThree());
+          this._pointCloudMaterial.colorWrite = origColorWrite;
+        });
+      }
+    }
 
     ///////////////////////////////////
     // RENDER SCREEN-PASS WITH EDL/SPLATS
@@ -452,7 +546,17 @@ class UniversalRenderer extends GeneralRenderer
     // and/or EDL (since screen pass writes to every pixel of the screen).
     // The image will be rendered to canvas as well.
 
-    this._renderScreenPassWithPointCloudImage();
+    if (isPerspective)
+    {
+      this._renderScreenPassWithPointCloudImage();
+    }
+    else
+    {
+      // Render without depth testing - we want everything from the pass to
+      // be rendered onto the canvas. The depth is needed for application objects rendering
+      // which happens a while later.
+      this._renderScreenPassWithPointCloudImage({depthTest: false});
+    }
 
     ///////////////////////////////////
     // RENDER APP OBJECTS OVER
@@ -521,7 +625,7 @@ class UniversalRenderer extends GeneralRenderer
       {
         this.renderIntoRenderTarget ({
           materialOverride            : this._pointCloudMaterial,
-          renderTarget                : this._renderTargets.rtColorMapEdl,
+          renderTarget                : this._renderTargets.rtColorAndDepthMapEdl,
           scene                       : this._scenePointCloud,
           clearColorAndDepthAndStencil: true,
         });
@@ -530,9 +634,9 @@ class UniversalRenderer extends GeneralRenderer
 
     // Similarly as with splats before, don't render application objects,
     // they will be rendered separately later. We cannot render them into
-    // the rtColorMapEdl where point cloud is rendered because then application
-    // objects would be affected by EDL as well, which would be a problem - we
-    // don't want that.
+    // the rtColorAndDepthMapEdl where point cloud is rendered because then
+    // application objects would be affected by EDL as well, which would be
+    // a problem - we don't want that.
 
     // [DEV]
     //if (!this._dev_targetSavedColorMap) this._dev_displayColorMapTarget();
@@ -564,16 +668,34 @@ class UniversalRenderer extends GeneralRenderer
   /**
    * Makes a screen pass that renders image with point cloud on
    * the screen (canvas). The image contains splat and/or EDL effect.
+   *
+   * @param opts  optional options object where you can specify whether the pass should use depth test or not; if omitted, rendering will of course honor whatever is currently set on "edl and splat material" (in practice, material has likely depth test enabled)
    */
-  private _renderScreenPassWithPointCloudImage()
+  private _renderScreenPassWithPointCloudImage(opts: {depthTest?: boolean} = {})
   {
+    const {depthTest} = opts;
+
     // The important thing is to turn depth write off before we make the screen
     // pass, otherwise it would fuck up depth saved in the renderer (obtained
     // in the ._renderPointCloudDepthIntoCanvas()), which we will need a while
     // later (in ._renderApplicationObjectsInMainScene()).
     this._renderer.context.depthMask (false);
 
+    const origDepthTest = this._edlAndSplatPassMaterial.depthTest;
+
+    if (depthTest != null)
+    {
+      this._edlAndSplatPassMaterial.depthTest = depthTest;
+      this._edlAndSplatPassMaterial.needsUpdate = true;
+    }
+
     this._screenPassRenderer.render (this._renderer, this._edlAndSplatPassMaterial);
+
+    if (depthTest != null)
+    {
+      this._edlAndSplatPassMaterial.depthTest = origDepthTest;
+      this._edlAndSplatPassMaterial.needsUpdate = true;
+    }
 
     this._renderer.context.depthMask (true);
   }
@@ -703,38 +825,52 @@ class UniversalRenderer extends GeneralRenderer
   {
     this._dev_targetSavedDepthMap = true;
 
-    this.renderIntoRenderTarget ({
+    viewRenderTarget(this.renderIntoRenderTarget ({
       materialOverride            : this._depthMaterialForSplats,
       renderTarget                : this._renderTargets.rtDepthMapSplat,
       scene                       : this._scenePointCloud,
       clearColorAndDepthAndStencil: true, // not sure about this
-      useDebugRenderTarget        : true,
-    });
+    }));
   }
 
   _dev_displayColorMapSplatTarget()
   {
     this._dev_targetSavedColorMapSplat = true;
 
-    this.renderIntoRenderTarget ({
+    viewRenderTarget(this.renderIntoRenderTarget ({
       materialOverride            : this._pointCloudMaterial,
       renderTarget                : this._renderTargets.rtColorMapSplat,
       scene                       : this._scenePointCloud,
       clearColorAndDepthAndStencil: true, // not sure about this
-      useDebugRenderTarget        : true,
-    });
+    }));
   }
 
-  _dev_displayColorMapTarget()
+  _dev_displayColorAndDepthMapEdlTarget()
   {
     this._dev_targetSavedColorMap = true;
 
-    this.renderIntoRenderTarget ({
+    viewRenderTarget(this.renderIntoRenderTarget ({
       materialOverride            : this._pointCloudMaterial,
-      renderTarget                : this._renderTargets.rtColorMapEdl,
+      renderTarget                : this._renderTargets.rtColorAndDepthMapEdl,
       scene                       : this._scenePointCloud,
       clearColorAndDepthAndStencil: true, // not sure about this
-      useDebugRenderTarget        : true,
+    }));
+  }
+
+  /**
+   * [DEV] Render the point cloud scene (only pointcloud, nothing else) into
+   * a debug render target. May be useful for debugging or such.
+   */
+  _dev_displayDebugPointcloudOnlyTarget()
+  {
+    this._ensureMainSceneVisibilityState (SceneVisibilityModes.ALLOW_VISIBILITY_POINT_CLOUD_ONLY, () =>
+    {
+      viewRenderTarget(this.renderIntoRenderTarget ({
+        materialOverride            : this._pointCloudMaterial,
+        renderTarget                : this._renderTargets.rtDebugPointcloudOnly,
+        scene                       : this._scenePointCloud,
+        clearColorAndDepthAndStencil: true, // not sure about this
+      }));
     });
   }
 }

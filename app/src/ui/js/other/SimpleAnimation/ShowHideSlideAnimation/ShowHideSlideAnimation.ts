@@ -4,10 +4,14 @@ import {HelpBar} from "../../../components/HelpBar/HelpBar";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// Decided to turn animations off for the time being. It was "flickering" a bit
+// sometimes (don't know why) and overall, not necessary.
+const TURN_OFF_ANIMATIONS = true;
+
 const slideShowHideLeftAnimationStyle =
   {
     animationName: "slide-in-from-left",
-    animationDuration: "800ms",
+    animationDuration: TURN_OFF_ANIMATIONS ? "0ms" : "800ms",
     animationTimingFunction: "ease",
     animationDelay: "0s",
     animationIterationCount: 1,
@@ -19,7 +23,7 @@ const slideShowHideLeftAnimationStyle =
 const slideShowHideBottomToTopAnimationStyle =
   {
     animationName: "slide-in-from-bottom",
-    animationDuration: "500ms",
+    animationDuration: TURN_OFF_ANIMATIONS ? "0ms" : "500ms",
     animationTimingFunction: "ease",
     animationDelay: "0s",
     animationIterationCount: 1,
